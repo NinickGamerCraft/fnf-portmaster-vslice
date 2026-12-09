@@ -68,7 +68,7 @@ jobs:
           haxelib --global install hmm
           haxelib --global run hmm setup
           haxelib config
-          haxelib run hmm --help
+          haxelib --global run hmm help
 
       - name: Install exact dependencies from FNF 0.8.6 hmm.json
         working-directory: upstream
