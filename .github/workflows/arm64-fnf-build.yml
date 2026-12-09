@@ -26,6 +26,17 @@ jobs:
     timeout-minutes: 90
 
     steps:
+      - name: Prepare Ubuntu 19.10 container for Git checkout
+        run: |
+          set -euxo pipefail
+          # Ubuntu 19.10 is EOL; its packages are hosted on old-releases.
+          sed -i -E \
+            's|https?://(ports|archive|security|[a-z]+\.archive)\.ubuntu\.com/ubuntu(-ports)?|http://old-releases.ubuntu.com/ubuntu|g' \
+            /etc/apt/sources.list
+          printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99no-check-valid-until
+          apt-get -o Acquire::Check-Valid-Until=false update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git ca-certificates
+
       - name: Check out exact FNF 0.8.6 source
         uses: actions/checkout@v4
         with:
