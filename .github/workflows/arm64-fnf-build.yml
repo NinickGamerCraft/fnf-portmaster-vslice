@@ -139,7 +139,7 @@ jobs:
           EOF
             chmod +x "$HAXELIB_BIN"
           fi
-          haxelib --version
+          haxelib version
 
       - name: Configure Haxelib and install HMM
         run: |
