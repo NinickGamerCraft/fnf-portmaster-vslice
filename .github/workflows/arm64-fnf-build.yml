@@ -142,10 +142,16 @@ jobs:
         run: |
           set -euxo pipefail
           timeout 1200 haxelib run lime rebuild cpp
-          NDLL="$(find .haxelib/lime -type f -name lime.ndll -print -quit)"
+          NDLL=".haxelib/lime/8,3,2/ndll/LinuxArm64/lime-debug.ndll"
+          if [ ! -f "$NDLL" ]; then
+            NDLL="$(find .haxelib/lime -type f \( -name lime.ndll -o -name lime-debug.ndll \) -path '*/LinuxArm64/*' -print -quit)"
+          fi
           test -n "$NDLL"
-          file "$NDLL" | grep -q 'ARM aarch64'
+          test -f "$NDLL"
+          file "$NDLL" | tee "$RUNNER_TEMP/lime-native-info.txt"
+          grep -q 'ARM aarch64' "$RUNNER_TEMP/lime-native-info.txt"
           readelf -h "$NDLL" | grep -q 'Machine:.*AArch64'
+          echo "Validated Linux ARM64 Lime library: $NDLL"
 
       - name: Compile the complete FNF game for Linux ARM64
         working-directory: upstream
