@@ -40,7 +40,8 @@ jobs:
             libvlc-dev libvlccore-dev \
             libgl1-mesa-dev libglu1-mesa-dev \
             libasound2-dev libx11-dev libxext-dev libxi-dev \
-            libxrandr-dev libxinerama-dev libpulse-dev
+            libxrandr-dev libxinerama-dev libpulse-dev \
+            libwayland-dev libwayland-bin wayland-protocols libxkbcommon-dev
 
       - name: Install Haxe 4.3.7 for Linux ARM64
         run: |
@@ -121,6 +122,8 @@ jobs:
         run: |
           set -euxo pipefail
           echo "Building Lime CFFI/NDLL for $(uname -m)"
+          command -v wayland-scanner
+          wayland-scanner --version
           haxelib run lime rebuild cpp
           find .haxelib/lime -type f -name 'lime.ndll' -print -exec file {} \;
           test -n "$(find .haxelib/lime -type f -name 'lime.ndll' -print -quit)"
