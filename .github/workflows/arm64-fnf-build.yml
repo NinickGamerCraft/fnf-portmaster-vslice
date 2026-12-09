@@ -7,6 +7,13 @@ on:
       - main
     paths:
       - ".github/workflows/arm64-fnf-build.yml"
+      - "scripts/patch-lime-portmaster.py"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/arm64-fnf-build.yml"
+      - "scripts/patch-lime-portmaster.py"
 
 permissions:
   contents: read
@@ -208,6 +215,19 @@ jobs:
             -e 's|^#define HAVE_GCC_GET_CPUID[[:space:]]*$|/* #define HAVE_GCC_GET_CPUID */ /* disabled for ARM64 */|' \
             "$CFG"
           ! grep -En '^#define (HAVE_CPUID_H|HAVE_GCC_GET_CPUID)' "$CFG"
+
+      - name: Apply PortMaster KMSDRM and GLES2 backend patch to pinned Lime
+        working-directory: upstream
+        run: |
+          set -euxo pipefail
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/NinickGamerCraft/fnf-portmaster-vslice/portmaster/kmsdrm-gles-arm64/scripts/patch-lime-portmaster.py" \
+            -o "$RUNNER_TEMP/patch-lime-portmaster.py"
+          LIME_DIR="$PWD/.haxelib/lime/git"
+          test -d "$LIME_DIR/project/lib/sdl"
+          python3 "$RUNNER_TEMP/patch-lime-portmaster.py" "$LIME_DIR"
+          grep -n "SDL_VIDEO_DRIVER_KMSDRM" "$LIME_DIR/project/lib/custom/sdl/include/SDL_portmaster_kmsdrm_config.h"
+          grep -n "SDL_kmsdrmvideo.c" "$LIME_DIR/project/lib/sdl-files.xml"
 
       - name: Install GCC 10 with C++20 library support
         run: |
