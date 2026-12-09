@@ -189,7 +189,7 @@ jobs:
           text = sys.stdin.read()
           limits = {"GLIBC": (2, 30), "GLIBCXX": (3, 4, 28)}
           for family, limit in limits.items():
-              found = [tuple(map(int, x.split("."))) for x in re.findall(rf"{family}_([0-9]+(?:\\.[0-9]+)+)", text)]
+              found = [tuple(map(int, x.split("."))) for x in re.findall(rf"{family}_([0-9]+(?:\.[0-9]+)+)", text)]
               actual = max(found, default=(0,))
               print(f"{family}: {actual} (limit {limit})")
               assert actual <= limit, f"{family} requirement {actual} exceeds target {limit}"
