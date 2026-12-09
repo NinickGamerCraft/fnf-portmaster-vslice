@@ -70,7 +70,36 @@ jobs:
           haxelib config
           haxelib --global run hmm help
 
-      - name: Install exact dependencies from FNF 0.8.6 hmm.json
+      - name: Install pinned HXCPP revision from source archive
+        working-directory: upstream
+        run: |
+          set -euxo pipefail
+          HXCPP_COMMIT="0376e9b19af9a4d91f9d9afc131a358467856a10"
+          mkdir -p "$RUNNER_TEMP/hxcpp"
+          curl --fail --location --retry 3 \
+            "https://codeload.github.com/FunkinCrew/hxcpp/tar.gz/$HXCPP_COMMIT" \
+            -o "$RUNNER_TEMP/hxcpp.tar.gz"
+          tar -xzf "$RUNNER_TEMP/hxcpp.tar.gz" \
+            --strip-components=1 -C "$RUNNER_TEMP/hxcpp"
+          test -f "$RUNNER_TEMP/hxcpp/haxelib.json"
+          haxelib dev hxcpp "$RUNNER_TEMP/hxcpp"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("hmm.json")
+          data = json.loads(path.read_text())
+          deps = data.get("dependencies", [])
+          matches = [d for d in deps if d.get("name") == "hxcpp"]
+          assert len(matches) == 1, f"Expected one hxcpp entry, found {len(matches)}"
+          assert matches[0].get("ref") == "0376e9b19af9a4d91f9d9afc131a358467856a10"
+          data["dependencies"] = [d for d in deps if d.get("name") != "hxcpp"]
+          path.write_text(json.dumps(data, indent=2) + "\\n")
+          print("HXCPP pinned revision installed from its exact source archive; HMM will install remaining dependencies.")
+          PY
+          haxelib path hxcpp
+
+      - name: Install remaining exact dependencies from FNF 0.8.6 hmm.json
         working-directory: upstream
         timeout-minutes: 25
         run: |
