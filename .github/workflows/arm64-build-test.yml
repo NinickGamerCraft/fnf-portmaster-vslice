@@ -56,8 +56,14 @@ jobs:
       - name: Install the HXCPP revision pinned by FNF 0.8.6
         run: |
           set -euxo pipefail
-          git clone https://github.com/FunkinCrew/hxcpp.git "$RUNNER_TEMP/hxcpp"
-          git -C "$RUNNER_TEMP/hxcpp" checkout 0376e9b19af9a4d91f9d9afc131a358467856a10
+          HXCPP_COMMIT="0376e9b19af9a4d91f9d9afc131a358467856a10"
+          mkdir -p "$RUNNER_TEMP/hxcpp"
+          curl --fail --location --retry 3 \
+            "https://codeload.github.com/FunkinCrew/hxcpp/tar.gz/$HXCPP_COMMIT" \
+            -o "$RUNNER_TEMP/hxcpp.tar.gz"
+          tar -xzf "$RUNNER_TEMP/hxcpp.tar.gz" \
+            --strip-components=1 -C "$RUNNER_TEMP/hxcpp"
+          test -f "$RUNNER_TEMP/hxcpp/haxelib.json"
           haxelib dev hxcpp "$RUNNER_TEMP/hxcpp"
           haxelib list
 
