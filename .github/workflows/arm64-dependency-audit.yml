@@ -107,6 +107,16 @@ jobs:
           haxelib run hmm install
           haxelib list
 
+      - name: Build Lime native library for ARM64
+        working-directory: upstream
+        timeout-minutes: 20
+        run: |
+          set -euxo pipefail
+          echo "Building Lime CFFI/NDLL for $(uname -m)"
+          haxelib run lime rebuild cpp
+          find .haxelib/lime -type f -name 'lime.ndll' -print -exec file {} \;
+          test -n "$(find .haxelib/lime -type f -name 'lime.ndll' -print -quit)"
+
       - name: Verify critical pinned libraries
         working-directory: upstream
         run: |
