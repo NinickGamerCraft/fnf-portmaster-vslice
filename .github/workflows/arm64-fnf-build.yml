@@ -209,15 +209,37 @@ jobs:
             "$CFG"
           ! grep -En '^#define (HAVE_CPUID_H|HAVE_GCC_GET_CPUID)' "$CFG"
 
+      - name: Install GCC 10 with C++20 library support
+        run: |
+          set -euxo pipefail
+          # GCC 9's libstdc++ has no <span>. GCC 10.1 is the first release
+          # with the C++20 std::span library implementation.
+          # Install only the compiler/toolchain from Ubuntu 20.04; keep the
+          # Ubuntu 19.10 userspace as the link/runtime baseline for the target.
+          cat > /etc/apt/sources.list.d/focal-gcc10.list <<'EOF'
+          deb [arch=arm64] http://old-releases.ubuntu.com/ubuntu focal main universe
+          deb [arch=arm64] http://old-releases.ubuntu.com/ubuntu focal-updates main universe
+          deb [arch=arm64] http://old-releases.ubuntu.com/ubuntu focal-security main universe
+          EOF
+          apt-get -o Acquire::Check-Valid-Until=false update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            -t focal-updates gcc-10 g++-10
+          GXX10="$(command -v g++-10)"
+          test -x "$GXX10"
+          "$GXX10" --version
+          printf '#include <span>\nint main() { std::span<int> values; return (int)values.size(); }\n' \
+            | "$GXX10" -std=c++2a -x c++ -fsyntax-only -
+          echo "GCC 10 std::span compile probe passed."
+
       - name: Build Lime native library for ARM64
         working-directory: upstream
         timeout-minutes: 25
         run: |
           set -euxo pipefail
-          # Ubuntu 19.10 ships GCC 9, which recognizes the C++20
-          # draft-mode spelling -std=c++2a, not the finalized -std=c++20.
-          # Translate only that compiler flag; keep the Eoan toolchain and ABI.
-          REAL_GXX="$(readlink -f "$(command -v g++)")"
+          # Use GCC 10's libstdc++ for OpenAL's std::span dependency.
+          # GCC 10 supports the C++20 draft flag and emits GLIBCXX symbols
+          # no newer than the target check below permits.
+          REAL_GXX="$(readlink -f "$(command -v g++-10)")"
           mkdir -p "$RUNNER_TEMP/gcc-compat"
           cat > "$RUNNER_TEMP/gcc-compat/g++" <<EOF
           #!/bin/bash
@@ -232,10 +254,12 @@ jobs:
           EOF
           chmod +x "$RUNNER_TEMP/gcc-compat/g++"
           "$REAL_GXX" --version
+          printf '#include <span>\nint main() { std::span<int> values; return (int)values.size(); }\n' \
+            | "$REAL_GXX" -std=c++2a -x c++ -fsyntax-only -
           PATH="$RUNNER_TEMP/gcc-compat:$PATH" timeout 1200 haxelib run lime rebuild cpp
           NDLL=".haxelib/lime/8,3,2/ndll/LinuxArm64/lime-debug.ndll"
           if [ ! -f "$NDLL" ]; then
-            NDLL="$(find .haxelib/lime -type f \( -name lime.ndll -o -name lime-debug.ndll \) -path '*/LinuxArm64/*' -print -quit)"
+            NDLL="$(find .haxelib/lime -type f \\( -name lime.ndll -o -name lime-debug.ndll \\) -path '*/LinuxArm64/*' -print -quit)"
           fi
           test -n "$NDLL"
           test -f "$NDLL"
