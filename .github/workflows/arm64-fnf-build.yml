@@ -214,7 +214,25 @@ jobs:
         timeout-minutes: 25
         run: |
           set -euxo pipefail
-          timeout 1200 haxelib run lime rebuild cpp
+          # Ubuntu 19.10 ships GCC 9, which recognizes the C++20
+          # draft-mode spelling -std=c++2a, not the finalized -std=c++20.
+          # Translate only that compiler flag; keep the Eoan toolchain and ABI.
+          REAL_GXX="$(readlink -f "$(command -v g++)")"
+          mkdir -p "$RUNNER_TEMP/gcc-compat"
+          cat > "$RUNNER_TEMP/gcc-compat/g++" <<EOF
+          #!/bin/bash
+          args=()
+          for arg in "\$@"; do
+            if [ "\$arg" = "-std=c++20" ]; then
+              arg="-std=c++2a"
+            fi
+            args+=("\$arg")
+          done
+          exec "$REAL_GXX" "\${args[@]}"
+          EOF
+          chmod +x "$RUNNER_TEMP/gcc-compat/g++"
+          "$REAL_GXX" --version
+          PATH="$RUNNER_TEMP/gcc-compat:$PATH" timeout 1200 haxelib run lime rebuild cpp
           NDLL=".haxelib/lime/8,3,2/ndll/LinuxArm64/lime-debug.ndll"
           if [ ! -f "$NDLL" ]; then
             NDLL="$(find .haxelib/lime -type f \( -name lime.ndll -o -name lime-debug.ndll \) -path '*/LinuxArm64/*' -print -quit)"
