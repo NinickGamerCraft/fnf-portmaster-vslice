@@ -218,8 +218,24 @@ jobs:
           wayland-scanner --version
           # Inner timeout so a hung build still lets later steps (log publishing) run.
           timeout 1200 haxelib run lime rebuild cpp 2>&1 | tee /tmp/ci-logs/lime-rebuild.log
-          find .haxelib/lime -type f -name 'lime.ndll' -print -exec file {} \;
-          test -n "$(find .haxelib/lime -type f -name 'lime.ndll' -print -quit)"
+
+          NDLL="$(find .haxelib/lime -type f -name lime.ndll -print -quit)"
+          test -n "$NDLL"
+          {
+            echo "== all .ndll files =="
+            find .haxelib/lime -type f -name '*.ndll' -print -exec file {} \;
+            echo "== readelf header of $NDLL =="
+            readelf -h "$NDLL" | grep -E 'Class|Machine|Type' || true
+            echo "== highest GLIBC / GLIBCXX symbol versions required by lime.ndll =="
+            objdump -T "$NDLL" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 1 || true
+            objdump -T "$NDLL" | grep -o 'GLIBCXX_[0-9.]*' | sort -uV | tail -n 1 || true
+            echo "== shared libraries needed by lime.ndll =="
+            readelf -d "$NDLL" | grep NEEDED || true
+          } 2>&1 | tee /tmp/ci-logs/lime-ndll-verification.log
+
+          # Hard checks: must be a real AArch64 ELF shared object.
+          file "$NDLL" | grep -q 'ARM aarch64'
+          readelf -h "$NDLL" | grep -q 'Machine:.*AArch64'
 
       - name: Verify critical pinned libraries
         working-directory: upstream
