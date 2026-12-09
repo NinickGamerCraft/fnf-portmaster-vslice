@@ -259,7 +259,7 @@ jobs:
           PATH="$RUNNER_TEMP/gcc-compat:$PATH" timeout 1200 haxelib run lime rebuild cpp
           NDLL=".haxelib/lime/8,3,2/ndll/LinuxArm64/lime-debug.ndll"
           if [ ! -f "$NDLL" ]; then
-            NDLL="$(find .haxelib/lime -type f \\( -name lime.ndll -o -name lime-debug.ndll \\) -path '*/LinuxArm64/*' -print -quit)"
+            NDLL="$(find .haxelib/lime -type f -path '*/LinuxArm64/*' -name 'lime*.ndll' -print -quit)"
           fi
           test -n "$NDLL"
           test -f "$NDLL"
