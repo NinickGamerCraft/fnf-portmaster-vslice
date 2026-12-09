@@ -67,7 +67,17 @@ jobs:
           haxelib dev hxcpp "$RUNNER_TEMP/hxcpp"
           haxelib list
 
+      - name: Precompile the HXCPP Build Tool
+        timeout-minutes: 10
+        run: |
+          set -euxo pipefail
+          cd "$RUNNER_TEMP/hxcpp/tools/hxcpp"
+          printf 'y\n' | haxe compile.hxml
+          test -f "$RUNNER_TEMP/hxcpp/hxcpp.n"
+          file "$RUNNER_TEMP/hxcpp/hxcpp.n"
+
       - name: Compile a minimal Haxe program to native C++
+        timeout-minutes: 15
         run: |
           set -euxo pipefail
           mkdir -p "$RUNNER_TEMP/fnf-hxcpp-smoke"
@@ -80,7 +90,7 @@ jobs:
             }
           }
           EOF
-          printf 'y\n' | haxe -cp . -main Main -cpp build
+          haxe -cp . -main Main -cpp build
           file build/Main | tee binary-info.txt
           grep -Eqi "ARM aarch64|aarch64" binary-info.txt
           ./build/Main | tee build-output.txt
