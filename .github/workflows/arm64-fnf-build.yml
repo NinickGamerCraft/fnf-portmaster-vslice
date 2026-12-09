@@ -196,11 +196,25 @@ jobs:
           set -euxo pipefail
           LIME_DIR="$PWD/.haxelib/lime/git"
           test -d "$LIME_DIR/project/lib"
-          if [ ! -f "$LIME_DIR/project/lib/dr_libs/dr_flac.h" ]; then
+          if [ ! -f "$LIME_DIR/project/lib/dr_libs/dr_flac.h" ] || [ ! -f "$LIME_DIR/project/lib/openal/CMakeLists.txt" ]; then
             git -C "$LIME_DIR" submodule sync --recursive
             git -C "$LIME_DIR" submodule update --init --recursive
           fi
           test -f "$LIME_DIR/project/lib/dr_libs/dr_flac.h"
+
+          # The FNF-pinned Lime revision points to OpenAL Soft 1.25.1.
+          # That revision requires C++20 std::bit_cast, which GCC 10's
+          # libstdc++ does not implement. GCC 11 would introduce a newer
+          # C++ runtime than the R36T Max baseline. Pin the API-compatible
+          # OpenAL Soft 1.23.1 release, whose native build requires C++14.
+          OPENAL_DIR="$LIME_DIR/project/lib/openal"
+          OPENAL_COMMIT="d3875f333fb6abe2f39d82caca329414871ae53b"
+          test -f "$OPENAL_DIR/CMakeLists.txt"
+          git -C "$OPENAL_DIR" checkout --detach "$OPENAL_COMMIT"
+          test "$(git -C "$OPENAL_DIR" rev-parse HEAD)" = "$OPENAL_COMMIT"
+          grep -q 'CXX_STANDARD 14' "$OPENAL_DIR/CMakeLists.txt"
+          ! grep -R -q 'std::bit_cast' "$OPENAL_DIR/common"
+
           CFG="$LIME_DIR/project/lib/custom/openal/include/platforms/linux/config.h"
           test -f "$CFG"
           sed -i -E \
