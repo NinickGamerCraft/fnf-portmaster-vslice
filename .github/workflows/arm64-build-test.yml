@@ -1,0 +1,79 @@
+name: ARM64 Haxe HXCPP Build Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/arm64-build-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  haxe-hxcpp-smoke-test:
+    name: Compile and run a native ARM64 Haxe/C++ program
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v4
+
+      - name: Verify ARM64 runner and install native tools
+        run: |
+          set -euxo pipefail
+          test "$(uname -m)" = "aarch64"
+          sudo apt-get update
+          sudo apt-get install -y build-essential neko git curl ca-certificates file
+
+      - name: Install Haxe 4.3.7 for Linux ARM64
+        run: |
+          set -euxo pipefail
+          mkdir -p "$HOME/haxe"
+          curl --fail --location --retry 3 \
+            "https://downloads.sourceforge.net/project/haxe.mirror/4.3.7/haxe-4.3.7-linux-arm64.tar.gz" \
+            -o "$RUNNER_TEMP/haxe-linux-arm64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/haxe-linux-arm64.tar.gz" -C "$HOME/haxe"
+          HAXE_BIN="$(find "$HOME/haxe" -type f -name haxe -perm /111 -print -quit)"
+          test -n "$HAXE_BIN"
+          HAXE_DIR="$(dirname "$HAXE_BIN")"
+          echo "$HAXE_DIR" >> "$GITHUB_PATH"
+          HAXE_STD="$(find "$HOME/haxe" -type d -name std -print -quit)"
+          test -n "$HAXE_STD"
+          echo "HAXE_STD_PATH=$HAXE_STD" >> "$GITHUB_ENV"
+          "$HAXE_BIN" --version
+
+      - name: Configure Haxelib
+        run: |
+          set -euxo pipefail
+          mkdir -p "$HOME/haxelib"
+          haxelib setup "$HOME/haxelib"
+          haxelib config
+          neko -version
+
+      - name: Install the HXCPP revision pinned by FNF 0.8.6
+        run: |
+          set -euxo pipefail
+          haxelib git hxcpp https://github.com/FunkinCrew/hxcpp.git 0376e9b19af9a4d91f9d9afc131a358467856a10
+          haxelib list
+
+      - name: Compile a minimal Haxe program to native C++
+        run: |
+          set -euxo pipefail
+          mkdir -p "$RUNNER_TEMP/fnf-hxcpp-smoke"
+          cd "$RUNNER_TEMP/fnf-hxcpp-smoke"
+          cat > Main.hx <<'EOF'
+          class Main {
+            static function main():Void {
+              Sys.println("FNF PortMaster V-Slice: native ARM64 HXCPP build works.");
+              Sys.println("Architecture: " + Sys.systemName());
+            }
+          }
+          EOF
+          haxe -cp . -main Main -cpp build
+          file build/Main
+          test "$(file build/Main)" != ""
+          ./build/Main | tee build-output.txt
+          grep -q "native ARM64 HXCPP build works" build-output.txt
