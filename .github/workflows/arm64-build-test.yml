@@ -73,7 +73,7 @@ jobs:
           }
           EOF
           haxe -cp . -main Main -cpp build
-          file build/Main
-          test "$(file build/Main)" != ""
+          file build/Main | tee binary-info.txt
+          grep -Eqi "ARM aarch64|aarch64" binary-info.txt
           ./build/Main | tee build-output.txt
           grep -q "native ARM64 HXCPP build works" build-output.txt
