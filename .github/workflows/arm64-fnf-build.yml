@@ -216,10 +216,11 @@ jobs:
           # with the C++20 std::span library implementation.
           # Install only the compiler/toolchain from Ubuntu 20.04; keep the
           # Ubuntu 19.10 userspace as the link/runtime baseline for the target.
+          # ARM64 packages are published on ports.ubuntu.com, not old-releases.
           cat > /etc/apt/sources.list.d/focal-gcc10.list <<'EOF'
-          deb [arch=arm64] http://old-releases.ubuntu.com/ubuntu focal main universe
-          deb [arch=arm64] http://old-releases.ubuntu.com/ubuntu focal-updates main universe
-          deb [arch=arm64] http://old-releases.ubuntu.com/ubuntu focal-security main universe
+          deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports focal main universe
+          deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports focal-updates main universe
+          deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports focal-security main universe
           EOF
           apt-get -o Acquire::Check-Valid-Until=false update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
