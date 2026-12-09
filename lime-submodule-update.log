@@ -1,0 +1,44 @@
+Cloning into '/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/dr_libs'...
+Cloning into '/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/efsw'...
+Cloning into '/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/lzma'...
+Cloning into '/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/openal'...
+Submodule path 'project/lib/cairo': checked out '200441e6855854eb4dbf338e44d67b00ababe07f'
+From https://github.com/mackron/dr_libs
+ * branch            47a4f08e777faddf59a8955c4ea84f69f41020d5 -> FETCH_HEAD
+Submodule path 'project/lib/dr_libs': checked out '47a4f08e777faddf59a8955c4ea84f69f41020d5'
+Submodule 'tests/external/miniaudio' (https://github.com/dr-soft/miniaudio.git) registered for path 'project/lib/dr_libs/tests/external/miniaudio'
+Cloning into '/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/dr_libs/tests/external/miniaudio'...
+From https://github.com/dr-soft/miniaudio
+ * branch            350784a9467a79d0fa65802132668e5afbcf3777 -> FETCH_HEAD
+Submodule path 'project/lib/dr_libs/tests/external/miniaudio': checked out '350784a9467a79d0fa65802132668e5afbcf3777'
+From https://github.com/SpartanJ/efsw
+ * branch            62f785c56b7a34f035193d4cb831921347b586b8 -> FETCH_HEAD
+Submodule path 'project/lib/efsw': checked out '62f785c56b7a34f035193d4cb831921347b586b8'
+Submodule path 'project/lib/freetype': checked out 'e8ebfe988b5f57bfb9a3ecb13c70d9791bce9ecf'
+Submodule path 'project/lib/freetype/subprojects/dlg': checked out 'd142e646e263c89f93663e027c2f0d03739ab42d'
+Submodule path 'project/lib/harfbuzz': checked out '7b27c8edd46c674e01dd226fa9e1aa7549f5c436'
+Submodule path 'project/lib/lzma': checked out '5748ce6ad668bb10e1a1fe322b37245d0053e71a'
+From https://github.com/kcat/openal-soft
+ * branch                7dc9c0429d1b595ccae4f204d663fb84a6b05d70 -> FETCH_HEAD
+Submodule path 'project/lib/openal': checked out '7dc9c0429d1b595ccae4f204d663fb84a6b05d70'
+From https://github.com/xiph/opus
+ * branch            f8f99516092f4311a9b0784f190ff982df8eb2e6 -> FETCH_HEAD
+Submodule path 'project/lib/opus': checked out 'f8f99516092f4311a9b0784f190ff982df8eb2e6'
+Submodule path 'project/lib/pixman': checked out '46655e15671e1ca62d699821d75a85d341d7229c'
+From https://github.com/FunkinCrew/SDL
+ * branch              b462011c2ed1d8f806657fbf7558dced3af8ce30 -> FETCH_HEAD
+Submodule path 'project/lib/sdl': checked out 'b462011c2ed1d8f806657fbf7558dced3af8ce30'
+Submodule path 'project/lib/sdl_image': checked out '4ba58feebaf87ad80b8ab3971ea8f82132884c54'
+Submodule path 'project/lib/sdl_image/external/aom': checked out '216ec22b26386722ea9facd969a6d111d131a55d'
+Submodule path 'project/lib/sdl_image/external/dav1d': checked out '527d4cb4442b6fafdbd92b60b0dc09647c4f4dfe'
+Submodule path 'project/lib/sdl_image/external/libavif': checked out '5bcd7d031e058b171364916a4dbef5fc5d6a28e2'
+Submodule path 'project/lib/sdl_image/external/libjxl': checked out '2dac6356c045c0773b109b3f9ef67df208fca05b'
+Submodule path 'project/lib/sdl_image/external/libjxl/third_party/brotli': checked out '74f08a53cdf7138867bc3bf88e6762ebe43b53a4'
+Submodule path 'project/lib/sdl_image/external/libpng': checked out '4b9e071b2fc4216369372a3ed260d335dd036f15'
+Submodule path 'project/lib/sdl_image/external/libtiff': checked out '18cdbcc2c2d1d74a1d2b9be63d43c4d829849eba'
+Submodule path 'project/lib/sdl_image/external/libwebp': checked out '42611dee80e9dd744e6fca13c11c682d36463b9d'
+Submodule path 'project/lib/sdl_image/external/zlib': checked out '0e68590d11e618d60866aa86629fbda128bc068a'
+From https://github.com/xiph/vorbis
+ * branch            68a7fc2246e734f1a311b06083fc1249551c4412 -> FETCH_HEAD
+Submodule path 'project/lib/vorbis': checked out '68a7fc2246e734f1a311b06083fc1249551c4412'
+Submodule path 'project/lib/zlib': checked out '51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf'

@@ -1,0 +1,20 @@
+--- /tmp/ci-logs/openal-linux-config.h.orig	2026-12-09 12:56:40.140341094 +0000
++++ /home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/custom/openal/include/platforms/linux/config.h	2026-12-09 12:56:40.141761620 +0000
+@@ -14,7 +14,7 @@
+ /* #define HAVE_PTHREAD_NP_H */
+ 
+ /* Define if we have cpuid.h */
+-#define HAVE_CPUID_H
++/* #define HAVE_CPUID_H */ /* disabled for ARM64 CI */
+ 
+ /* Define if we have intrin.h */
+ /* #define HAVE_INTRIN_H */
+@@ -23,7 +23,7 @@
+ /* #define HAVE_GUIDDEF_H */
+ 
+ /* Define if we have GCC's __get_cpuid() */
+-#define HAVE_GCC_GET_CPUID
++/* #define HAVE_GCC_GET_CPUID */ /* disabled for ARM64 CI */
+ 
+ /* Define if we have the __cpuid() intrinsic */
+ /* #define HAVE_CPUID_INTRINSIC */

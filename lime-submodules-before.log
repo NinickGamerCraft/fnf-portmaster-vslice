@@ -1,0 +1,42 @@
++ echo '== Lime revision =='
+== Lime revision ==
++ git -C /home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git rev-parse HEAD
+ad0080e7e1df97d06060ea6cf5ce8f8088c3b872
++ echo '== .gitmodules entries for dr_libs =='
+== .gitmodules entries for dr_libs ==
++ grep -n -A3 dr_libs /home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/.gitmodules
+57:[submodule "project/lib/dr_libs"]
+58:	path = project/lib/dr_libs
+59:	url = https://github.com/mackron/dr_libs.git
+60-	shallow = true
++ echo '== submodule status =='
+== submodule status ==
++ git -C /home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git submodule status
++74755964edef651691d5cd36ff140108298e4e6e project/lib/cairo (1.18.6-1474-g74755964)
+-47a4f08e777faddf59a8955c4ea84f69f41020d5 project/lib/dr_libs
+-62f785c56b7a34f035193d4cb831921347b586b8 project/lib/efsw
++c4a3c188e82bc5b457390a87630ac782316421a1 project/lib/freetype (VER-2-15-0-20-gc4a3c188)
++09aff9962a8b07d9d03ebdea00a628f9826b9e2a project/lib/harfbuzz (15.1.0-8-g09aff996)
+-5748ce6ad668bb10e1a1fe322b37245d0053e71a project/lib/lzma
+ 06a5e0262cdc28aa4ae6797627a783b5010440f0 project/lib/ogg (heads/main)
+-7dc9c0429d1b595ccae4f204d663fb84a6b05d70 project/lib/openal
++0145a6248c2171bb6c4e03fb54fe016b5123e37e project/lib/opus (remotes/origin/exp_more_fixes1h)
+ 6dfd29e7adb87f2e193575fc3fa88cbf1a0b27df project/lib/opusfile (heads/main)
++3174212a815d95e46a72cffe3a5d7891f787c57c project/lib/pixman (pixman-0.46.4-74-g3174212)
++f4ad441df83cf567da4c9f4c94763c1e9df0b169 project/lib/sdl (heads/funkin)
++4f023e210f1ab9989d24fe2c86c1370a27badd27 project/lib/sdl_image (release-3.4.0-110-g4f023e2)
++1b75110b5a2754ba1931d82dd83cb822b266a21d project/lib/vorbis (heads/main)
++99623ef7097352da7993ba614161fd6a311e046e project/lib/zlib (v1.4)
++ echo '== dr_libs directory =='
+== dr_libs directory ==
++ ls -la /home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/dr_libs
+total 8
+drwxr-xr-x  2 runner runner 4096 Dec  9 12:55 .
+drwxr-xr-x 23 runner runner 4096 Dec  9 12:55 ..
++ echo '== empty directories directly under project/lib =='
+== empty directories directly under project/lib ==
++ find /home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib -mindepth 1 -maxdepth 1 -type d -empty -print
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/openal
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/lzma
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/efsw
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/dr_libs

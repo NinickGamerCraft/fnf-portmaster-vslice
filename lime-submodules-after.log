@@ -1,0 +1,7 @@
++ echo '== empty directories under project/lib after update =='
+== empty directories under project/lib after update ==
++ find /home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib -mindepth 1 -maxdepth 1 -type d -empty -print
++ echo '== dr_flac.h locations =='
+== dr_flac.h locations ==
++ find /home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib -name dr_flac.h -print
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/dr_libs/dr_flac.h

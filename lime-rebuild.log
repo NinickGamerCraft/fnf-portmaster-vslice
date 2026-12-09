@@ -1,0 +1,2081 @@
+Generating Wayland Protocols (27 files)
+ - lib/sdl/wayland-generated-protocols/xdg-output-unstable-v1.xml
+ - lib/sdl/wayland-generated-protocols/keyboard-shortcuts-inhibit-unstable-v1.xml
+ - lib/sdl/wayland-generated-protocols/pointer-warp-v1.xml
+ - lib/sdl/wayland-generated-protocols/color-management-v1.xml
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/sdl/wayland-protocols/color-management-v1.xml:328: element entry: validity error : No declaration for attribute deprecated-since of element entry
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/sdl/wayland-protocols/color-management-v1.xml:338: element entry: validity error : No declaration for attribute deprecated-since of element entry
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/sdl/wayland-protocols/color-management-v1.xml:781: element event: validity error : No declaration for attribute deprecated-since of element event
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/sdl/wayland-protocols/color-management-v1.xml:1443: element event: validity error : No declaration for attribute deprecated-since of element event
+*******************************************************
+*                                                     *
+* WARNING: XML failed validation against built-in DTD *
+*                                                     *
+*******************************************************
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/sdl/wayland-protocols/color-management-v1.xml:328: element entry: validity error : No declaration for attribute deprecated-since of element entry
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/sdl/wayland-protocols/color-management-v1.xml:338: element entry: validity error : No declaration for attribute deprecated-since of element entry
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/sdl/wayland-protocols/color-management-v1.xml:781: element event: validity error : No declaration for attribute deprecated-since of element event
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/sdl/wayland-protocols/color-management-v1.xml:1443: element event: validity error : No declaration for attribute deprecated-since of element event
+*******************************************************
+*                                                     *
+* WARNING: XML failed validation against built-in DTD *
+*                                                     *
+*******************************************************
+ - lib/sdl/wayland-generated-protocols/relative-pointer-unstable-v1.xml
+ - lib/sdl/wayland-generated-protocols/xdg-foreign-unstable-v2.xml
+ - lib/sdl/wayland-generated-protocols/xdg-decoration-unstable-v1.xml
+ - lib/sdl/wayland-generated-protocols/xdg-activation-v1.xml
+ - lib/sdl/wayland-generated-protocols/idle-inhibit-unstable-v1.xml
+ - lib/sdl/wayland-generated-protocols/tablet-v2.xml
+ - lib/sdl/wayland-generated-protocols/single-pixel-buffer-v1.xml
+ - lib/sdl/wayland-generated-protocols/frog-color-management-v1.xml
+ - lib/sdl/wayland-generated-protocols/pointer-constraints-unstable-v1.xml
+ - lib/sdl/wayland-generated-protocols/text-input-unstable-v3.xml
+ - lib/sdl/wayland-generated-protocols/xdg-shell.xml
+ - lib/sdl/wayland-generated-protocols/xdg-dialog-v1.xml
+ - lib/sdl/wayland-generated-protocols/xdg-session-management-v1.xml
+ - lib/sdl/wayland-generated-protocols/viewporter.xml
+ - lib/sdl/wayland-generated-protocols/pointer-gestures-unstable-v1.xml
+ - lib/sdl/wayland-generated-protocols/cursor-shape-v1.xml
+ - lib/sdl/wayland-generated-protocols/fractional-scale-v1.xml
+ - lib/sdl/wayland-generated-protocols/xdg-toplevel-tag-v1.xml
+ - lib/sdl/wayland-generated-protocols/alpha-modifier-v1.xml
+ - lib/sdl/wayland-generated-protocols/primary-selection-unstable-v1.xml
+ - lib/sdl/wayland-generated-protocols/input-timestamps-unstable-v1.xml
+ - lib/sdl/wayland-generated-protocols/xdg-toplevel-icon-v1.xml
+ - lib/sdl/wayland-generated-protocols/wayland.xml
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/sdl/wayland-protocols/wayland.xml:180: element interface: validity error : No declaration for attribute frozen of element interface
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/sdl/wayland-protocols/wayland.xml:312: element entry: validity error : No declaration for attribute deprecated-since of element entry
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/sdl/wayland-protocols/wayland.xml:523: element interface: validity error : No declaration for attribute frozen of element interface
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/sdl/wayland-protocols/wayland.xml:2429: element event: validity error : No declaration for attribute deprecated-since of element event
+*******************************************************
+*                                                     *
+* WARNING: XML failed validation against built-in DTD *
+*                                                     *
+*******************************************************
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/sdl/wayland-protocols/wayland.xml:180: element interface: validity error : No declaration for attribute frozen of element interface
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/sdl/wayland-protocols/wayland.xml:312: element entry: validity error : No declaration for attribute deprecated-since of element entry
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/sdl/wayland-protocols/wayland.xml:523: element interface: validity error : No declaration for attribute frozen of element interface
+/home/runner/work/fnf-portmaster-vslice/fnf-portmaster-vslice/upstream/.haxelib/lime/git/project/lib/sdl/wayland-protocols/wayland.xml:2429: element event: validity error : No declaration for attribute deprecated-since of element event
+*******************************************************
+*                                                     *
+* WARNING: XML failed validation against built-in DTD *
+*                                                     *
+*******************************************************
+
+Compiling group: lime (57 files)
+g++ -Iinclude -Ilib/custom/cairo/src -Ilib/custom/cairo/configs/linux -Ilib/cairo/src -DLIME_CAIRO -DHAVE_CONFIG_H -DCAIRO_HAS_FT_FONT -Ilib/efsw/include -DLIME_EFSW -Ilib/freetype/include -DLIME_FREETYPE -Ilib/harfbuzz/src -DLIME_HARFBUZZ -Ilib/lzma/src -DLIME_LZMA -Ilib/custom/ogg/include -Ilib/ogg/include -Ilib/vorbis/include -DLIME_OGG -Ilib/opus/include -Ilib/custom/opusfile/include -Ilib/opusfile/include -DLIME_OPUS -Ilib/dr_libs -DLIME_DR_LIBS -Ilib/openal/include -DLIME_OPENAL -DAL_LIBTYPE_STATIC -DAL_ALEXT_PROTOTYPES -Ilib/glad/include -DLIME_GLAD -DLIME_OPENGL_GL -DLIME_OPENGL -Ilib/sdl/include -DLIME_SDL -DSDL_DISABLE_ALLOCA -DSDL_USE_BUILTIN_OPENGL_DEFINITIONS -Ilib/sdl_image/include -DLIME_SDL_IMAGE -Ilib/zlib -DLIME_ZLIB -c -fvisibility=hidden -O2 -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  1.7%] src/math/Rectangle.cpp 
+- [  3.5%] src/math/ColorMatrix.cpp 
+- [  5.2%] src/math/Vector2.cpp 
+- [  7.0%] src/system/ValuePointer.cpp 
+- [  8.7%] src/graphics/utils/ImageDataUtil.cpp 
+- [ 10.5%] src/system/DisplayMode.cpp 
+- [ 12.2%] src/bindings/cairo/CairoBindings.cpp 
+- [ 14.0%] src/ExternalInterface.cpp 
+- [ 15.7%] src/ui/Gamepad.cpp 
+- [ 17.5%] src/media/decoders/FlacDecoder.cpp 
+- [ 19.2%] src/math/Matrix3.cpp 
+- [ 21.0%] src/system/Locale.cpp 
+- [ 22.8%] src/ui/Touch.cpp 
+- [ 24.5%] src/events/RenderEvent.cpp 
+- [ 26.3%] src/events/GamepadEvent.cpp 
+- [ 28.0%] src/events/MouseEvent.cpp 
+- [ 29.8%] src/events/GestureEvent.cpp 
+- [ 31.5%] src/graphics/ImageBuffer.cpp 
+- [ 33.3%] src/system/System.cpp 
+- [ 35.0%] src/graphics/Image.cpp 
+- [ 36.8%] src/events/JoystickEvent.cpp 
+- [ 38.5%] src/media/decoders/OggDecoder.cpp 
+- [ 40.3%] src/graphics/format/SVG.cpp 
+- [ 42.1%] src/events/TextEvent.cpp 
+- [ 43.8%] src/bindings/opengl/OpenGLBindings.cpp 
+- [ 45.6%] src/utils/compress/Zlib.cpp 
+- [ 47.3%] src/graphics/format/BMP.cpp 
+- [ 49.1%] src/events/DropEvent.cpp 
+- [ 50.8%] src/events/KeyEvent.cpp 
+- [ 52.6%] src/events/ApplicationEvent.cpp 
+- [ 54.3%] src/utils/File.cpp 
+- [ 56.1%] src/ui/Joystick.cpp 
+- [ 57.8%] src/graphics/format/JPEG.cpp 
+- [ 59.6%] src/utils/Bytes.cpp 
+- [ 61.4%] src/utils/ArrayBufferView.cpp 
+- [ 63.1%] src/system/Mutex.cpp 
+- [ 64.9%] src/text/Font.cpp 
+- [ 66.6%] src/graphics/format/PNG.cpp 
+- [ 68.4%] src/ui/Cursor.cpp 
+- [ 70.1%] src/ui/KeyCode.cpp 
+- [ 71.9%] src/backend/sdl/SDLWindow.cpp 
+- [ 73.6%] src/events/OrientationEvent.cpp 
+- [ 75.4%] src/media/decoders/OpusDecoder.cpp 
+- [ 77.1%] src/events/ClipboardEvent.cpp 
+- [ 78.9%] src/media/decoders/WavDecoder.cpp 
+- [ 80.7%] src/system/Clipboard.cpp 
+- [ 82.4%] src/bindings/openal/OpenALBindings.cpp 
+- [ 84.2%] src/events/SensorEvent.cpp 
+- [ 85.9%] src/system/CFFIPointer.cpp 
+- [ 87.7%] src/media/decoders/MP3Decoder.cpp 
+- [ 89.4%] src/events/TouchEvent.cpp 
+- [ 91.2%] src/system/FileWatcher.cpp 
+- [ 92.9%] src/backend/sdl/SDLApplication.cpp 
+- [ 94.7%] src/utils/compress/LZMA.cpp 
+- [ 96.4%] src/ui/FileDialog.cpp 
+- [ 98.2%] src/bindings/harfbuzz/HarfbuzzBindings.cpp 
+- [100.0%] src/events/WindowEvent.cpp 
+
+Compiling group: native-toolkit-cairo (106 files)
+g++ -Ilib/freetype/include -Ilib/custom/pixman/pixman -Ilib/pixman/pixman -Ilib/custom/cairo/src -Ilib/custom/cairo/configs/linux -Ilib/cairo/src -DHAVE_CONFIG_H -DCAIRO_HAS_FT_FONT -Wno-attributes -Wno-stringop-overflow -Wno-enum-conversion -c -fvisibility=hidden -O2 -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  0.9%] lib/cairo/src/cairo-base64-stream.c 
+- [  1.8%] lib/cairo/src/cairo-path-bounds.c 
+- [  2.8%] lib/cairo/src/cairo-shape-mask-compositor.c 
+- [  3.7%] lib/cairo/src/cairo-bentley-ottmann.c 
+- [  4.7%] lib/cairo/src/cairo-user-font.c 
+- [  5.6%] lib/cairo/src/cairo-error.c 
+- [  6.6%] lib/cairo/src/cairo-toy-font-face.c 
+- [  7.5%] lib/cairo/src/cairo-base85-stream.c 
+- [  8.4%] lib/cairo/src/cairo-debug.c 
+- [  9.4%] lib/cairo/src/cairo-slope.c 
+- [ 10.3%] lib/cairo/src/cairo-path-fixed.c 
+- [ 11.3%] lib/cairo/src/cairo-stroke-style.c 
+- [ 12.2%] lib/cairo/src/cairo-surface-snapshot.c 
+- [ 13.2%] lib/cairo/src/cairo-clip-polygon.c 
+- [ 14.1%] lib/cairo/src/cairo-clip-region.c 
+- [ 15.0%] lib/cairo/src/cairo-lzw.c 
+- [ 16.0%] lib/cairo/src/cairo-rectangular-scan-converter.c 
+- [ 16.9%] lib/cairo/src/cairo-bentley-ottmann-rectilinear.c 
+- [ 17.9%] lib/cairo/src/cairo-polygon.c 
+- [ 18.8%] lib/cairo/src/cairo-array.c 
+- [ 19.8%] lib/cairo/src/cairo-surface.c 
+- [ 20.7%] lib/cairo/src/cairo-path-stroke.c 
+- [ 21.6%] lib/cairo/src/cairo-rtree.c 
+- [ 22.6%] lib/cairo/src/cairo-version.c 
+- [ 23.5%] lib/cairo/src/cairo-color.c 
+- [ 24.5%] lib/cairo/src/cairo-default-context.c 
+- [ 25.4%] lib/cairo/src/cairo-arc.c 
+- [ 26.4%] lib/cairo/src/cairo-font-options.c 
+- [ 27.3%] lib/cairo/src/cairo-hull.c 
+- [ 28.3%] lib/cairo/src/cairo-paginated-surface.c 
+- [ 29.2%] lib/cairo/src/cairo-spans.c 
+- [ 30.1%] lib/cairo/src/cairo.c 
+- [ 31.1%] lib/cairo/src/cairo-font-face-twin.c 
+- [ 32.0%] lib/cairo/src/cairo-mesh-pattern-rasterizer.c 
+- [ 33.0%] lib/cairo/src/cairo-polygon-intersect.c 
+- [ 33.9%] lib/cairo/src/cairo-tor-scan-converter.c 
+- [ 34.9%] lib/cairo/src/cairo-image-surface.c 
+- [ 35.8%] lib/cairo/src/cairo-path-in-fill.c 
+- [ 36.7%] lib/cairo/src/cairo-surface-offset.c 
+- [ 37.7%] lib/cairo/src/cairo-cache.c 
+- [ 38.6%] lib/cairo/src/cairo-misc.c 
+- [ 39.6%] lib/cairo/src/cairo-scaled-font.c 
+- [ 40.5%] lib/cairo/src/cairo-traps.c 
+- [ 41.5%] lib/cairo/src/cairo-font-face-twin-data.c 
+- [ 42.4%] lib/cairo/src/cairo-freed-pool.c 
+- [ 43.3%] lib/cairo/src/cairo-matrix.c 
+- [ 44.3%] lib/cairo/src/cairo-polygon-reduce.c 
+- [ 45.2%] lib/cairo/src/cairo-boxes-intersect.c 
+- [ 46.2%] lib/cairo/src/cairo-image-compositor.c 
+- [ 47.1%] lib/cairo/src/cairo-stroke-dash.c 
+- [ 48.1%] lib/cairo/src/cairo-surface-wrapper.c 
+- [ 49.0%] lib/cairo/src/cairo-clip-boxes.c 
+- [ 50.0%] lib/cairo/src/cairo-path-stroke-polygon.c 
+- [ 50.9%] lib/cairo/src/cairo-output-stream.c 
+- [ 51.8%] lib/cairo/src/cairo-botor-scan-converter.c 
+- [ 52.8%] lib/cairo/src/cairo-clip-tor-scan-converter.c 
+- [ 53.7%] lib/cairo/src/cairo-path-fill.c 
+- [ 54.7%] lib/cairo/src/cairo-clip-surface.c 
+- [ 55.6%] lib/cairo/src/cairo-surface-clipper.c 
+- [ 56.6%] lib/cairo/src/cairo-time.c 
+- [ 57.5%] lib/cairo/src/cairo-path-stroke-tristrip.c 
+- [ 58.4%] lib/cairo/src/cairo-wideint.c 
+- [ 59.4%] lib/cairo/src/cairo-font-face.c 
+- [ 60.3%] lib/cairo/src/cairo-tristrip.c 
+- [ 61.3%] lib/cairo/src/cairo-device.c 
+- [ 62.2%] lib/cairo/src/cairo-tor22-scan-converter.c 
+- [ 63.2%] lib/cairo/src/cairo-bentley-ottmann-rectangular.c 
+- [ 64.1%] lib/cairo/src/cairo-line.c 
+- [ 65.0%] lib/cairo/src/cairo-raster-source-pattern.c 
+- [ 66.0%] lib/cairo/src/cairo-region.c 
+- [ 66.9%] lib/cairo/src/cairo-fallback-compositor.c 
+- [ 67.9%] lib/cairo/src/cairo-pattern.c 
+- [ 68.8%] lib/cairo/src/cairo-surface-observer.c 
+- [ 69.8%] lib/cairo/src/cairo-clip.c 
+- [ 70.7%] lib/cairo/src/cairo-image-info.c 
+- [ 71.6%] lib/cairo/src/cairo-compositor.c 
+- [ 72.6%] lib/cairo/src/cairo-image-source.c 
+- [ 73.5%] lib/cairo/src/cairo-spline.c 
+- [ 74.5%] lib/cairo/src/cairo-surface-subsurface.c 
+- [ 75.4%] lib/cairo/src/cairo-freelist.c 
+- [ 76.4%] lib/cairo/src/cairo-damage.c 
+- [ 77.3%] lib/cairo/src/cairo-mask-compositor.c 
+- [ 78.3%] lib/cairo/src/cairo-gstate.c 
+- [ 79.2%] lib/cairo/src/cairo-path-stroke-boxes.c 
+- [ 80.1%] lib/cairo/src/cairo-rectangle.c 
+- [ 81.1%] lib/cairo/src/cairo-boxes.c 
+- [ 82.0%] lib/cairo/src/cairo-path-stroke-traps.c 
+- [ 83.0%] lib/cairo/src/cairo-spans-compositor.c 
+- [ 83.9%] lib/cairo/src/cairo-observer.c 
+- [ 84.9%] lib/cairo/src/cairo-surface-fallback.c 
+- [ 85.8%] lib/cairo/src/cairo-atomic.c 
+- [ 86.7%] lib/cairo/src/cairo-mutex.c 
+- [ 87.7%] lib/cairo/src/cairo-ft-font.c 
+- [ 88.6%] lib/cairo/src/cairo-mono-scan-converter.c 
+- [ 89.6%] lib/cairo/src/cairo-traps-compositor.c 
+- [ 90.5%] lib/cairo/src/cairo-no-compositor.c 
+- [ 91.5%] lib/cairo/src/cairo-pen.c 
+- [ 92.4%] lib/cairo/src/cairo-recording-surface.c 
+- [ 93.3%] lib/cairo/src/cairo-composite-rectangles.c 
+- [ 94.3%] lib/cairo/src/cairo-fixed.c 
+- [ 95.2%] lib/cairo/src/cairo-analysis-surface.c 
+- [ 96.2%] lib/cairo/src/cairo-contour.c 
+- [ 97.1%] lib/cairo/src/cairo-mempool.c 
+- [ 98.1%] lib/cairo/src/cairo-path.c 
+- [ 99.0%] lib/cairo/src/cairo-unicode.c 
+- [100.0%] lib/cairo/src/cairo-hash.c 
+
+Compiling group: native-toolkit-efsw (23 files)
+g++ -Ilib/efsw/include -Ilib/efsw/src -c -fvisibility=hidden -O2 -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  4.3%] lib/efsw/src/efsw/platform/posix/MutexImpl.cpp 
+- [  8.6%] lib/efsw/src/efsw/platform/posix/FileSystemImpl.cpp 
+- [ 13.0%] lib/efsw/src/efsw/System.cpp 
+- [ 17.3%] lib/efsw/src/efsw/Debug.cpp 
+- [ 21.7%] lib/efsw/src/efsw/WatcherGeneric.cpp 
+- [ 26.0%] lib/efsw/src/efsw/Log.cpp 
+- [ 30.4%] lib/efsw/src/efsw/FileWatcherCWrapper.cpp 
+- [ 34.7%] lib/efsw/src/efsw/WatcherInotify.cpp 
+- [ 39.1%] lib/efsw/src/efsw/Mutex.cpp 
+- [ 43.4%] lib/efsw/src/efsw/String.cpp 
+- [ 47.8%] lib/efsw/src/efsw/DirWatcherGeneric.cpp 
+- [ 52.1%] lib/efsw/src/efsw/FileInfo.cpp 
+- [ 56.5%] lib/efsw/src/efsw/Thread.cpp 
+- [ 60.8%] lib/efsw/src/efsw/FileWatcherImpl.cpp 
+- [ 65.2%] lib/efsw/src/efsw/FileSystem.cpp 
+- [ 69.5%] lib/efsw/src/efsw/platform/posix/ThreadImpl.cpp 
+- [ 73.9%] lib/efsw/src/efsw/FileWatcherGeneric.cpp 
+./lib/efsw/src/efsw/FileSystem.cpp: In static member function ‘static std::string efsw::FileSystem::getRealPath(const std::string&)’:
+./lib/efsw/src/efsw/FileSystem.cpp:148:17: warning: ignoring return value of ‘char* realpath(const char*, char*)’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  148 |         realpath( path.c_str(), &dir[0] );
+      |         ~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+- [ 78.2%] lib/efsw/src/efsw/FileWatcherInotify.cpp 
+- [ 82.6%] lib/efsw/src/efsw/Watcher.cpp 
+- [ 86.9%] lib/efsw/src/efsw/DirectorySnapshot.cpp 
+- [ 91.3%] lib/efsw/src/efsw/platform/posix/SystemImpl.cpp 
+- [ 95.6%] lib/efsw/src/efsw/DirectorySnapshotDiff.cpp 
+- [100.0%] lib/efsw/src/efsw/FileWatcher.cpp 
+
+Compiling group: native-toolkit-freetype (59 files)
+g++ -Ilib/harfbuzz/src -Ilib/zlib -Ilib/freetype/include -DFT2_BUILD_LIBRARY -DFT_CONFIG_OPTION_USE_HARFBUZZ -DFT_CONFIG_OPTION_SYSTEM_ZLIB -c -fvisibility=hidden -O2 -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  1.6%] lib/freetype/src/base/ftadvanc.c 
+- [  3.3%] lib/freetype/src/base/ftpsprop.c 
+- [  5.0%] lib/freetype/src/winfonts/winfnt.c 
+- [  6.7%] lib/freetype/src/cff/cff.c 
+- [  8.4%] lib/freetype/src/bzip2/ftbzip2.c 
+- [ 10.1%] lib/freetype/src/base/ftcolor.c 
+- [ 11.8%] lib/freetype/src/base/ftdebug.c 
+- [ 13.5%] lib/freetype/src/smooth/smooth.c 
+- [ 15.2%] lib/freetype/src/base/ftfntfmt.c 
+- [ 16.9%] lib/freetype/src/base/fthash.c 
+- [ 18.6%] lib/freetype/src/base/ftutil.c 
+- [ 20.3%] lib/freetype/src/cid/type1cid.c 
+- [ 22.0%] lib/freetype/src/base/ftcalc.c 
+- [ 23.7%] lib/freetype/src/base/ftcid.c 
+- [ 25.4%] lib/freetype/src/base/ftinit.c 
+- [ 27.1%] lib/freetype/src/base/ftobjs.c 
+- [ 28.8%] lib/freetype/src/lzw/ftlzw.c 
+- [ 30.5%] lib/freetype/src/psnames/psmodule.c 
+- [ 32.2%] lib/freetype/src/base/ftgasp.c 
+- [ 33.8%] lib/freetype/src/pshinter/pshinter.c 
+- [ 35.5%] lib/freetype/src/base/ftbitmap.c 
+- [ 37.2%] lib/freetype/src/base/fttrigon.c 
+- [ 38.9%] lib/freetype/src/sdf/ftbsdf.c 
+- [ 40.6%] lib/freetype/src/svg/ftsvg.c 
+- [ 42.3%] lib/freetype/src/base/ftotval.c 
+- [ 44.0%] lib/freetype/src/base/ftsynth.c 
+- [ 45.7%] lib/freetype/src/base/ftfstype.c 
+- [ 47.4%] lib/freetype/src/base/fttype1.c 
+- [ 49.1%] lib/freetype/src/cache/ftcache.c 
+- [ 50.8%] lib/freetype/src/pcf/pcf.c 
+- [ 52.5%] lib/freetype/src/psaux/psaux.c 
+- [ 54.2%] lib/freetype/src/truetype/truetype.c 
+- [ 55.9%] lib/freetype/src/base/ftstream.c 
+- [ 57.6%] lib/freetype/src/base/ftbbox.c 
+- [ 59.3%] lib/freetype/src/sdf/ftsdf.c 
+- [ 61.0%] lib/freetype/src/sfnt/sfnt.c 
+- [ 62.7%] lib/freetype/src/base/ftdbgmem.c 
+- [ 64.4%] lib/freetype/src/base/ftmm.c 
+- [ 66.1%] lib/freetype/src/base/ftwinfnt.c 
+- [ 67.7%] lib/freetype/src/gzip/ftgzip.c 
+- [ 69.4%] lib/freetype/src/base/ftgxval.c 
+- [ 71.1%] lib/freetype/src/base/ftoutln.c 
+- [ 72.8%] lib/freetype/src/sdf/ftsdfrend.c 
+- [ 74.5%] lib/freetype/src/autofit/autofit.c 
+- [ 76.2%] lib/freetype/src/raster/raster.c 
+- [ 77.9%] lib/freetype/src/type1/type1.c 
+- [ 79.6%] lib/freetype/src/sdf/ftsdfcommon.c 
+- [ 81.3%] lib/freetype/src/base/ftsnames.c 
+- [ 83.0%] lib/freetype/src/bdf/bdf.c 
+- [ 84.7%] lib/freetype/src/pfr/pfr.c 
+- [ 86.4%] lib/freetype/src/base/ftglyph.c 
+- [ 88.1%] lib/freetype/src/base/ftpfr.c 
+- [ 89.8%] lib/freetype/src/base/ftrfork.c 
+- [ 91.5%] lib/freetype/src/base/ftstroke.c 
+- [ 93.2%] lib/freetype/src/base/ftgloadr.c 
+- [ 94.9%] lib/freetype/src/base/ftsystem.c 
+- [ 96.6%] lib/freetype/src/type42/type42.c 
+- [ 98.3%] lib/freetype/src/base/ftlcdfil.c 
+- [100.0%] lib/freetype/src/base/ftpatent.c 
+
+Compiling group: native-toolkit-harfbuzz (64 files)
+g++ -Ilib/freetype/include -Ilib/harfbuzz/src -DHAVE_UNISTD_H -DHAVE_SYS_MMAN_H -DHAVE_STDBOOL_H -DHAVE_PTHREAD -DHAVE_FREETYPE -Wno-nontrivial-memcall -c -fvisibility=hidden -O2 -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  1.5%] lib/harfbuzz/src/hb-ot-shaper-use.cc 
+- [  3.1%] lib/harfbuzz/src/hb-ot-shape.cc 
+- [  4.6%] lib/harfbuzz/src/graph/gsubgpos-context.cc 
+- [  6.2%] lib/harfbuzz/src/hb-map.cc 
+- [  7.8%] lib/harfbuzz/src/hb-fallback-shape.cc 
+- [  9.3%] lib/harfbuzz/src/hb-ot-shaper-default.cc 
+- [ 10.9%] lib/harfbuzz/src/hb-ot-shaper-khmer.cc 
+- [ 12.5%] lib/harfbuzz/src/hb-subset.cc 
+- [ 14.0%] lib/harfbuzz/src/hb-font.cc 
+- [ 15.6%] lib/harfbuzz/src/hb-ot-shaper-indic.cc 
+- [ 17.1%] lib/harfbuzz/src/hb-ot-shaper-arabic.cc 
+- [ 18.7%] lib/harfbuzz/src/hb-subset-cff-common.cc 
+- [ 20.3%] lib/harfbuzz/src/hb-ot-var.cc 
+- [ 21.8%] lib/harfbuzz/src/hb-subset-cff1.cc 
+- [ 23.4%] lib/harfbuzz/src/hb-ot-shaper-myanmar.cc 
+- [ 25.0%] lib/harfbuzz/src/hb-ot-shaper-thai.cc 
+- [ 26.5%] lib/harfbuzz/src/hb-subset-plan.cc 
+- [ 28.1%] lib/harfbuzz/src/hb-blob.cc 
+- [ 29.6%] lib/harfbuzz/src/hb-subset-instancer-iup.cc 
+- [ 31.2%] lib/harfbuzz/src/hb-ot-shape-fallback.cc 
+- [ 32.8%] lib/harfbuzz/src/hb-paint-extents.cc 
+- [ 34.3%] lib/harfbuzz/src/hb-subset-cff2.cc 
+- [ 35.9%] lib/harfbuzz/src/hb-subset-instancer-solver.cc 
+- [ 37.5%] lib/harfbuzz/src/hb-draw.cc 
+- [ 39.0%] lib/harfbuzz/src/hb-ot-math.cc 
+- [ 40.6%] lib/harfbuzz/src/hb-buffer-verify.cc 
+- [ 42.1%] lib/harfbuzz/src/hb-ot-shaper-vowel-constraints.cc 
+- [ 43.7%] lib/harfbuzz/src/hb-ucd.cc 
+- [ 45.3%] lib/harfbuzz/src/hb-common.cc 
+- [ 46.8%] lib/harfbuzz/src/hb-ot-face.cc 
+- [ 48.4%] lib/harfbuzz/src/hb-style.cc 
+- [ 50.0%] lib/harfbuzz/src/hb-aat-map.cc 
+- [ 51.5%] lib/harfbuzz/src/hb-ot-name.cc 
+- [ 53.1%] lib/harfbuzz/src/hb-ot-cff2-table.cc 
+- [ 54.6%] lib/harfbuzz/src/hb-ot-map.cc 
+- [ 56.2%] lib/harfbuzz/src/hb-ot-layout.cc 
+- [ 57.8%] lib/harfbuzz/src/hb-paint.cc 
+- [ 59.3%] lib/harfbuzz/src/hb-static.cc 
+- [ 60.9%] lib/harfbuzz/src/hb-unicode.cc 
+- [ 62.5%] lib/harfbuzz/src/hb-ot-shaper-syllabic.cc 
+- [ 64.0%] lib/harfbuzz/src/hb-buffer-serialize.cc 
+- [ 65.6%] lib/harfbuzz/src/hb-ot-metrics.cc 
+- [ 67.1%] lib/harfbuzz/src/hb-shape-plan.cc 
+- [ 68.7%] lib/harfbuzz/src/hb-shaper.cc 
+- [ 70.3%] lib/harfbuzz/src/hb-ot-meta.cc 
+- [ 71.8%] lib/harfbuzz/src/hb-ot-shaper-hebrew.cc 
+- [ 73.4%] lib/harfbuzz/src/hb-shape.cc 
+- [ 75.0%] lib/harfbuzz/src/hb-subset-input.cc 
+- [ 76.5%] lib/harfbuzz/src/hb-face.cc 
+- [ 78.1%] lib/harfbuzz/src/hb-number.cc 
+- [ 79.6%] lib/harfbuzz/src/hb-ot-font.cc 
+- [ 81.2%] lib/harfbuzz/src/hb-ot-shaper-hangul.cc 
+- [ 82.8%] lib/harfbuzz/src/hb-ft.cc 
+- [ 84.3%] lib/harfbuzz/src/hb-outline.cc 
+- [ 85.9%] lib/harfbuzz/src/hb-ot-color.cc 
+- [ 87.5%] lib/harfbuzz/src/hb-ot-cff1-table.cc 
+- [ 89.0%] lib/harfbuzz/src/hb-ot-shape-normalize.cc 
+- [ 90.6%] lib/harfbuzz/src/hb-ot-shaper-indic-table.cc 
+- [ 92.1%] lib/harfbuzz/src/hb-buffer.cc 
+- [ 93.7%] lib/harfbuzz/src/hb-subset-serialize.cc 
+- [ 95.3%] lib/harfbuzz/src/hb-ot-tag.cc 
+- [ 96.8%] lib/harfbuzz/src/hb-set.cc 
+- [ 98.4%] lib/harfbuzz/src/hb-face-builder.cc 
+- [100.0%] lib/harfbuzz/src/hb-aat-layout.cc 
+
+Compiling group: native-toolkit-lzma (3 files)
+g++ -D_7ZIP_ST -c -fvisibility=hidden -O2 -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [ 33.3%] lib/lzma/src/LzmaDec.c 
+- [ 66.6%] lib/lzma/src/LzFind.c 
+- [100.0%] lib/lzma/src/LzmaEnc.c 
+
+Compiling group: native-toolkit-vorbis (21 files)
+g++ -Ilib/custom/ogg/include -Ilib/ogg/include -Ilib/vorbis/include -Ilib/vorbis/lib -c -fvisibility=hidden -O2 -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  4.7%] lib/vorbis/lib/codebook.c 
+- [  9.5%] lib/vorbis/lib/lsp.c 
+- [ 14.2%] lib/vorbis/lib/sharedbook.c 
+- [ 19.0%] lib/vorbis/lib/analysis.c 
+- [ 23.8%] lib/vorbis/lib/bitrate.c 
+- [ 28.5%] lib/vorbis/lib/envelope.c 
+- [ 33.3%] lib/vorbis/lib/vorbisfile.c 
+- [ 38.0%] lib/vorbis/lib/res0.c 
+- [ 42.8%] lib/vorbis/lib/window.c 
+- [ 47.6%] lib/vorbis/lib/block.c 
+- [ 52.3%] lib/vorbis/lib/registry.c 
+- [ 57.1%] lib/vorbis/lib/info.c 
+- [ 61.9%] lib/vorbis/lib/mapping0.c 
+- [ 66.6%] lib/vorbis/lib/floor1.c 
+- [ 71.4%] lib/vorbis/lib/floor0.c 
+- [ 76.1%] lib/vorbis/lib/mdct.c 
+- [ 80.9%] lib/vorbis/lib/psy.c 
+- [ 85.7%] lib/vorbis/lib/synthesis.c 
+- [ 90.4%] lib/vorbis/lib/lpc.c 
+- [ 95.2%] lib/vorbis/lib/smallft.c 
+- [100.0%] lib/vorbis/lib/vorbisenc.c 
+
+Compiling group: native-toolkit-ogg (2 files)
+g++ -Ilib/custom/ogg/include -Ilib/ogg/include -c -fvisibility=hidden -O2 -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [ 50.0%] lib/ogg/src/framing.c 
+- [100.0%] lib/ogg/src/bitwise.c 
+
+Compiling group: native-toolkit-opusfile (6 files)
+g++ -Ilib/opus/include -Ilib/custom/ogg/include -Ilib/ogg/include -Ilib/custom/opusfile/include -Ilib/opusfile/include -DHAVE_CONFIG_H -c -fvisibility=hidden -O2 -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [ 16.6%] lib/opusfile/src/http.c 
+- [ 33.3%] lib/opusfile/src/info.c 
+- [ 50.0%] lib/opusfile/src/stream.c 
+- [ 66.6%] lib/opusfile/src/internal.c 
+- [ 83.3%] lib/opusfile/src/opusfile.c 
+- [100.0%] lib/opusfile/src/wincerts.c 
+
+Compiling group: native-toolkit-opus (137 files)
+g++ -Ilib/opus/celt -Ilib/opus/silk -Ilib/opus/silk/float -Ilib/opus/include -DOPUS_BUILD -DUSE_ALLOCA -c -fvisibility=hidden -O2 -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  0.7%] lib/opus/src/mlp.c 
+- [  1.4%] lib/opus/silk/LPC_fit.c 
+- [  2.1%] lib/opus/silk/decode_frame.c 
+- [  2.9%] lib/opus/silk/HP_variable_cutoff.c 
+- [  3.6%] lib/opus/silk/float/warped_autocorrelation_FLP.c 
+- [  4.3%] lib/opus/silk/float/schur_FLP.c 
+- [  5.1%] lib/opus/celt/vq.c 
+- [  5.8%] lib/opus/silk/NLSF_unpack.c 
+- [  6.5%] lib/opus/silk/stereo_MS_to_LR.c 
+- [  7.2%] lib/opus/silk/VQ_WMat_EC.c 
+- [  8.0%] lib/opus/silk/bwexpander_32.c 
+- [  8.7%] lib/opus/celt/pitch.c 
+- [  9.4%] lib/opus/silk/float/scale_copy_vector_FLP.c 
+- [ 10.2%] lib/opus/silk/decode_parameters.c 
+- [ 10.9%] lib/opus/silk/gain_quant.c 
+- [ 11.6%] lib/opus/src/opus_multistream_decoder.c 
+- [ 12.4%] lib/opus/src/opus_projection_decoder.c 
+- [ 13.1%] lib/opus/celt/cwrs.c 
+- [ 13.8%] lib/opus/silk/resampler_private_down_FIR.c 
+- [ 14.5%] lib/opus/celt/entcode.c 
+- [ 15.3%] lib/opus/silk/check_control_input.c 
+- [ 16.0%] lib/opus/celt/entenc.c 
+- [ 16.7%] lib/opus/silk/NLSF_decode.c 
+- [ 17.5%] lib/opus/silk/float/LTP_analysis_filter_FLP.c 
+- [ 18.2%] lib/opus/celt/bands.c 
+- [ 18.9%] lib/opus/celt/rate.c 
+- [ 19.7%] lib/opus/silk/NSQ_del_dec.c 
+- [ 20.4%] lib/opus/silk/decode_indices.c 
+- [ 21.1%] lib/opus/silk/tables_NLSF_CB_WB.c 
+- [ 21.8%] lib/opus/silk/log2lin.c 
+- [ 22.6%] lib/opus/silk/tables_NLSF_CB_NB_MB.c 
+- [ 23.3%] lib/opus/silk/PLC.c 
+- [ 24.0%] lib/opus/silk/decode_pitch.c 
+- [ 24.8%] lib/opus/silk/NLSF2A.c 
+- [ 25.5%] lib/opus/silk/resampler_private_IIR_FIR.c 
+- [ 26.2%] lib/opus/silk/float/LPC_inv_pred_gain_FLP.c 
+- [ 27.0%] lib/opus/silk/resampler_down2.c 
+- [ 27.7%] lib/opus/src/extensions.c 
+- [ 28.4%] lib/opus/silk/NSQ.c 
+- [ 29.1%] lib/opus/silk/float/regularize_correlations_FLP.c 
+- [ 29.9%] lib/opus/celt/mdct.c 
+- [ 30.6%] lib/opus/silk/resampler_private_AR2.c 
+- [ 31.3%] lib/opus/src/opus_multistream.c 
+- [ 32.1%] lib/opus/celt/celt_encoder.c 
+- [ 32.8%] lib/opus/celt/kiss_fft.c 
+- [ 33.5%] lib/opus/silk/CNG.c 
+- [ 34.3%] lib/opus/celt/quant_bands.c 
+- [ 35.0%] lib/opus/silk/table_LSF_cos.c 
+- [ 35.7%] lib/opus/celt/celt.c 
+- [ 36.4%] lib/opus/silk/encode_indices.c 
+- [ 37.2%] lib/opus/silk/stereo_LR_to_MS.c 
+- [ 37.9%] lib/opus/silk/LPC_inv_pred_gain.c 
+- [ 38.6%] lib/opus/silk/tables_pitch_lag.c 
+- [ 39.4%] lib/opus/silk/NLSF_stabilize.c 
+- [ 40.1%] lib/opus/silk/float/noise_shape_analysis_FLP.c 
+- [ 40.8%] lib/opus/silk/tables_pulses_per_block.c 
+- [ 41.6%] lib/opus/silk/resampler_down2_3.c 
+- [ 42.3%] lib/opus/silk/float/find_pred_coefs_FLP.c 
+- [ 43.0%] lib/opus/silk/decoder_set_fs.c 
+- [ 43.7%] lib/opus/silk/control_SNR.c 
+- [ 44.5%] lib/opus/silk/control_codec.c 
+- [ 45.2%] lib/opus/silk/float/autocorrelation_FLP.c 
+- [ 45.9%] lib/opus/src/opus_multistream_encoder.c 
+- [ 46.7%] lib/opus/silk/stereo_quant_pred.c 
+- [ 47.4%] lib/opus/src/opus.c 
+- [ 48.1%] lib/opus/silk/decode_pulses.c 
+- [ 48.9%] lib/opus/silk/stereo_decode_pred.c 
+- [ 49.6%] lib/opus/silk/code_signs.c 
+- [ 50.3%] lib/opus/silk/NLSF_VQ_weights_laroia.c 
+- [ 51.0%] lib/opus/silk/pitch_est_tables.c 
+- [ 51.8%] lib/opus/silk/float/pitch_analysis_core_FLP.c 
+- [ 52.5%] lib/opus/src/opus_projection_encoder.c 
+- [ 53.2%] lib/opus/silk/biquad_alt.c 
+- [ 54.0%] lib/opus/silk/float/inner_product_FLP.c 
+- [ 54.7%] lib/opus/celt/modes.c 
+- [ 55.4%] lib/opus/silk/ana_filt_bank_1.c 
+- [ 56.2%] lib/opus/silk/debug.c 
+- [ 56.9%] lib/opus/silk/float/find_LPC_FLP.c 
+- [ 57.6%] lib/opus/src/mapping_matrix.c 
+- [ 58.3%] lib/opus/silk/float/sort_FLP.c 
+- [ 59.1%] lib/opus/silk/NLSF_VQ.c 
+- [ 59.8%] lib/opus/celt/celt_lpc.c 
+- [ 60.5%] lib/opus/silk/dec_API.c 
+- [ 61.3%] lib/opus/silk/init_encoder.c 
+- [ 62.0%] lib/opus/silk/LPC_analysis_filter.c 
+- [ 62.7%] lib/opus/silk/sum_sqr_shift.c 
+- [ 63.5%] lib/opus/silk/shell_coder.c 
+- [ 64.2%] lib/opus/silk/resampler.c 
+- [ 64.9%] lib/opus/celt/celt_decoder.c 
+- [ 65.6%] lib/opus/silk/float/bwexpander_FLP.c 
+- [ 66.4%] lib/opus/silk/float/energy_FLP.c 
+- [ 67.1%] lib/opus/silk/encode_pulses.c 
+- [ 67.8%] lib/opus/silk/float/corrMatrix_FLP.c 
+- [ 68.6%] lib/opus/silk/bwexpander.c 
+- [ 69.3%] lib/opus/silk/float/find_LTP_FLP.c 
+- [ 70.0%] lib/opus/silk/float/residual_energy_FLP.c 
+- [ 70.8%] lib/opus/silk/stereo_find_predictor.c 
+- [ 71.5%] lib/opus/silk/decode_core.c 
+- [ 72.2%] lib/opus/silk/float/process_gains_FLP.c 
+- [ 72.9%] lib/opus/silk/control_audio_bandwidth.c 
+- [ 73.7%] lib/opus/src/opus_encoder.c 
+- [ 74.4%] lib/opus/celt/entdec.c 
+- [ 75.1%] lib/opus/silk/float/wrappers_FLP.c 
+- [ 75.9%] lib/opus/silk/float/burg_modified_FLP.c 
+- [ 76.6%] lib/opus/silk/lin2log.c 
+- [ 77.3%] lib/opus/silk/NLSF_del_dec_quant.c 
+- [ 78.1%] lib/opus/silk/enc_API.c 
+- [ 78.8%] lib/opus/silk/quant_LTP_gains.c 
+- [ 79.5%] lib/opus/silk/float/apply_sine_window_FLP.c 
+- [ 80.2%] lib/opus/silk/float/LTP_scale_ctrl_FLP.c 
+- [ 81.0%] lib/opus/src/analysis.c 
+- [ 81.7%] lib/opus/src/mlp_data.c 
+- [ 82.4%] lib/opus/silk/sort.c 
+- [ 83.2%] lib/opus/silk/float/scale_vector_FLP.c 
+- [ 83.9%] lib/opus/silk/float/k2a_FLP.c 
+- [ 84.6%] lib/opus/silk/VAD.c 
+- [ 85.4%] lib/opus/silk/NLSF_encode.c 
+- [ 86.1%] lib/opus/silk/tables_other.c 
+- [ 86.8%] lib/opus/silk/resampler_private_up2_HQ.c 
+- [ 87.5%] lib/opus/silk/stereo_encode_pred.c 
+- [ 88.3%] lib/opus/silk/float/LPC_analysis_filter_FLP.c 
+- [ 89.0%] lib/opus/silk/interpolate.c 
+- [ 89.7%] lib/opus/silk/LP_variable_cutoff.c 
+- [ 90.5%] lib/opus/silk/tables_LTP.c 
+- [ 91.2%] lib/opus/silk/float/find_pitch_lags_FLP.c 
+- [ 91.9%] lib/opus/silk/init_decoder.c 
+- [ 92.7%] lib/opus/silk/sigm_Q15.c 
+- [ 93.4%] lib/opus/silk/process_NLSFs.c 
+- [ 94.1%] lib/opus/silk/inner_prod_aligned.c 
+- [ 94.8%] lib/opus/silk/resampler_rom.c 
+- [ 95.6%] lib/opus/silk/tables_gain.c 
+- [ 96.3%] lib/opus/src/opus_decoder.c 
+- [ 97.0%] lib/opus/silk/A2NLSF.c 
+- [ 97.8%] lib/opus/silk/float/encode_frame_FLP.c 
+- [ 98.5%] lib/opus/celt/laplace.c 
+- [ 99.2%] lib/opus/src/repacketizer.c 
+- [100.0%] lib/opus/celt/mathops.c 
+
+Compiling group: native-toolkit-dr_libs (1 file)
+g++ -Ilib/dr_libs -c -fvisibility=hidden -O2 -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [100.0%] lib/custom/dr_libs/dr_impl.c 
+
+Compiling group: native-toolkit-openal (95 files)
+g++ -I/usr/include/pipewire-0.3 -I/usr/include/spa-0.2 -I/usr/include/dbus-1.0 -I/usr/lib/dbus-1.0/include -I/usr/lib/aarch64-linux-gnu/dbus-1.0/include -Ilib/openal/fmt-11.2.0/include -Ilib/openal/gsl/include -Ilib/sdl/include -Ilib/openal -Ilib/openal/alc -Ilib/openal/common -Ilib/openal/core -Ilib/custom/openal/include -Ilib/openal/include -DAL_ALEXT_PROTOTYPES -DAL_LIBTYPE_STATIC -Wno-stringop-overflow -Wno-interference-size -c -fvisibility=hidden -O2 -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  1.0%] lib/openal/alc/effects/convolution.cpp 
+- [  2.1%] lib/openal/common/pffft.cpp 
+- [  3.1%] lib/openal/core/voice.cpp 
+- [  4.2%] lib/openal/al/effects/autowah.cpp 
+- [  5.2%] lib/openal/alc/effects/distortion.cpp 
+- [  6.3%] lib/openal/common/alcomplex.cpp 
+- [  7.3%] lib/openal/alc/events.cpp 
+- [  8.4%] lib/openal/al/extension.cpp 
+- [  9.4%] lib/openal/alc/alu.cpp 
+- [ 10.5%] lib/openal/core/fpu_ctrl.cpp 
+- [ 11.5%] lib/openal/al/effects/dedicated.cpp 
+- [ 12.6%] lib/openal/core/cpu_caps.cpp 
+- [ 13.6%] lib/openal/al/effects/effects.cpp 
+- [ 14.7%] lib/openal/alc/effects/compressor.cpp 
+- [ 15.7%] lib/openal/common/polyphase_resampler.cpp 
+- [ 16.8%] lib/openal/core/except.cpp 
+- [ 17.8%] lib/openal/core/cubic_tables.cpp 
+- [ 18.9%] lib/openal/core/devformat.cpp 
+- [ 20.0%] lib/openal/al/auxeffectslot.cpp 
+- [ 21.0%] lib/openal/alc/effects/pshifter.cpp 
+- [ 22.1%] lib/openal/core/bsinc_tables.cpp 
+- [ 23.1%] lib/openal/al/effects/pshifter.cpp 
+- [ 24.2%] lib/openal/common/altypes.cpp 
+- [ 25.2%] lib/openal/alc/effects/echo.cpp 
+- [ 26.3%] lib/openal/al/effects/compressor.cpp 
+- [ 27.3%] lib/openal/core/filters/biquad.cpp 
+- [ 28.4%] lib/openal/al/effects/chorus.cpp 
+- [ 29.4%] lib/openal/core/filters/nfc.cpp 
+- [ 30.5%] lib/openal/core/effectslot.cpp 
+- [ 31.5%] lib/openal/core/tsmefilter.cpp 
+- [ 32.6%] lib/openal/al/effects/null.cpp 
+- [ 33.6%] lib/openal/core/hrtf_resource.cpp 
+- [ 34.7%] lib/openal/core/mixer/mixer_neon.cpp 
+- [ 35.7%] lib/openal/al/source.cpp 
+- [ 36.8%] lib/openal/alc/alc.cpp 
+- [ 37.8%] lib/openal/alc/device.cpp 
+- [ 38.9%] lib/openal/core/bformatdec.cpp 
+- [ 40.0%] lib/openal/al/effects/fshifter.cpp 
+- [ 41.0%] lib/openal/alc/effects/null.cpp 
+- [ 42.1%] lib/openal/al/effects/vmorpher.cpp 
+- [ 43.1%] lib/openal/core/hrtf_loader.cpp 
+- [ 44.2%] lib/openal/common/dynload.cpp 
+- [ 45.2%] lib/openal/core/uhjfilter.cpp 
+- [ 46.3%] lib/openal/alc/backends/null.cpp 
+- [ 47.3%] lib/openal/alc/context.cpp 
+- [ 48.4%] lib/openal/common/alstring.cpp 
+- [ 49.4%] lib/openal/al/effects/equalizer.cpp 
+- [ 50.5%] lib/openal/al/effect.cpp 
+- [ 51.5%] lib/openal/core/mixer.cpp 
+- [ 52.6%] lib/openal/alc/alconfig.cpp 
+- [ 53.6%] lib/openal/core/rtkit.cpp 
+- [ 54.7%] lib/openal/al/debug.cpp 
+- [ 55.7%] lib/openal/alc/effects/vmorpher.cpp 
+- [ 56.8%] lib/openal/core/mixer/mixer_c.cpp 
+- [ 57.8%] lib/openal/core/ambdec.cpp 
+- [ 58.9%] lib/openal/fmt-11.2.0/src/format.cc 
+- [ 60.0%] lib/openal/alc/effects/fshifter.cpp 
+- [ 61.0%] lib/openal/fmt-11.2.0/src/os.cc 
+- [ 62.1%] lib/openal/al/effects/echo.cpp 
+- [ 63.1%] lib/openal/core/mastering.cpp 
+- [ 64.2%] lib/openal/common/filesystem.cpp 
+- [ 65.2%] lib/openal/core/filters/splitter.cpp 
+- [ 66.3%] lib/openal/core/context.cpp 
+- [ 67.3%] lib/openal/alc/backends/sdl3.cpp 
+- [ 68.4%] lib/openal/core/helpers.cpp 
+- [ 69.4%] lib/openal/alc/panning.cpp 
+- [ 70.5%] lib/openal/alc/effects/modulator.cpp 
+- [ 71.5%] lib/openal/al/listener.cpp 
+- [ 72.6%] lib/openal/al/effects/distortion.cpp 
+- [ 73.6%] lib/openal/al/buffer.cpp 
+- [ 74.7%] lib/openal/al/filter.cpp 
+- [ 75.7%] lib/openal/alc/effects/reverb.cpp 
+- [ 76.8%] lib/openal/common/strutils.cpp 
+- [ 77.8%] lib/openal/core/ambidefs.cpp 
+- [ 78.9%] lib/openal/alc/effects/equalizer.cpp 
+- [ 80.0%] lib/openal/core/device.cpp 
+- [ 81.0%] lib/openal/core/storage_formats.cpp 
+- [ 82.1%] lib/openal/al/effects/convolution.cpp 
+- [ 83.1%] lib/openal/al/effects/reverb.cpp 
+- [ 84.2%] lib/openal/alc/effects/dedicated.cpp 
+- [ 85.2%] lib/openal/al/effects/modulator.cpp 
+- [ 86.3%] lib/openal/alc/backends/loopback.cpp 
+- [ 87.3%] lib/openal/core/hrtf.cpp 
+- [ 88.4%] lib/openal/al/state.cpp 
+- [ 89.4%] lib/openal/core/bs2b.cpp 
+- [ 90.5%] lib/openal/alc/backends/base.cpp 
+- [ 91.5%] lib/openal/alc/effects/chorus.cpp 
+- [ 92.6%] lib/openal/core/uiddefs.cpp 
+- [ 93.6%] lib/openal/al/error.cpp 
+- [ 94.7%] lib/openal/core/converter.cpp 
+- [ 95.7%] lib/openal/core/logging.cpp 
+- [ 96.8%] lib/openal/al/event.cpp 
+- [ 97.8%] lib/openal/alc/effects/autowah.cpp 
+- [ 98.9%] lib/openal/common/almalloc.cpp 
+- [100.0%] lib/openal/common/althrd_setname.cpp 
+
+Compiling group: native-toolkit-pixman (34 files)
+g++ -Ilib/custom/pixman -Ilib/custom/pixman/pixman -Ilib/pixman/pixman -DHAVE_CONFIG_H -DUSE_ARM_A64_NEON=1 -c -fvisibility=hidden -O2 -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  2.9%] lib/pixman/pixman/pixman-arma64-neon-asm.S 
+- [  5.8%] lib/pixman/pixman/pixman-arm.c 
+- [  8.8%] lib/pixman/pixman/pixman-access.c 
+- [ 11.7%] lib/pixman/pixman/pixman-radial-gradient.c 
+- [ 14.7%] lib/pixman/pixman/pixman-mips.c 
+- [ 17.6%] lib/pixman/pixman/pixman-combine-float.c 
+- [ 20.5%] lib/pixman/pixman/pixman-fast-path.c 
+- [ 23.5%] lib/pixman/pixman/pixman-arm-neon.c 
+- [ 26.4%] lib/pixman/pixman/pixman-region32.c 
+- [ 29.4%] lib/pixman/pixman/pixman-implementation.c 
+- [ 32.3%] lib/pixman/pixman/pixman-utils.c 
+- [ 35.2%] lib/pixman/pixman/pixman-bits-image.c 
+- [ 38.2%] lib/pixman/pixman/pixman-riscv.c 
+- [ 41.1%] lib/pixman/pixman/pixman-general.c 
+- [ 44.1%] lib/pixman/pixman/pixman-glyph.c 
+./lib/pixman/pixman/pixman-glyph.c:408:1: warning: ‘force_align_arg_pointer’ attribute directive ignored [-Wattributes]
+  408 | {
+      | ^
+./lib/pixman/pixman/pixman-glyph.c:655:1: warning: ‘force_align_arg_pointer’ attribute directive ignored [-Wattributes]
+  655 | {
+      | ^
+- [ 47.0%] lib/pixman/pixman/pixman-noop.c 
+- [ 50.0%] lib/pixman/pixman/pixman-matrix.c 
+- [ 52.9%] lib/pixman/pixman/pixman-arma64-neon-asm-bilinear.S 
+- [ 55.8%] lib/pixman/pixman/pixman-gradient-walker.c 
+- [ 58.8%] lib/pixman/pixman/pixman-ppc.c 
+- [ 61.7%] lib/pixman/pixman/pixman-region16.c 
+- [ 64.7%] lib/pixman/pixman/pixman-x86.c 
+- [ 67.6%] lib/pixman/pixman/pixman-access-accessors.c 
+- [ 70.5%] lib/pixman/pixman/pixman-conical-gradient.c 
+- [ 73.5%] lib/pixman/pixman/pixman-timer.c 
+- [ 76.4%] lib/pixman/pixman/pixman.c 
+- [ 79.4%] lib/pixman/pixman/pixman-filter.c 
+- [ 82.3%] lib/pixman/pixman/pixman-linear-gradient.c 
+- [ 85.2%] lib/pixman/pixman/pixman-edge.c 
+- [ 88.2%] lib/pixman/pixman/pixman-solid-fill.c 
+- [ 91.1%] lib/pixman/pixman/pixman-trap.c 
+- [ 94.1%] lib/pixman/pixman/pixman-combine32.c 
+- [ 97.0%] lib/pixman/pixman/pixman-edge-accessors.c 
+- [100.0%] lib/pixman/pixman/pixman-image.c 
+
+Compiling group: native-toolkit-sdl (297 files)
+g++ -I/usr/include/pipewire-0.3 -I/usr/include/spa-0.2 -I/usr/include/dbus-1.0 -I/usr/lib/dbus-1.0/include -I/usr/lib/aarch64-linux-gnu/dbus-1.0/include -Ilib/custom/sdl/include -Ilib/sdl/include -Ilib/sdl/src -Ilib/sdl/wayland-generated-protocols -DSDL_DISABLE_ALLOCA -DSDL_USE_BUILTIN_OPENGL_DEFINITIONS -c -fvisibility=hidden -O2 -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  0.3%] lib/sdl/src/tray/unix/SDL_dbustray.c 
+- [  0.6%] lib/sdl/src/libm/e_sqrt.c 
+- [  1.0%] lib/sdl/src/libm/k_cos.c 
+- [  1.3%] lib/sdl/src/joystick/hidapi/SDL_hidapi_steamdeck.c 
+- [  1.6%] lib/sdl/src/dialog/unix/SDL_zenitydialog.c 
+- [  2.0%] lib/sdl/src/loadso/dlopen/SDL_sysloadso.c 
+- [  2.3%] lib/sdl/src/core/SDL_core_unsupported.c 
+- [  2.6%] lib/sdl/src/core/unix/SDL_appid.c 
+- [  3.0%] lib/sdl/wayland-generated-protocols/xdg-output-unstable-v1-client-protocol.c 
+- [  3.3%] lib/sdl/src/audio/SDL_mixer.c 
+- [  3.7%] lib/sdl/wayland-generated-protocols/pointer-constraints-unstable-v1-client-protocol.c 
+- [  4.0%] lib/sdl/src/video/x11/SDL_x11xinput2.c 
+- [  4.3%] lib/sdl/src/joystick/hidapi/SDL_hidapi_rumble.c 
+- [  4.7%] lib/sdl/src/dialog/unix/SDL_unixdialog.c 
+- [  5.0%] lib/sdl/src/events/imKStoUCS.c 
+- [  5.3%] lib/sdl/src/video/SDL_yuv.c 
+- [  5.7%] lib/sdl/src/joystick/hidapi/SDL_hidapi_ps3.c 
+- [  6.0%] lib/sdl/src/video/x11/SDL_x11toolkit.c 
+- [  6.3%] lib/sdl/src/joystick/hidapi/SDL_hidapi_combined.c 
+- [  6.7%] lib/sdl/src/render/SDL_render.c 
+- [  7.0%] lib/sdl/src/sensor/SDL_sensor.c 
+- [  7.4%] lib/sdl/src/joystick/hidapi/SDL_hidapi_gamecube.c 
+- [  7.7%] lib/sdl/src/libm/s_copysign.c 
+- [  8.0%] lib/sdl/src/video/x11/SDL_x11messagebox.c 
+- [  8.4%] lib/sdl/src/core/unix/SDL_poll.c 
+- [  8.7%] lib/sdl/src/video/SDL_blit_0.c 
+- [  9.0%] lib/sdl/wayland-generated-protocols/text-input-unstable-v3-client-protocol.c 
+- [  9.4%] lib/sdl/src/joystick/dummy/SDL_sysjoystick.c 
+- [  9.7%] lib/sdl/src/libm/e_pow.c 
+- [ 10.1%] lib/sdl/src/thread/pthread/SDL_systhread.c 
+- [ 10.4%] lib/sdl/src/stdlib/SDL_murmur3.c 
+- [ 10.7%] lib/sdl/wayland-generated-protocols/single-pixel-buffer-v1-client-protocol.c 
+- [ 11.1%] lib/sdl/src/video/x11/edid-parse.c 
+- [ 11.4%] lib/sdl/wayland-generated-protocols/tablet-v2-client-protocol.c 
+- [ 11.7%] lib/sdl/src/events/SDL_displayevents.c 
+- [ 12.1%] lib/sdl/src/thread/pthread/SDL_sysmutex.c 
+- [ 12.4%] lib/sdl/src/audio/alsa/SDL_alsa_audio.c 
+- [ 12.7%] lib/sdl/src/SDL_hashtable.c 
+- [ 13.1%] lib/sdl/src/SDL_log.c 
+- [ 13.4%] lib/sdl/src/core/linux/SDL_system_theme.c 
+- [ 13.8%] lib/sdl/src/haptic/dummy/SDL_syshaptic.c 
+- [ 14.1%] lib/sdl/wayland-generated-protocols/wayland-client-protocol.c 
+- [ 14.4%] lib/sdl/src/camera/SDL_camera.c 
+- [ 14.8%] lib/sdl/src/core/linux/SDL_dbus.c 
+- [ 15.1%] lib/sdl/src/video/SDL_clipboard.c 
+- [ 15.4%] lib/sdl/src/video/x11/SDL_x11opengles.c 
+- [ 15.8%] lib/sdl/src/timer/unix/SDL_systimer.c 
+- [ 16.1%] lib/sdl/src/video/x11/SDL_x11xtest.c 
+- [ 16.4%] lib/sdl/wayland-generated-protocols/input-timestamps-unstable-v1-client-protocol.c 
+- [ 16.8%] lib/sdl/src/audio/pipewire/SDL_pipewire.c 
+- [ 17.1%] lib/sdl/src/joystick/hidapi/SDL_hidapi_xboxone.c 
+- [ 17.5%] lib/sdl/src/libm/e_atan2.c 
+- [ 17.8%] lib/sdl/src/libm/e_fmod.c 
+- [ 18.1%] lib/sdl/src/SDL_assert.c 
+- [ 18.5%] lib/sdl/src/video/x11/SDL_x11xsync.c 
+- [ 18.8%] lib/sdl/src/notification/SDL_notification.c 
+- [ 19.1%] lib/sdl/wayland-generated-protocols/keyboard-shortcuts-inhibit-unstable-v1-client-protocol.c 
+- [ 19.5%] lib/sdl/wayland-generated-protocols/primary-selection-unstable-v1-client-protocol.c 
+- [ 19.8%] lib/sdl/src/core/linux/SDL_ibus.c 
+- [ 20.2%] lib/sdl/src/joystick/hidapi/SDL_report_descriptor.c 
+- [ 20.5%] lib/sdl/src/stdlib/SDL_memmove.c 
+- [ 20.8%] lib/sdl/src/video/SDL_stb.c 
+- [ 21.2%] lib/sdl/src/video/x11/SDL_x11keyboard.c 
+- [ 21.5%] lib/sdl/src/events/SDL_eventwatch.c 
+- [ 21.8%] lib/sdl/src/video/dummy/SDL_nullevents.c 
+- [ 22.2%] lib/sdl/src/stdlib/SDL_memset.c 
+- [ 22.5%] lib/sdl/src/stdlib/SDL_crc32.c 
+- [ 22.8%] lib/sdl/src/stdlib/SDL_memcpy.c 
+- [ 23.2%] lib/sdl/src/joystick/hidapi/SDL_hidapi_xbox360.c 
+- [ 23.5%] lib/sdl/src/joystick/hidapi/SDL_hidapijoystick.c 
+- [ 23.9%] lib/sdl/src/events/SDL_quit.c 
+- [ 24.2%] lib/sdl/wayland-generated-protocols/xdg-dialog-v1-client-protocol.c 
+- [ 24.5%] lib/sdl/wayland-generated-protocols/relative-pointer-unstable-v1-client-protocol.c 
+- [ 24.9%] lib/sdl/src/video/wayland/SDL_waylandvulkan.c 
+- [ 25.2%] lib/sdl/src/dialog/SDL_dialog.c 
+- [ 25.5%] lib/sdl/src/power/SDL_power.c 
+- [ 25.9%] lib/sdl/src/core/linux/SDL_ubuntu_touch.c 
+- [ 26.2%] lib/sdl/src/video/x11/SDL_x11vulkan.c 
+- [ 26.5%] lib/sdl/src/core/linux/SDL_evdev_kbd.c 
+- [ 26.9%] lib/sdl/src/filesystem/SDL_filesystem.c 
+- [ 27.2%] lib/sdl/src/libm/s_fabs.c 
+- [ 27.6%] lib/sdl/src/libm/e_log10.c 
+- [ 27.9%] lib/sdl/src/main/SDL_runapp.c 
+- [ 28.2%] lib/sdl/src/core/linux/SDL_progressbar.c 
+- [ 28.6%] lib/sdl/src/filesystem/dummy/SDL_sysfsops.c 
+- [ 28.9%] lib/sdl/src/events/SDL_notificationevents.c 
+- [ 29.2%] lib/sdl/src/video/SDL_egl.c 
+- [ 29.6%] lib/sdl/src/video/x11/SDL_x11settings.c 
+- [ 29.9%] lib/sdl/src/events/SDL_pen.c 
+- [ 30.3%] lib/sdl/wayland-generated-protocols/cursor-shape-v1-client-protocol.c 
+- [ 30.6%] lib/sdl/src/libm/s_tan.c 
+- [ 30.9%] lib/sdl/src/stdlib/SDL_qsort.c 
+- [ 31.3%] lib/sdl/wayland-generated-protocols/xdg-toplevel-icon-v1-client-protocol.c 
+- [ 31.6%] lib/sdl/src/video/wayland/SDL_waylanddatamanager.c 
+- [ 31.9%] lib/sdl/src/io/SDL_iostream.c 
+- [ 32.3%] lib/sdl/src/main/generic/SDL_sysmain_callbacks.c 
+- [ 32.6%] lib/sdl/src/timer/SDL_timer.c 
+- [ 32.9%] lib/sdl/src/misc/SDL_libusb.c 
+- [ 33.3%] lib/sdl/src/video/SDL_blit_N.c 
+- [ 33.6%] lib/sdl/src/core/linux/SDL_ime.c 
+- [ 34.0%] lib/sdl/src/joystick/SDL_gamepad.c 
+- [ 34.3%] lib/sdl/src/stdlib/SDL_random.c 
+- [ 34.6%] lib/sdl/src/video/wayland/SDL_waylandkeyboard.c 
+- [ 35.0%] lib/sdl/src/events/SDL_mouse.c 
+- [ 35.3%] lib/sdl/src/video/SDL_rotate.c 
+- [ 35.6%] lib/sdl/src/video/wayland/SDL_waylandmouse.c 
+- [ 36.0%] lib/sdl/src/audio/SDL_audio.c 
+- [ 36.3%] lib/sdl/src/time/unix/SDL_systime.c 
+- [ 36.7%] lib/sdl/wayland-generated-protocols/fractional-scale-v1-client-protocol.c 
+- [ 37.0%] lib/sdl/src/joystick/hidapi/SDL_hidapi_8bitdo.c 
+- [ 37.3%] lib/sdl/src/stdlib/SDL_stdlib.c 
+- [ 37.7%] lib/sdl/src/joystick/hidapi/SDL_hidapi_steam_triton.c 
+- [ 38.0%] lib/sdl/src/process/posix/SDL_posixprocess.c 
+- [ 38.3%] lib/sdl/wayland-generated-protocols/color-management-v1-client-protocol.c 
+- [ 38.7%] lib/sdl/src/atomic/SDL_spinlock.c 
+- [ 39.0%] lib/sdl/src/stdlib/SDL_mslibc.c 
+- [ 39.3%] lib/sdl/src/video/SDL_stretch.c 
+- [ 39.7%] lib/sdl/src/audio/SDL_wave.c 
+- [ 40.0%] lib/sdl/src/video/SDL_blit_slow.c 
+- [ 40.4%] lib/sdl/src/video/wayland/SDL_waylandeventthread.c 
+- [ 40.7%] lib/sdl/src/joystick/virtual/SDL_virtualjoystick.c 
+- [ 41.0%] lib/sdl/src/events/SDL_keysym_to_keycode.c 
+- [ 41.4%] lib/sdl/wayland-generated-protocols/xdg-foreign-unstable-v2-client-protocol.c 
+- [ 41.7%] lib/sdl/src/video/wayland/SDL_waylandclipboard.c 
+- [ 42.0%] lib/sdl/src/camera/dummy/SDL_camera_dummy.c 
+- [ 42.4%] lib/sdl/src/joystick/hidapi/SDL_hidapi_wii.c 
+- [ 42.7%] lib/sdl/src/core/linux/SDL_evdev.c 
+- [ 43.0%] lib/sdl/src/stdlib/SDL_malloc.c 
+- [ 43.4%] lib/sdl/src/video/x11/SDL_x11clipboard.c 
+- [ 43.7%] lib/sdl/src/joystick/hidapi/SDL_hidapi_ps4.c 
+- [ 44.1%] lib/sdl/src/joystick/hidapi/SDL_hidapi_shield.c 
+- [ 44.4%] lib/sdl/src/events/SDL_touch.c 
+- [ 44.7%] lib/sdl/src/joystick/hidapi/SDL_hidapi_zuiki.c 
+- [ 45.1%] lib/sdl/src/misc/unix/SDL_sysurl.c 
+- [ 45.4%] lib/sdl/src/notification/unix/SDL_dbusnotification.c 
+- [ 45.7%] lib/sdl/src/joystick/hidapi/SDL_hidapi_luna.c 
+- [ 46.1%] lib/sdl/src/libm/s_modf.c 
+- [ 46.4%] lib/sdl/src/video/x11/SDL_x11modes.c 
+- [ 46.8%] lib/sdl/src/audio/pulseaudio/SDL_pulseaudio.c 
+- [ 47.1%] lib/sdl/src/dialog/SDL_dialog_utils.c 
+- [ 47.4%] lib/sdl/src/libm/k_sin.c 
+- [ 47.8%] lib/sdl/src/joystick/hidapi/SDL_hidapi_switch.c 
+- [ 48.1%] lib/sdl/src/events/SDL_scancode_tables.c 
+- [ 48.4%] lib/sdl/src/events/SDL_keysym_to_scancode.c 
+- [ 48.8%] lib/sdl/src/video/SDL_bmp.c 
+- [ 49.1%] lib/sdl/src/storage/steam/SDL_steamstorage.c 
+- [ 49.4%] lib/sdl/src/joystick/hidapi/SDL_hidapi_flydigi.c 
+- [ 49.8%] lib/sdl/src/loadso/dummy/SDL_sysloadso.c 
+- [ 50.1%] lib/sdl/src/video/SDL_blit_1.c 
+- [ 50.5%] lib/sdl/src/audio/SDL_audiodev.c 
+- [ 50.8%] lib/sdl/src/dialog/unix/SDL_portaldialog.c 
+- [ 51.1%] lib/sdl/src/events/SDL_dropevents.c 
+- [ 51.5%] lib/sdl/src/video/x11/SDL_x11pen.c 
+- [ 51.8%] lib/sdl/src/filesystem/dummy/SDL_sysfilesystem.c 
+- [ 52.1%] lib/sdl/src/io/SDL_asyncio.c 
+- [ 52.5%] lib/sdl/src/joystick/bsd/SDL_bsdjoystick.c 
+- [ 52.8%] lib/sdl/src/video/x11/SDL_x11shape.c 
+- [ 53.1%] lib/sdl/src/video/wayland/SDL_waylandmessagebox.c 
+- [ 53.5%] lib/sdl/src/SDL_hints.c 
+- [ 53.8%] lib/sdl/src/libm/s_atan.c 
+- [ 54.2%] lib/sdl/src/core/unix/SDL_fribidi.c 
+- [ 54.5%] lib/sdl/src/stdlib/SDL_strtokr.c 
+- [ 54.8%] lib/sdl/src/events/SDL_keymap.c 
+- [ 55.2%] lib/sdl/src/stdlib/SDL_string.c 
+- [ 55.5%] lib/sdl/src/video/wayland/SDL_waylanddyn.c 
+- [ 55.8%] lib/sdl/src/video/wayland/SDL_waylandevents.c 
+- [ 56.2%] lib/sdl/src/filesystem/unix/SDL_sysfilesystem.c 
+- [ 56.5%] lib/sdl/src/events/SDL_clipboardevents.c 
+- [ 56.9%] lib/sdl/src/events/SDL_keyboard.c 
+- [ 57.2%] lib/sdl/src/gpu/SDL_gpu.c 
+- [ 57.5%] lib/sdl/src/thread/pthread/SDL_sysrwlock.c 
+- [ 57.9%] lib/sdl/src/video/wayland/SDL_waylandutil.c 
+- [ 58.2%] lib/sdl/src/stdlib/SDL_iconv.c 
+- [ 58.5%] lib/sdl/src/camera/v4l2/SDL_camera_v4l2.c 
+- [ 58.9%] lib/sdl/src/thread/SDL_thread.c 
+- [ 59.2%] lib/sdl/src/libm/s_isinff.c 
+- [ 59.5%] lib/sdl/src/video/SDL_surface.c 
+- [ 59.9%] lib/sdl/src/libm/s_isnan.c 
+- [ 60.2%] lib/sdl/src/video/wayland/SDL_waylandvideo.c 
+- [ 60.6%] lib/sdl/src/storage/SDL_storage.c 
+- [ 60.9%] lib/sdl/src/events/SDL_categories.c 
+- [ 61.2%] lib/sdl/src/thread/pthread/SDL_syscond.c 
+- [ 61.6%] lib/sdl/wayland-generated-protocols/alpha-modifier-v1-client-protocol.c 
+- [ 61.9%] lib/sdl/src/audio/SDL_audiotypecvt.c 
+- [ 62.2%] lib/sdl/src/stdlib/SDL_getenv.c 
+- [ 62.6%] lib/sdl/src/video/x11/SDL_x11opengl.c 
+- [ 62.9%] lib/sdl/src/dialog/unix/SDL_zenitymessagebox.c 
+- [ 63.2%] lib/sdl/src/joystick/hidapi/SDL_hidapi_gamesir.c 
+- [ 63.6%] lib/sdl/src/haptic/SDL_haptic.c 
+- [ 63.9%] lib/sdl/wayland-generated-protocols/pointer-gestures-unstable-v1-client-protocol.c 
+- [ 64.3%] lib/sdl/src/core/linux/SDL_evdev_capabilities.c 
+- [ 64.6%] lib/sdl/wayland-generated-protocols/pointer-warp-v1-client-protocol.c 
+- [ 64.9%] lib/sdl/src/audio/SDL_audioqueue.c 
+- [ 65.3%] lib/sdl/src/libm/s_scalbn.c 
+- [ 65.6%] lib/sdl/src/video/yuv2rgb/yuv_rgb_std.c 
+- [ 65.9%] lib/sdl/wayland-generated-protocols/viewporter-client-protocol.c 
+- [ 66.3%] lib/sdl/src/events/SDL_windowevents.c 
+- [ 66.6%] lib/sdl/src/video/x11/SDL_x11xfixes.c 
+- [ 67.0%] lib/sdl/src/video/SDL_blit_A.c 
+- [ 67.3%] lib/sdl/src/video/x11/SDL_x11dyn.c 
+- [ 67.6%] lib/sdl/wayland-generated-protocols/frog-color-management-v1-client-protocol.c 
+- [ 68.0%] lib/sdl/wayland-generated-protocols/xdg-toplevel-tag-v1-client-protocol.c 
+- [ 68.3%] lib/sdl/src/video/x11/SDL_x11window.c 
+- [ 68.6%] lib/sdl/src/joystick/hidapi/SDL_hidapi_steam_hori.c 
+- [ 69.0%] lib/sdl/src/atomic/SDL_atomic.c 
+- [ 69.3%] lib/sdl/src/hidapi/SDL_hidapi.c 
+- [ 69.6%] lib/sdl/src/video/SDL_fillrect.c 
+- [ 70.0%] lib/sdl/wayland-generated-protocols/xdg-activation-v1-client-protocol.c 
+- [ 70.3%] lib/sdl/src/haptic/hidapi/SDL_hidapihaptic_lg4ff.c 
+- [ 70.7%] lib/sdl/wayland-generated-protocols/idle-inhibit-unstable-v1-client-protocol.c 
+- [ 71.0%] lib/sdl/wayland-generated-protocols/xdg-decoration-unstable-v1-client-protocol.c 
+- [ 71.3%] lib/sdl/src/cpuinfo/SDL_cpuinfo.c 
+- [ 71.7%] lib/sdl/src/video/SDL_pixels.c 
+- [ 72.0%] lib/sdl/src/filesystem/posix/SDL_sysfsops.c 
+- [ 72.3%] lib/sdl/src/libm/s_isnanf.c 
+- [ 72.7%] lib/sdl/src/thread/pthread/SDL_systls.c 
+- [ 73.0%] lib/sdl/src/joystick/SDL_steam_virtual_gamepad.c 
+- [ 73.4%] lib/sdl/src/audio/SDL_audioresample.c 
+- [ 73.7%] lib/sdl/src/video/wayland/SDL_waylandopengles.c 
+- [ 74.0%] lib/sdl/src/video/x11/SDL_x11framebuffer.c 
+- [ 74.4%] lib/sdl/src/joystick/hidapi/SDL_hidapi_lg4ff.c 
+- [ 74.7%] lib/sdl/src/joystick/hidapi/SDL_hidapi_gip.c 
+- [ 75.0%] lib/sdl/src/joystick/hidapi/SDL_hidapi_stadia.c 
+- [ 75.4%] lib/sdl/src/time/SDL_time.c 
+- [ 75.7%] lib/sdl/src/libm/s_cos.c 
+- [ 76.0%] lib/sdl/src/libm/s_isinf.c 
+- [ 76.4%] lib/sdl/src/tray/unix/SDL_tray.c 
+- [ 76.7%] lib/sdl/src/haptic/linux/SDL_syshaptic.c 
+- [ 77.1%] lib/sdl/src/video/SDL_vulkan_utils.c 
+- [ 77.4%] lib/sdl/wayland-generated-protocols/xdg-shell-client-protocol.c 
+- [ 77.7%] lib/sdl/src/joystick/hidapi/SDL_hidapi_xbox360w.c 
+- [ 78.1%] lib/sdl/src/video/x11/SDL_x11video.c 
+- [ 78.4%] lib/sdl/src/joystick/hidapi/SDL_hidapi_ps5.c 
+- [ 78.7%] lib/sdl/src/libm/e_rem_pio2.c 
+- [ 79.1%] lib/sdl/src/SDL_guid.c 
+- [ 79.4%] lib/sdl/src/io/generic/SDL_asyncio_generic.c 
+- [ 79.7%] lib/sdl/src/video/SDL_RLEaccel.c 
+- [ 80.1%] lib/sdl/src/video/dummy/SDL_nullvideo.c 
+- [ 80.4%] lib/sdl/src/haptic/hidapi/SDL_hidapihaptic.c 
+- [ 80.8%] lib/sdl/src/video/yuv2rgb/yuv_rgb_sse.c 
+- [ 81.1%] lib/sdl/src/core/linux/SDL_udev.c 
+- [ 81.4%] lib/sdl/src/io/io_uring/SDL_asyncio_liburing.c 
+- [ 81.8%] lib/sdl/src/libm/e_log.c 
+- [ 82.1%] lib/sdl/src/storage/generic/SDL_genericstorage.c 
+- [ 82.4%] lib/sdl/src/power/linux/SDL_syspower.c 
+- [ 82.8%] lib/sdl/src/video/SDL_blit.c 
+- [ 83.1%] lib/sdl/src/process/SDL_process.c 
+- [ 83.5%] lib/sdl/src/misc/SDL_url.c 
+- [ 83.8%] lib/sdl/src/SDL_utils.c 
+- [ 84.1%] lib/sdl/src/core/linux/SDL_fcitx.c 
+- [ 84.5%] lib/sdl/src/joystick/hidapi/SDL_hidapi_steam.c 
+- [ 84.8%] lib/sdl/src/libm/k_rem_pio2.c 
+- [ 85.1%] lib/sdl/src/audio/SDL_audiocvt.c 
+- [ 85.5%] lib/sdl/src/stdlib/SDL_crc16.c 
+- [ 85.8%] lib/sdl/src/video/x11/SDL_x11events.c 
+- [ 86.1%] lib/sdl/src/video/SDL_blit_auto.c 
+- [ 86.5%] lib/sdl/src/audio/dummy/SDL_dummyaudio.c 
+- [ 86.8%] lib/sdl/src/joystick/controller_type.c 
+- [ 87.2%] lib/sdl/src/sensor/dummy/SDL_dummysensor.c 
+- [ 87.5%] lib/sdl/src/thread/pthread/SDL_syssem.c 
+- [ 87.8%] lib/sdl/src/SDL.c 
+- [ 88.2%] lib/sdl/src/gpu/xr/SDL_openxrdyn.c 
+- [ 88.5%] lib/sdl/src/video/SDL_blit_copy.c 
+- [ 88.8%] lib/sdl/src/video/SDL_video.c 
+- [ 89.2%] lib/sdl/src/SDL_list.c 
+- [ 89.5%] lib/sdl/src/libm/k_tan.c 
+- [ 89.8%] lib/sdl/src/joystick/SDL_joystick.c 
+- [ 90.2%] lib/sdl/src/locale/SDL_locale.c 
+- [ 90.5%] lib/sdl/src/video/SDL_video_unsupported.c 
+- [ 90.9%] lib/sdl/src/joystick/hidapi/SDL_hidapi_sinput.c 
+- [ 91.2%] lib/sdl/src/video/SDL_rect.c 
+- [ 91.5%] lib/sdl/src/video/yuv2rgb/yuv_rgb_lsx.c 
+- [ 91.9%] lib/sdl/src/video/dummy/SDL_nullframebuffer.c 
+- [ 92.2%] lib/sdl/src/libm/e_exp.c 
+- [ 92.5%] lib/sdl/src/render/SDL_yuv_sw.c 
+- [ 92.9%] lib/sdl/src/core/linux/SDL_threadprio.c 
+- [ 93.2%] lib/sdl/src/libm/s_sin.c 
+- [ 93.6%] lib/sdl/src/SDL_error.c 
+- [ 93.9%] lib/sdl/src/video/wayland/SDL_waylandcolor.c 
+- [ 94.2%] lib/sdl/src/main/SDL_main_callbacks.c 
+- [ 94.6%] lib/sdl/src/libm/s_floor.c 
+- [ 94.9%] lib/sdl/src/process/dummy/SDL_dummyprocess.c 
+- [ 95.2%] lib/sdl/wayland-generated-protocols/xdg-session-management-v1-client-protocol.c 
+- [ 95.6%] lib/sdl/src/video/wayland/SDL_waylandshmbuffer.c 
+- [ 95.9%] lib/sdl/src/video/x11/SDL_x11mouse.c 
+- [ 96.2%] lib/sdl/src/tray/SDL_tray_utils.c 
+- [ 96.6%] lib/sdl/src/video/x11/SDL_x11touch.c 
+- [ 96.9%] lib/sdl/src/dynapi/SDL_dynapi.c 
+- [ 97.3%] lib/sdl/src/events/SDL_events.c 
+- [ 97.6%] lib/sdl/src/joystick/hidapi/SDL_hidapi_switch2.c 
+- [ 97.9%] lib/sdl/src/video/x11/xsettings-client.c 
+- [ 98.3%] lib/sdl/src/video/wayland/SDL_waylandwindow.c 
+- [ 98.6%] lib/sdl/src/dialog/dummy/SDL_dummydialog.c 
+- [ 98.9%] lib/sdl/src/SDL_properties.c 
+- [ 99.3%] lib/sdl/src/camera/pipewire/SDL_camera_pipewire.c 
+- [ 99.6%] lib/sdl/src/joystick/linux/SDL_sysjoystick.c 
+- [100.0%] lib/sdl/src/locale/unix/SDL_syslocale.c 
+
+Compiling group: native-toolkit-sdl_image (26 files)
+g++ -Ilib/sdl/include -Ilib/sdl_image/include -Ilib/sdl_image/src -DUSE_STBIMAGE -DLOAD_BMP -DLOAD_JPG -DLOAD_PNG -DLOAD_SVG -c -fvisibility=hidden -O2 -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  3.8%] lib/sdl_image/src/IMG_anim_decoder.c 
+- [  7.6%] lib/sdl_image/src/IMG_ani.c 
+- [ 11.5%] lib/sdl_image/src/IMG_jpg.c 
+- [ 15.3%] lib/sdl_image/src/IMG_tif.c 
+- [ 19.2%] lib/sdl_image/src/IMG_lbm.c 
+- [ 23.0%] lib/sdl_image/src/xmlman.c 
+- [ 26.9%] lib/sdl_image/src/IMG_anim_encoder.c 
+- [ 30.7%] lib/sdl_image/src/IMG_jxl.c 
+- [ 34.6%] lib/sdl_image/src/IMG_libpng.c 
+- [ 38.4%] lib/sdl_image/src/IMG_webp.c 
+- [ 42.3%] lib/sdl_image/src/IMG_gif.c 
+- [ 46.1%] lib/sdl_image/src/IMG_tga.c 
+- [ 50.0%] lib/sdl_image/src/IMG_pcx.c 
+- [ 53.8%] lib/sdl_image/src/IMG_qoi.c 
+- [ 57.6%] lib/sdl_image/src/IMG_avif.c 
+- [ 61.5%] lib/sdl_image/src/IMG_xxx.c 
+- [ 65.3%] lib/sdl_image/src/IMG_pnm.c 
+- [ 69.2%] lib/sdl_image/src/IMG_xpm.c 
+- [ 73.0%] lib/sdl_image/src/IMG_gpu.c 
+- [ 76.9%] lib/sdl_image/src/IMG_svg.c 
+- [ 80.7%] lib/sdl_image/src/IMG.c 
+- [ 84.6%] lib/sdl_image/src/IMG_bmp.c 
+- [ 88.4%] lib/sdl_image/src/IMG_png.c 
+- [ 92.3%] lib/sdl_image/src/IMG_stb.c 
+- [ 96.1%] lib/sdl_image/src/IMG_xcf.c 
+- [100.0%] lib/sdl_image/src/IMG_xv.c 
+
+Compiling group: native-toolkit-glad (1 file)
+g++ -Ilib/glad/include -c -fvisibility=hidden -O2 -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [100.0%] lib/glad/src/gl.c 
+
+Compiling group: native-toolkit-zlib (15 files)
+g++ -Ilib/zlib -DHAVE_UNISTD_H -c -fvisibility=hidden -O2 -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  6.6%] lib/zlib/uncompr.c 
+- [ 13.3%] lib/zlib/inftrees.c 
+- [ 20.0%] lib/zlib/zutil.c 
+- [ 26.6%] lib/zlib/inflate.c 
+- [ 33.3%] lib/zlib/inffast.c 
+- [ 40.0%] lib/zlib/infback.c 
+- [ 46.6%] lib/zlib/gzwrite.c 
+- [ 53.3%] lib/zlib/gzlib.c 
+- [ 60.0%] lib/zlib/adler32.c 
+- [ 66.6%] lib/zlib/gzread.c 
+- [ 73.3%] lib/zlib/trees.c 
+- [ 80.0%] lib/zlib/compress.c 
+- [ 86.6%] lib/zlib/crc32.c 
+- [ 93.3%] lib/zlib/deflate.c 
+- [100.0%] lib/zlib/gzclose.c 
+Link: ../ndll/LinuxArm64/lime.ndll
+
+Compiling group: lime (57 files)
+g++ -Iinclude -Ilib/custom/cairo/src -Ilib/custom/cairo/configs/linux -Ilib/cairo/src -DLIME_CAIRO -DHAVE_CONFIG_H -DCAIRO_HAS_FT_FONT -Ilib/efsw/include -DLIME_EFSW -Ilib/freetype/include -DLIME_FREETYPE -Ilib/harfbuzz/src -DLIME_HARFBUZZ -Ilib/lzma/src -DLIME_LZMA -Ilib/custom/ogg/include -Ilib/ogg/include -Ilib/vorbis/include -DLIME_OGG -Ilib/opus/include -Ilib/custom/opusfile/include -Ilib/opusfile/include -DLIME_OPUS -Ilib/dr_libs -DLIME_DR_LIBS -Ilib/openal/include -DLIME_OPENAL -DAL_LIBTYPE_STATIC -DAL_ALEXT_PROTOTYPES -Ilib/glad/include -DLIME_GLAD -DLIME_OPENGL_GL -DLIME_OPENGL -Ilib/sdl/include -DLIME_SDL -DSDL_DISABLE_ALLOCA -DSDL_USE_BUILTIN_OPENGL_DEFINITIONS -Ilib/sdl_image/include -DLIME_SDL_IMAGE -Ilib/zlib -DLIME_ZLIB -c -fvisibility=hidden -g -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_DEBUG -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  1.7%] src/system/ValuePointer.cpp 
+- [  3.5%] src/math/Vector2.cpp 
+- [  5.2%] src/math/Rectangle.cpp 
+- [  7.0%] src/math/ColorMatrix.cpp 
+- [  8.7%] src/graphics/utils/ImageDataUtil.cpp 
+- [ 10.5%] src/system/DisplayMode.cpp 
+- [ 12.2%] src/bindings/cairo/CairoBindings.cpp 
+- [ 14.0%] src/ExternalInterface.cpp 
+- [ 15.7%] src/ui/Gamepad.cpp 
+- [ 17.5%] src/media/decoders/FlacDecoder.cpp 
+- [ 19.2%] src/math/Matrix3.cpp 
+- [ 21.0%] src/system/Locale.cpp 
+- [ 22.8%] src/ui/Touch.cpp 
+- [ 24.5%] src/events/RenderEvent.cpp 
+- [ 26.3%] src/events/MouseEvent.cpp 
+- [ 28.0%] src/events/GamepadEvent.cpp 
+- [ 29.8%] src/events/GestureEvent.cpp 
+- [ 31.5%] src/graphics/ImageBuffer.cpp 
+- [ 33.3%] src/system/System.cpp 
+- [ 35.0%] src/graphics/Image.cpp 
+- [ 36.8%] src/events/JoystickEvent.cpp 
+- [ 38.5%] src/media/decoders/OggDecoder.cpp 
+- [ 40.3%] src/graphics/format/SVG.cpp 
+- [ 42.1%] src/events/TextEvent.cpp 
+- [ 43.8%] src/bindings/opengl/OpenGLBindings.cpp 
+- [ 45.6%] src/utils/compress/Zlib.cpp 
+- [ 47.3%] src/graphics/format/BMP.cpp 
+- [ 49.1%] src/events/DropEvent.cpp 
+- [ 50.8%] src/events/KeyEvent.cpp 
+- [ 52.6%] src/events/ApplicationEvent.cpp 
+- [ 54.3%] src/utils/File.cpp 
+- [ 56.1%] src/ui/Joystick.cpp 
+- [ 57.8%] src/graphics/format/JPEG.cpp 
+- [ 59.6%] src/utils/Bytes.cpp 
+- [ 61.4%] src/utils/ArrayBufferView.cpp 
+- [ 63.1%] src/system/Mutex.cpp 
+- [ 64.9%] src/text/Font.cpp 
+- [ 66.6%] src/graphics/format/PNG.cpp 
+- [ 68.4%] src/ui/Cursor.cpp 
+- [ 70.1%] src/ui/KeyCode.cpp 
+- [ 71.9%] src/backend/sdl/SDLWindow.cpp 
+- [ 73.6%] src/events/OrientationEvent.cpp 
+- [ 75.4%] src/media/decoders/OpusDecoder.cpp 
+- [ 77.1%] src/events/ClipboardEvent.cpp 
+- [ 78.9%] src/media/decoders/WavDecoder.cpp 
+- [ 80.7%] src/system/Clipboard.cpp 
+- [ 82.4%] src/bindings/openal/OpenALBindings.cpp 
+- [ 84.2%] src/events/SensorEvent.cpp 
+- [ 85.9%] src/system/CFFIPointer.cpp 
+- [ 87.7%] src/media/decoders/MP3Decoder.cpp 
+- [ 89.4%] src/events/TouchEvent.cpp 
+- [ 91.2%] src/system/FileWatcher.cpp 
+- [ 92.9%] src/backend/sdl/SDLApplication.cpp 
+- [ 94.7%] src/utils/compress/LZMA.cpp 
+- [ 96.4%] src/ui/FileDialog.cpp 
+- [ 98.2%] src/bindings/harfbuzz/HarfbuzzBindings.cpp 
+- [100.0%] src/events/WindowEvent.cpp 
+
+Compiling group: native-toolkit-cairo (106 files)
+g++ -Ilib/freetype/include -Ilib/custom/pixman/pixman -Ilib/pixman/pixman -Ilib/custom/cairo/src -Ilib/custom/cairo/configs/linux -Ilib/cairo/src -DHAVE_CONFIG_H -DCAIRO_HAS_FT_FONT -Wno-attributes -Wno-stringop-overflow -Wno-enum-conversion -c -fvisibility=hidden -g -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_DEBUG -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  0.9%] lib/cairo/src/cairo-shape-mask-compositor.c 
+- [  1.8%] lib/cairo/src/cairo-path-bounds.c 
+- [  2.8%] lib/cairo/src/cairo-bentley-ottmann.c 
+- [  3.7%] lib/cairo/src/cairo-base64-stream.c 
+- [  4.7%] lib/cairo/src/cairo-user-font.c 
+- [  5.6%] lib/cairo/src/cairo-error.c 
+- [  6.6%] lib/cairo/src/cairo-toy-font-face.c 
+- [  7.5%] lib/cairo/src/cairo-base85-stream.c 
+- [  8.4%] lib/cairo/src/cairo-debug.c 
+- [  9.4%] lib/cairo/src/cairo-slope.c 
+- [ 10.3%] lib/cairo/src/cairo-path-fixed.c 
+- [ 11.3%] lib/cairo/src/cairo-stroke-style.c 
+- [ 12.2%] lib/cairo/src/cairo-surface-snapshot.c 
+- [ 13.2%] lib/cairo/src/cairo-clip-polygon.c 
+- [ 14.1%] lib/cairo/src/cairo-clip-region.c 
+- [ 15.0%] lib/cairo/src/cairo-lzw.c 
+- [ 16.0%] lib/cairo/src/cairo-rectangular-scan-converter.c 
+- [ 16.9%] lib/cairo/src/cairo-bentley-ottmann-rectilinear.c 
+- [ 17.9%] lib/cairo/src/cairo-polygon.c 
+- [ 18.8%] lib/cairo/src/cairo-array.c 
+- [ 19.8%] lib/cairo/src/cairo-surface.c 
+- [ 20.7%] lib/cairo/src/cairo-path-stroke.c 
+- [ 21.6%] lib/cairo/src/cairo-rtree.c 
+- [ 22.6%] lib/cairo/src/cairo-version.c 
+- [ 23.5%] lib/cairo/src/cairo-color.c 
+- [ 24.5%] lib/cairo/src/cairo-default-context.c 
+- [ 25.4%] lib/cairo/src/cairo-arc.c 
+- [ 26.4%] lib/cairo/src/cairo-font-options.c 
+- [ 27.3%] lib/cairo/src/cairo-hull.c 
+- [ 28.3%] lib/cairo/src/cairo-paginated-surface.c 
+- [ 29.2%] lib/cairo/src/cairo-spans.c 
+- [ 30.1%] lib/cairo/src/cairo.c 
+- [ 31.1%] lib/cairo/src/cairo-font-face-twin.c 
+- [ 32.0%] lib/cairo/src/cairo-mesh-pattern-rasterizer.c 
+- [ 33.0%] lib/cairo/src/cairo-polygon-intersect.c 
+- [ 33.9%] lib/cairo/src/cairo-tor-scan-converter.c 
+- [ 34.9%] lib/cairo/src/cairo-image-surface.c 
+- [ 35.8%] lib/cairo/src/cairo-path-in-fill.c 
+- [ 36.7%] lib/cairo/src/cairo-surface-offset.c 
+- [ 37.7%] lib/cairo/src/cairo-cache.c 
+- [ 38.6%] lib/cairo/src/cairo-misc.c 
+- [ 39.6%] lib/cairo/src/cairo-scaled-font.c 
+- [ 40.5%] lib/cairo/src/cairo-traps.c 
+- [ 41.5%] lib/cairo/src/cairo-font-face-twin-data.c 
+- [ 42.4%] lib/cairo/src/cairo-freed-pool.c 
+- [ 43.3%] lib/cairo/src/cairo-matrix.c 
+- [ 44.3%] lib/cairo/src/cairo-polygon-reduce.c 
+- [ 45.2%] lib/cairo/src/cairo-boxes-intersect.c 
+- [ 46.2%] lib/cairo/src/cairo-image-compositor.c 
+- [ 47.1%] lib/cairo/src/cairo-stroke-dash.c 
+- [ 48.1%] lib/cairo/src/cairo-surface-wrapper.c 
+- [ 49.0%] lib/cairo/src/cairo-clip-boxes.c 
+- [ 50.0%] lib/cairo/src/cairo-path-stroke-polygon.c 
+- [ 50.9%] lib/cairo/src/cairo-output-stream.c 
+- [ 51.8%] lib/cairo/src/cairo-botor-scan-converter.c 
+- [ 52.8%] lib/cairo/src/cairo-clip-tor-scan-converter.c 
+- [ 53.7%] lib/cairo/src/cairo-path-fill.c 
+- [ 54.7%] lib/cairo/src/cairo-clip-surface.c 
+- [ 55.6%] lib/cairo/src/cairo-surface-clipper.c 
+- [ 56.6%] lib/cairo/src/cairo-time.c 
+- [ 57.5%] lib/cairo/src/cairo-path-stroke-tristrip.c 
+- [ 58.4%] lib/cairo/src/cairo-wideint.c 
+- [ 59.4%] lib/cairo/src/cairo-font-face.c 
+- [ 60.3%] lib/cairo/src/cairo-tristrip.c 
+- [ 61.3%] lib/cairo/src/cairo-device.c 
+- [ 62.2%] lib/cairo/src/cairo-tor22-scan-converter.c 
+- [ 63.2%] lib/cairo/src/cairo-bentley-ottmann-rectangular.c 
+- [ 64.1%] lib/cairo/src/cairo-line.c 
+- [ 65.0%] lib/cairo/src/cairo-raster-source-pattern.c 
+- [ 66.0%] lib/cairo/src/cairo-region.c 
+- [ 66.9%] lib/cairo/src/cairo-fallback-compositor.c 
+- [ 67.9%] lib/cairo/src/cairo-pattern.c 
+- [ 68.8%] lib/cairo/src/cairo-surface-observer.c 
+- [ 69.8%] lib/cairo/src/cairo-clip.c 
+- [ 70.7%] lib/cairo/src/cairo-image-info.c 
+- [ 71.6%] lib/cairo/src/cairo-compositor.c 
+- [ 72.6%] lib/cairo/src/cairo-image-source.c 
+- [ 73.5%] lib/cairo/src/cairo-spline.c 
+- [ 74.5%] lib/cairo/src/cairo-surface-subsurface.c 
+- [ 75.4%] lib/cairo/src/cairo-freelist.c 
+- [ 76.4%] lib/cairo/src/cairo-damage.c 
+- [ 77.3%] lib/cairo/src/cairo-mask-compositor.c 
+- [ 78.3%] lib/cairo/src/cairo-gstate.c 
+- [ 79.2%] lib/cairo/src/cairo-path-stroke-boxes.c 
+- [ 80.1%] lib/cairo/src/cairo-rectangle.c 
+- [ 81.1%] lib/cairo/src/cairo-boxes.c 
+- [ 82.0%] lib/cairo/src/cairo-path-stroke-traps.c 
+- [ 83.0%] lib/cairo/src/cairo-spans-compositor.c 
+- [ 83.9%] lib/cairo/src/cairo-observer.c 
+- [ 84.9%] lib/cairo/src/cairo-surface-fallback.c 
+- [ 85.8%] lib/cairo/src/cairo-atomic.c 
+- [ 86.7%] lib/cairo/src/cairo-mutex.c 
+- [ 87.7%] lib/cairo/src/cairo-ft-font.c 
+- [ 88.6%] lib/cairo/src/cairo-mono-scan-converter.c 
+- [ 89.6%] lib/cairo/src/cairo-traps-compositor.c 
+- [ 90.5%] lib/cairo/src/cairo-no-compositor.c 
+- [ 91.5%] lib/cairo/src/cairo-pen.c 
+- [ 92.4%] lib/cairo/src/cairo-recording-surface.c 
+- [ 93.3%] lib/cairo/src/cairo-composite-rectangles.c 
+- [ 94.3%] lib/cairo/src/cairo-fixed.c 
+- [ 95.2%] lib/cairo/src/cairo-analysis-surface.c 
+- [ 96.2%] lib/cairo/src/cairo-contour.c 
+- [ 97.1%] lib/cairo/src/cairo-mempool.c 
+- [ 98.1%] lib/cairo/src/cairo-path.c 
+- [ 99.0%] lib/cairo/src/cairo-unicode.c 
+- [100.0%] lib/cairo/src/cairo-hash.c 
+
+Compiling group: native-toolkit-efsw (23 files)
+g++ -Ilib/efsw/include -Ilib/efsw/src -c -fvisibility=hidden -g -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_DEBUG -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  4.3%] lib/efsw/src/efsw/System.cpp 
+- [  8.6%] lib/efsw/src/efsw/Debug.cpp 
+- [ 13.0%] lib/efsw/src/efsw/platform/posix/FileSystemImpl.cpp 
+- [ 17.3%] lib/efsw/src/efsw/platform/posix/MutexImpl.cpp 
+- [ 21.7%] lib/efsw/src/efsw/WatcherGeneric.cpp 
+- [ 26.0%] lib/efsw/src/efsw/Log.cpp 
+- [ 30.4%] lib/efsw/src/efsw/FileWatcherCWrapper.cpp 
+- [ 34.7%] lib/efsw/src/efsw/WatcherInotify.cpp 
+- [ 39.1%] lib/efsw/src/efsw/Mutex.cpp 
+- [ 43.4%] lib/efsw/src/efsw/String.cpp 
+- [ 47.8%] lib/efsw/src/efsw/DirWatcherGeneric.cpp 
+- [ 52.1%] lib/efsw/src/efsw/FileInfo.cpp 
+- [ 56.5%] lib/efsw/src/efsw/Thread.cpp 
+- [ 60.8%] lib/efsw/src/efsw/FileWatcherImpl.cpp 
+- [ 65.2%] lib/efsw/src/efsw/FileSystem.cpp 
+- [ 69.5%] lib/efsw/src/efsw/platform/posix/ThreadImpl.cpp 
+- [ 73.9%] lib/efsw/src/efsw/FileWatcherGeneric.cpp 
+- [ 78.2%] lib/efsw/src/efsw/FileWatcherInotify.cpp 
+- [ 82.6%] lib/efsw/src/efsw/Watcher.cpp 
+- [ 86.9%] lib/efsw/src/efsw/DirectorySnapshot.cpp 
+- [ 91.3%] lib/efsw/src/efsw/platform/posix/SystemImpl.cpp 
+- [ 95.6%] lib/efsw/src/efsw/DirectorySnapshotDiff.cpp 
+- [100.0%] lib/efsw/src/efsw/FileWatcher.cpp 
+
+Compiling group: native-toolkit-freetype (59 files)
+g++ -Ilib/harfbuzz/src -Ilib/zlib -Ilib/freetype/include -DFT2_BUILD_LIBRARY -DFT_CONFIG_OPTION_USE_HARFBUZZ -DFT_CONFIG_OPTION_SYSTEM_ZLIB -c -fvisibility=hidden -g -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_DEBUG -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  1.6%] lib/freetype/src/base/ftadvanc.c 
+- [  3.3%] lib/freetype/src/winfonts/winfnt.c 
+- [  5.0%] lib/freetype/src/base/ftpsprop.c 
+- [  6.7%] lib/freetype/src/cff/cff.c 
+- [  8.4%] lib/freetype/src/bzip2/ftbzip2.c 
+- [ 10.1%] lib/freetype/src/base/ftcolor.c 
+- [ 11.8%] lib/freetype/src/base/ftdebug.c 
+- [ 13.5%] lib/freetype/src/smooth/smooth.c 
+- [ 15.2%] lib/freetype/src/base/ftfntfmt.c 
+- [ 16.9%] lib/freetype/src/base/fthash.c 
+- [ 18.6%] lib/freetype/src/base/ftutil.c 
+- [ 20.3%] lib/freetype/src/cid/type1cid.c 
+- [ 22.0%] lib/freetype/src/base/ftcalc.c 
+- [ 23.7%] lib/freetype/src/base/ftcid.c 
+- [ 25.4%] lib/freetype/src/base/ftinit.c 
+- [ 27.1%] lib/freetype/src/base/ftobjs.c 
+- [ 28.8%] lib/freetype/src/lzw/ftlzw.c 
+- [ 30.5%] lib/freetype/src/psnames/psmodule.c 
+- [ 32.2%] lib/freetype/src/base/ftgasp.c 
+- [ 33.8%] lib/freetype/src/pshinter/pshinter.c 
+- [ 35.5%] lib/freetype/src/base/ftbitmap.c 
+- [ 37.2%] lib/freetype/src/base/fttrigon.c 
+- [ 38.9%] lib/freetype/src/sdf/ftbsdf.c 
+- [ 40.6%] lib/freetype/src/svg/ftsvg.c 
+- [ 42.3%] lib/freetype/src/base/ftotval.c 
+- [ 44.0%] lib/freetype/src/base/ftsynth.c 
+- [ 45.7%] lib/freetype/src/base/ftfstype.c 
+- [ 47.4%] lib/freetype/src/base/fttype1.c 
+- [ 49.1%] lib/freetype/src/cache/ftcache.c 
+- [ 50.8%] lib/freetype/src/pcf/pcf.c 
+- [ 52.5%] lib/freetype/src/psaux/psaux.c 
+- [ 54.2%] lib/freetype/src/truetype/truetype.c 
+- [ 55.9%] lib/freetype/src/base/ftstream.c 
+- [ 57.6%] lib/freetype/src/base/ftbbox.c 
+- [ 59.3%] lib/freetype/src/sdf/ftsdf.c 
+- [ 61.0%] lib/freetype/src/sfnt/sfnt.c 
+- [ 62.7%] lib/freetype/src/base/ftdbgmem.c 
+- [ 64.4%] lib/freetype/src/base/ftmm.c 
+- [ 66.1%] lib/freetype/src/base/ftwinfnt.c 
+- [ 67.7%] lib/freetype/src/gzip/ftgzip.c 
+- [ 69.4%] lib/freetype/src/base/ftgxval.c 
+- [ 71.1%] lib/freetype/src/base/ftoutln.c 
+- [ 72.8%] lib/freetype/src/sdf/ftsdfrend.c 
+- [ 74.5%] lib/freetype/src/autofit/autofit.c 
+- [ 76.2%] lib/freetype/src/raster/raster.c 
+- [ 77.9%] lib/freetype/src/type1/type1.c 
+- [ 79.6%] lib/freetype/src/sdf/ftsdfcommon.c 
+- [ 81.3%] lib/freetype/src/base/ftsnames.c 
+- [ 83.0%] lib/freetype/src/bdf/bdf.c 
+- [ 84.7%] lib/freetype/src/pfr/pfr.c 
+- [ 86.4%] lib/freetype/src/base/ftglyph.c 
+- [ 88.1%] lib/freetype/src/base/ftpfr.c 
+- [ 89.8%] lib/freetype/src/base/ftrfork.c 
+- [ 91.5%] lib/freetype/src/base/ftstroke.c 
+- [ 93.2%] lib/freetype/src/base/ftgloadr.c 
+- [ 94.9%] lib/freetype/src/base/ftsystem.c 
+- [ 96.6%] lib/freetype/src/type42/type42.c 
+- [ 98.3%] lib/freetype/src/base/ftlcdfil.c 
+- [100.0%] lib/freetype/src/base/ftpatent.c 
+
+Compiling group: native-toolkit-harfbuzz (64 files)
+g++ -Ilib/freetype/include -Ilib/harfbuzz/src -DHAVE_UNISTD_H -DHAVE_SYS_MMAN_H -DHAVE_STDBOOL_H -DHAVE_PTHREAD -DHAVE_FREETYPE -Wno-nontrivial-memcall -c -fvisibility=hidden -g -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_DEBUG -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  1.5%] lib/harfbuzz/src/hb-ot-shaper-use.cc 
+- [  3.1%] lib/harfbuzz/src/hb-ot-shape.cc 
+- [  4.6%] lib/harfbuzz/src/graph/gsubgpos-context.cc 
+- [  6.2%] lib/harfbuzz/src/hb-map.cc 
+- [  7.8%] lib/harfbuzz/src/hb-fallback-shape.cc 
+- [  9.3%] lib/harfbuzz/src/hb-ot-shaper-default.cc 
+- [ 10.9%] lib/harfbuzz/src/hb-ot-shaper-khmer.cc 
+- [ 12.5%] lib/harfbuzz/src/hb-subset.cc 
+- [ 14.0%] lib/harfbuzz/src/hb-font.cc 
+- [ 15.6%] lib/harfbuzz/src/hb-ot-shaper-indic.cc 
+- [ 17.1%] lib/harfbuzz/src/hb-ot-shaper-arabic.cc 
+- [ 18.7%] lib/harfbuzz/src/hb-subset-cff-common.cc 
+- [ 20.3%] lib/harfbuzz/src/hb-ot-var.cc 
+- [ 21.8%] lib/harfbuzz/src/hb-subset-cff1.cc 
+- [ 23.4%] lib/harfbuzz/src/hb-ot-shaper-myanmar.cc 
+- [ 25.0%] lib/harfbuzz/src/hb-ot-shaper-thai.cc 
+- [ 26.5%] lib/harfbuzz/src/hb-subset-plan.cc 
+- [ 28.1%] lib/harfbuzz/src/hb-blob.cc 
+- [ 29.6%] lib/harfbuzz/src/hb-subset-instancer-iup.cc 
+- [ 31.2%] lib/harfbuzz/src/hb-ot-shape-fallback.cc 
+- [ 32.8%] lib/harfbuzz/src/hb-paint-extents.cc 
+- [ 34.3%] lib/harfbuzz/src/hb-subset-cff2.cc 
+- [ 35.9%] lib/harfbuzz/src/hb-subset-instancer-solver.cc 
+- [ 37.5%] lib/harfbuzz/src/hb-draw.cc 
+- [ 39.0%] lib/harfbuzz/src/hb-ot-math.cc 
+- [ 40.6%] lib/harfbuzz/src/hb-buffer-verify.cc 
+- [ 42.1%] lib/harfbuzz/src/hb-ot-shaper-vowel-constraints.cc 
+- [ 43.7%] lib/harfbuzz/src/hb-ucd.cc 
+- [ 45.3%] lib/harfbuzz/src/hb-common.cc 
+- [ 46.8%] lib/harfbuzz/src/hb-ot-face.cc 
+- [ 48.4%] lib/harfbuzz/src/hb-style.cc 
+- [ 50.0%] lib/harfbuzz/src/hb-aat-map.cc 
+- [ 51.5%] lib/harfbuzz/src/hb-ot-name.cc 
+- [ 53.1%] lib/harfbuzz/src/hb-ot-cff2-table.cc 
+- [ 54.6%] lib/harfbuzz/src/hb-ot-map.cc 
+- [ 56.2%] lib/harfbuzz/src/hb-ot-layout.cc 
+- [ 57.8%] lib/harfbuzz/src/hb-paint.cc 
+- [ 59.3%] lib/harfbuzz/src/hb-static.cc 
+- [ 60.9%] lib/harfbuzz/src/hb-unicode.cc 
+- [ 62.5%] lib/harfbuzz/src/hb-ot-shaper-syllabic.cc 
+- [ 64.0%] lib/harfbuzz/src/hb-buffer-serialize.cc 
+- [ 65.6%] lib/harfbuzz/src/hb-ot-metrics.cc 
+- [ 67.1%] lib/harfbuzz/src/hb-shape-plan.cc 
+- [ 68.7%] lib/harfbuzz/src/hb-shaper.cc 
+- [ 70.3%] lib/harfbuzz/src/hb-ot-meta.cc 
+- [ 71.8%] lib/harfbuzz/src/hb-ot-shaper-hebrew.cc 
+- [ 73.4%] lib/harfbuzz/src/hb-shape.cc 
+- [ 75.0%] lib/harfbuzz/src/hb-subset-input.cc 
+- [ 76.5%] lib/harfbuzz/src/hb-face.cc 
+- [ 78.1%] lib/harfbuzz/src/hb-number.cc 
+- [ 79.6%] lib/harfbuzz/src/hb-ot-font.cc 
+- [ 81.2%] lib/harfbuzz/src/hb-ot-shaper-hangul.cc 
+- [ 82.8%] lib/harfbuzz/src/hb-ft.cc 
+- [ 84.3%] lib/harfbuzz/src/hb-outline.cc 
+- [ 85.9%] lib/harfbuzz/src/hb-ot-color.cc 
+- [ 87.5%] lib/harfbuzz/src/hb-ot-cff1-table.cc 
+- [ 89.0%] lib/harfbuzz/src/hb-ot-shape-normalize.cc 
+- [ 90.6%] lib/harfbuzz/src/hb-ot-shaper-indic-table.cc 
+- [ 92.1%] lib/harfbuzz/src/hb-buffer.cc 
+- [ 93.7%] lib/harfbuzz/src/hb-subset-serialize.cc 
+- [ 95.3%] lib/harfbuzz/src/hb-ot-tag.cc 
+- [ 96.8%] lib/harfbuzz/src/hb-set.cc 
+- [ 98.4%] lib/harfbuzz/src/hb-face-builder.cc 
+- [100.0%] lib/harfbuzz/src/hb-aat-layout.cc 
+
+Compiling group: native-toolkit-lzma (3 files)
+g++ -D_7ZIP_ST -c -fvisibility=hidden -g -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_DEBUG -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [ 33.3%] lib/lzma/src/LzmaDec.c 
+- [ 66.6%] lib/lzma/src/LzFind.c 
+- [100.0%] lib/lzma/src/LzmaEnc.c 
+
+Compiling group: native-toolkit-vorbis (21 files)
+g++ -Ilib/custom/ogg/include -Ilib/ogg/include -Ilib/vorbis/include -Ilib/vorbis/lib -c -fvisibility=hidden -g -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_DEBUG -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  4.7%] lib/vorbis/lib/lsp.c 
+- [  9.5%] lib/vorbis/lib/codebook.c 
+- [ 14.2%] lib/vorbis/lib/sharedbook.c 
+- [ 19.0%] lib/vorbis/lib/analysis.c 
+- [ 23.8%] lib/vorbis/lib/bitrate.c 
+- [ 28.5%] lib/vorbis/lib/envelope.c 
+- [ 33.3%] lib/vorbis/lib/vorbisfile.c 
+- [ 38.0%] lib/vorbis/lib/res0.c 
+- [ 42.8%] lib/vorbis/lib/window.c 
+- [ 47.6%] lib/vorbis/lib/block.c 
+- [ 52.3%] lib/vorbis/lib/registry.c 
+- [ 57.1%] lib/vorbis/lib/info.c 
+- [ 61.9%] lib/vorbis/lib/mapping0.c 
+- [ 66.6%] lib/vorbis/lib/floor1.c 
+- [ 71.4%] lib/vorbis/lib/floor0.c 
+- [ 76.1%] lib/vorbis/lib/mdct.c 
+- [ 80.9%] lib/vorbis/lib/psy.c 
+- [ 85.7%] lib/vorbis/lib/synthesis.c 
+- [ 90.4%] lib/vorbis/lib/lpc.c 
+- [ 95.2%] lib/vorbis/lib/smallft.c 
+- [100.0%] lib/vorbis/lib/vorbisenc.c 
+
+Compiling group: native-toolkit-ogg (2 files)
+g++ -Ilib/custom/ogg/include -Ilib/ogg/include -c -fvisibility=hidden -g -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_DEBUG -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [ 50.0%] lib/ogg/src/bitwise.c 
+- [100.0%] lib/ogg/src/framing.c 
+
+Compiling group: native-toolkit-opusfile (6 files)
+g++ -Ilib/opus/include -Ilib/custom/ogg/include -Ilib/ogg/include -Ilib/custom/opusfile/include -Ilib/opusfile/include -DHAVE_CONFIG_H -c -fvisibility=hidden -g -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_DEBUG -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [ 16.6%] lib/opusfile/src/http.c 
+- [ 33.3%] lib/opusfile/src/stream.c 
+- [ 50.0%] lib/opusfile/src/internal.c 
+- [ 66.6%] lib/opusfile/src/info.c 
+- [ 83.3%] lib/opusfile/src/opusfile.c 
+- [100.0%] lib/opusfile/src/wincerts.c 
+
+Compiling group: native-toolkit-opus (137 files)
+g++ -Ilib/opus/celt -Ilib/opus/silk -Ilib/opus/silk/float -Ilib/opus/include -DOPUS_BUILD -DUSE_ALLOCA -c -fvisibility=hidden -g -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_DEBUG -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  0.7%] lib/opus/src/mlp.c 
+- [  1.4%] lib/opus/silk/HP_variable_cutoff.c 
+- [  2.1%] lib/opus/silk/LPC_fit.c 
+- [  2.9%] lib/opus/silk/decode_frame.c 
+- [  3.6%] lib/opus/silk/float/warped_autocorrelation_FLP.c 
+- [  4.3%] lib/opus/silk/float/schur_FLP.c 
+- [  5.1%] lib/opus/celt/vq.c 
+- [  5.8%] lib/opus/silk/NLSF_unpack.c 
+- [  6.5%] lib/opus/silk/stereo_MS_to_LR.c 
+- [  7.2%] lib/opus/silk/VQ_WMat_EC.c 
+- [  8.0%] lib/opus/silk/bwexpander_32.c 
+- [  8.7%] lib/opus/celt/pitch.c 
+- [  9.4%] lib/opus/silk/float/scale_copy_vector_FLP.c 
+- [ 10.2%] lib/opus/silk/decode_parameters.c 
+- [ 10.9%] lib/opus/silk/gain_quant.c 
+- [ 11.6%] lib/opus/src/opus_multistream_decoder.c 
+- [ 12.4%] lib/opus/src/opus_projection_decoder.c 
+- [ 13.1%] lib/opus/celt/cwrs.c 
+- [ 13.8%] lib/opus/silk/resampler_private_down_FIR.c 
+- [ 14.5%] lib/opus/celt/entcode.c 
+- [ 15.3%] lib/opus/silk/check_control_input.c 
+- [ 16.0%] lib/opus/celt/entenc.c 
+- [ 16.7%] lib/opus/silk/NLSF_decode.c 
+- [ 17.5%] lib/opus/silk/float/LTP_analysis_filter_FLP.c 
+- [ 18.2%] lib/opus/celt/bands.c 
+- [ 18.9%] lib/opus/celt/rate.c 
+- [ 19.7%] lib/opus/silk/NSQ_del_dec.c 
+- [ 20.4%] lib/opus/silk/decode_indices.c 
+- [ 21.1%] lib/opus/silk/log2lin.c 
+- [ 21.8%] lib/opus/silk/tables_NLSF_CB_WB.c 
+- [ 22.6%] lib/opus/silk/tables_NLSF_CB_NB_MB.c 
+- [ 23.3%] lib/opus/silk/PLC.c 
+- [ 24.0%] lib/opus/silk/decode_pitch.c 
+- [ 24.8%] lib/opus/silk/NLSF2A.c 
+- [ 25.5%] lib/opus/silk/resampler_private_IIR_FIR.c 
+- [ 26.2%] lib/opus/silk/float/LPC_inv_pred_gain_FLP.c 
+- [ 27.0%] lib/opus/silk/resampler_down2.c 
+- [ 27.7%] lib/opus/src/extensions.c 
+- [ 28.4%] lib/opus/silk/NSQ.c 
+- [ 29.1%] lib/opus/silk/float/regularize_correlations_FLP.c 
+- [ 29.9%] lib/opus/celt/mdct.c 
+- [ 30.6%] lib/opus/silk/resampler_private_AR2.c 
+- [ 31.3%] lib/opus/src/opus_multistream.c 
+- [ 32.1%] lib/opus/celt/celt_encoder.c 
+- [ 32.8%] lib/opus/celt/kiss_fft.c 
+- [ 33.5%] lib/opus/silk/CNG.c 
+- [ 34.3%] lib/opus/celt/quant_bands.c 
+- [ 35.0%] lib/opus/silk/table_LSF_cos.c 
+- [ 35.7%] lib/opus/celt/celt.c 
+- [ 36.4%] lib/opus/silk/encode_indices.c 
+- [ 37.2%] lib/opus/silk/stereo_LR_to_MS.c 
+- [ 37.9%] lib/opus/silk/LPC_inv_pred_gain.c 
+- [ 38.6%] lib/opus/silk/tables_pitch_lag.c 
+- [ 39.4%] lib/opus/silk/NLSF_stabilize.c 
+- [ 40.1%] lib/opus/silk/float/noise_shape_analysis_FLP.c 
+- [ 40.8%] lib/opus/silk/tables_pulses_per_block.c 
+- [ 41.6%] lib/opus/silk/resampler_down2_3.c 
+- [ 42.3%] lib/opus/silk/float/find_pred_coefs_FLP.c 
+- [ 43.0%] lib/opus/silk/decoder_set_fs.c 
+- [ 43.7%] lib/opus/silk/control_SNR.c 
+- [ 44.5%] lib/opus/silk/control_codec.c 
+- [ 45.2%] lib/opus/silk/float/autocorrelation_FLP.c 
+- [ 45.9%] lib/opus/src/opus_multistream_encoder.c 
+- [ 46.7%] lib/opus/silk/stereo_quant_pred.c 
+- [ 47.4%] lib/opus/src/opus.c 
+- [ 48.1%] lib/opus/silk/decode_pulses.c 
+- [ 48.9%] lib/opus/silk/stereo_decode_pred.c 
+- [ 49.6%] lib/opus/silk/code_signs.c 
+- [ 50.3%] lib/opus/silk/NLSF_VQ_weights_laroia.c 
+- [ 51.0%] lib/opus/silk/pitch_est_tables.c 
+- [ 51.8%] lib/opus/silk/float/pitch_analysis_core_FLP.c 
+- [ 52.5%] lib/opus/src/opus_projection_encoder.c 
+- [ 53.2%] lib/opus/silk/biquad_alt.c 
+- [ 54.0%] lib/opus/silk/float/inner_product_FLP.c 
+- [ 54.7%] lib/opus/celt/modes.c 
+- [ 55.4%] lib/opus/silk/ana_filt_bank_1.c 
+- [ 56.2%] lib/opus/silk/debug.c 
+- [ 56.9%] lib/opus/silk/float/find_LPC_FLP.c 
+- [ 57.6%] lib/opus/src/mapping_matrix.c 
+- [ 58.3%] lib/opus/silk/float/sort_FLP.c 
+- [ 59.1%] lib/opus/silk/NLSF_VQ.c 
+- [ 59.8%] lib/opus/celt/celt_lpc.c 
+- [ 60.5%] lib/opus/silk/dec_API.c 
+- [ 61.3%] lib/opus/silk/init_encoder.c 
+- [ 62.0%] lib/opus/silk/LPC_analysis_filter.c 
+- [ 62.7%] lib/opus/silk/sum_sqr_shift.c 
+- [ 63.5%] lib/opus/silk/shell_coder.c 
+- [ 64.2%] lib/opus/silk/resampler.c 
+- [ 64.9%] lib/opus/celt/celt_decoder.c 
+- [ 65.6%] lib/opus/silk/float/bwexpander_FLP.c 
+- [ 66.4%] lib/opus/silk/float/energy_FLP.c 
+- [ 67.1%] lib/opus/silk/encode_pulses.c 
+- [ 67.8%] lib/opus/silk/float/corrMatrix_FLP.c 
+- [ 68.6%] lib/opus/silk/bwexpander.c 
+- [ 69.3%] lib/opus/silk/float/find_LTP_FLP.c 
+- [ 70.0%] lib/opus/silk/float/residual_energy_FLP.c 
+- [ 70.8%] lib/opus/silk/stereo_find_predictor.c 
+- [ 71.5%] lib/opus/silk/decode_core.c 
+- [ 72.2%] lib/opus/silk/float/process_gains_FLP.c 
+- [ 72.9%] lib/opus/silk/control_audio_bandwidth.c 
+- [ 73.7%] lib/opus/src/opus_encoder.c 
+- [ 74.4%] lib/opus/celt/entdec.c 
+- [ 75.1%] lib/opus/silk/float/wrappers_FLP.c 
+- [ 75.9%] lib/opus/silk/float/burg_modified_FLP.c 
+- [ 76.6%] lib/opus/silk/lin2log.c 
+- [ 77.3%] lib/opus/silk/NLSF_del_dec_quant.c 
+- [ 78.1%] lib/opus/silk/enc_API.c 
+- [ 78.8%] lib/opus/silk/quant_LTP_gains.c 
+- [ 79.5%] lib/opus/silk/float/apply_sine_window_FLP.c 
+- [ 80.2%] lib/opus/silk/float/LTP_scale_ctrl_FLP.c 
+- [ 81.0%] lib/opus/src/analysis.c 
+- [ 81.7%] lib/opus/src/mlp_data.c 
+- [ 82.4%] lib/opus/silk/sort.c 
+- [ 83.2%] lib/opus/silk/float/scale_vector_FLP.c 
+- [ 83.9%] lib/opus/silk/float/k2a_FLP.c 
+- [ 84.6%] lib/opus/silk/VAD.c 
+- [ 85.4%] lib/opus/silk/NLSF_encode.c 
+- [ 86.1%] lib/opus/silk/tables_other.c 
+- [ 86.8%] lib/opus/silk/resampler_private_up2_HQ.c 
+- [ 87.5%] lib/opus/silk/stereo_encode_pred.c 
+- [ 88.3%] lib/opus/silk/float/LPC_analysis_filter_FLP.c 
+- [ 89.0%] lib/opus/silk/interpolate.c 
+- [ 89.7%] lib/opus/silk/LP_variable_cutoff.c 
+- [ 90.5%] lib/opus/silk/tables_LTP.c 
+- [ 91.2%] lib/opus/silk/float/find_pitch_lags_FLP.c 
+- [ 91.9%] lib/opus/silk/init_decoder.c 
+- [ 92.7%] lib/opus/silk/sigm_Q15.c 
+- [ 93.4%] lib/opus/silk/process_NLSFs.c 
+- [ 94.1%] lib/opus/silk/inner_prod_aligned.c 
+- [ 94.8%] lib/opus/silk/resampler_rom.c 
+- [ 95.6%] lib/opus/silk/tables_gain.c 
+- [ 96.3%] lib/opus/src/opus_decoder.c 
+- [ 97.0%] lib/opus/silk/A2NLSF.c 
+- [ 97.8%] lib/opus/silk/float/encode_frame_FLP.c 
+- [ 98.5%] lib/opus/celt/laplace.c 
+- [ 99.2%] lib/opus/src/repacketizer.c 
+- [100.0%] lib/opus/celt/mathops.c 
+./lib/opus/src/opus_decoder.c:38:10: note: ‘#pragma message: You appear to be compiling without optimization, if so opus will be very slow.’
+   38 | # pragma message "You appear to be compiling without optimization, if so opus will be very slow."
+      |          ^~~~~~~
+
+Compiling group: native-toolkit-dr_libs (1 file)
+g++ -Ilib/dr_libs -c -fvisibility=hidden -g -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_DEBUG -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [100.0%] lib/custom/dr_libs/dr_impl.c 
+
+Compiling group: native-toolkit-openal (95 files)
+g++ -I/usr/include/pipewire-0.3 -I/usr/include/spa-0.2 -I/usr/include/dbus-1.0 -I/usr/lib/dbus-1.0/include -I/usr/lib/aarch64-linux-gnu/dbus-1.0/include -Ilib/openal/fmt-11.2.0/include -Ilib/openal/gsl/include -Ilib/sdl/include -Ilib/openal -Ilib/openal/alc -Ilib/openal/common -Ilib/openal/core -Ilib/custom/openal/include -Ilib/openal/include -DAL_ALEXT_PROTOTYPES -DAL_LIBTYPE_STATIC -Wno-stringop-overflow -Wno-interference-size -c -fvisibility=hidden -g -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_DEBUG -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  1.0%] lib/openal/alc/effects/convolution.cpp 
+- [  2.1%] lib/openal/core/voice.cpp 
+- [  3.1%] lib/openal/common/pffft.cpp 
+- [  4.2%] lib/openal/al/effects/autowah.cpp 
+- [  5.2%] lib/openal/alc/effects/distortion.cpp 
+- [  6.3%] lib/openal/common/alcomplex.cpp 
+- [  7.3%] lib/openal/alc/events.cpp 
+- [  8.4%] lib/openal/al/extension.cpp 
+- [  9.4%] lib/openal/alc/alu.cpp 
+- [ 10.5%] lib/openal/core/fpu_ctrl.cpp 
+- [ 11.5%] lib/openal/al/effects/dedicated.cpp 
+- [ 12.6%] lib/openal/core/cpu_caps.cpp 
+- [ 13.6%] lib/openal/al/effects/effects.cpp 
+- [ 14.7%] lib/openal/alc/effects/compressor.cpp 
+- [ 15.7%] lib/openal/common/polyphase_resampler.cpp 
+- [ 16.8%] lib/openal/core/except.cpp 
+- [ 17.8%] lib/openal/core/cubic_tables.cpp 
+- [ 18.9%] lib/openal/core/devformat.cpp 
+- [ 20.0%] lib/openal/al/auxeffectslot.cpp 
+- [ 21.0%] lib/openal/alc/effects/pshifter.cpp 
+- [ 22.1%] lib/openal/core/bsinc_tables.cpp 
+- [ 23.1%] lib/openal/al/effects/pshifter.cpp 
+- [ 24.2%] lib/openal/common/altypes.cpp 
+- [ 25.2%] lib/openal/alc/effects/echo.cpp 
+- [ 26.3%] lib/openal/al/effects/compressor.cpp 
+- [ 27.3%] lib/openal/core/filters/biquad.cpp 
+- [ 28.4%] lib/openal/al/effects/chorus.cpp 
+- [ 29.4%] lib/openal/core/filters/nfc.cpp 
+- [ 30.5%] lib/openal/core/effectslot.cpp 
+- [ 31.5%] lib/openal/core/tsmefilter.cpp 
+- [ 32.6%] lib/openal/al/effects/null.cpp 
+- [ 33.6%] lib/openal/core/hrtf_resource.cpp 
+- [ 34.7%] lib/openal/core/mixer/mixer_neon.cpp 
+- [ 35.7%] lib/openal/al/source.cpp 
+- [ 36.8%] lib/openal/alc/alc.cpp 
+- [ 37.8%] lib/openal/alc/device.cpp 
+- [ 38.9%] lib/openal/core/bformatdec.cpp 
+- [ 40.0%] lib/openal/al/effects/fshifter.cpp 
+- [ 41.0%] lib/openal/alc/effects/null.cpp 
+- [ 42.1%] lib/openal/al/effects/vmorpher.cpp 
+- [ 43.1%] lib/openal/core/hrtf_loader.cpp 
+- [ 44.2%] lib/openal/common/dynload.cpp 
+- [ 45.2%] lib/openal/core/uhjfilter.cpp 
+- [ 46.3%] lib/openal/alc/backends/null.cpp 
+- [ 47.3%] lib/openal/alc/context.cpp 
+- [ 48.4%] lib/openal/common/alstring.cpp 
+- [ 49.4%] lib/openal/al/effects/equalizer.cpp 
+- [ 50.5%] lib/openal/al/effect.cpp 
+- [ 51.5%] lib/openal/core/mixer.cpp 
+- [ 52.6%] lib/openal/alc/alconfig.cpp 
+- [ 53.6%] lib/openal/core/rtkit.cpp 
+- [ 54.7%] lib/openal/al/debug.cpp 
+- [ 55.7%] lib/openal/alc/effects/vmorpher.cpp 
+- [ 56.8%] lib/openal/core/mixer/mixer_c.cpp 
+- [ 57.8%] lib/openal/core/ambdec.cpp 
+- [ 58.9%] lib/openal/fmt-11.2.0/src/format.cc 
+- [ 60.0%] lib/openal/alc/effects/fshifter.cpp 
+- [ 61.0%] lib/openal/fmt-11.2.0/src/os.cc 
+- [ 62.1%] lib/openal/al/effects/echo.cpp 
+- [ 63.1%] lib/openal/core/mastering.cpp 
+- [ 64.2%] lib/openal/common/filesystem.cpp 
+- [ 65.2%] lib/openal/core/filters/splitter.cpp 
+- [ 66.3%] lib/openal/core/context.cpp 
+- [ 67.3%] lib/openal/alc/backends/sdl3.cpp 
+- [ 68.4%] lib/openal/core/helpers.cpp 
+- [ 69.4%] lib/openal/alc/panning.cpp 
+- [ 70.5%] lib/openal/alc/effects/modulator.cpp 
+- [ 71.5%] lib/openal/al/listener.cpp 
+- [ 72.6%] lib/openal/al/effects/distortion.cpp 
+- [ 73.6%] lib/openal/al/buffer.cpp 
+- [ 74.7%] lib/openal/al/filter.cpp 
+- [ 75.7%] lib/openal/alc/effects/reverb.cpp 
+- [ 76.8%] lib/openal/common/strutils.cpp 
+- [ 77.8%] lib/openal/core/ambidefs.cpp 
+- [ 78.9%] lib/openal/alc/effects/equalizer.cpp 
+- [ 80.0%] lib/openal/core/device.cpp 
+- [ 81.0%] lib/openal/core/storage_formats.cpp 
+- [ 82.1%] lib/openal/al/effects/convolution.cpp 
+- [ 83.1%] lib/openal/al/effects/reverb.cpp 
+- [ 84.2%] lib/openal/alc/effects/dedicated.cpp 
+- [ 85.2%] lib/openal/al/effects/modulator.cpp 
+- [ 86.3%] lib/openal/alc/backends/loopback.cpp 
+- [ 87.3%] lib/openal/core/hrtf.cpp 
+- [ 88.4%] lib/openal/al/state.cpp 
+- [ 89.4%] lib/openal/core/bs2b.cpp 
+- [ 90.5%] lib/openal/alc/backends/base.cpp 
+- [ 91.5%] lib/openal/alc/effects/chorus.cpp 
+- [ 92.6%] lib/openal/core/uiddefs.cpp 
+- [ 93.6%] lib/openal/al/error.cpp 
+- [ 94.7%] lib/openal/core/converter.cpp 
+- [ 95.7%] lib/openal/core/logging.cpp 
+- [ 96.8%] lib/openal/al/event.cpp 
+- [ 97.8%] lib/openal/alc/effects/autowah.cpp 
+- [ 98.9%] lib/openal/common/almalloc.cpp 
+- [100.0%] lib/openal/common/althrd_setname.cpp 
+
+Compiling group: native-toolkit-pixman (34 files)
+g++ -Ilib/custom/pixman -Ilib/custom/pixman/pixman -Ilib/pixman/pixman -DHAVE_CONFIG_H -DUSE_ARM_A64_NEON=1 -c -fvisibility=hidden -g -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_DEBUG -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  2.9%] lib/pixman/pixman/pixman-access.c 
+- [  5.8%] lib/pixman/pixman/pixman-arma64-neon-asm.S 
+- [  8.8%] lib/pixman/pixman/pixman-arm.c 
+- [ 11.7%] lib/pixman/pixman/pixman-radial-gradient.c 
+- [ 14.7%] lib/pixman/pixman/pixman-mips.c 
+- [ 17.6%] lib/pixman/pixman/pixman-combine-float.c 
+- [ 20.5%] lib/pixman/pixman/pixman-fast-path.c 
+- [ 23.5%] lib/pixman/pixman/pixman-arm-neon.c 
+- [ 26.4%] lib/pixman/pixman/pixman-region32.c 
+- [ 29.4%] lib/pixman/pixman/pixman-implementation.c 
+- [ 32.3%] lib/pixman/pixman/pixman-utils.c 
+- [ 35.2%] lib/pixman/pixman/pixman-bits-image.c 
+- [ 38.2%] lib/pixman/pixman/pixman-riscv.c 
+- [ 41.1%] lib/pixman/pixman/pixman-general.c 
+- [ 44.1%] lib/pixman/pixman/pixman-glyph.c 
+- [ 47.0%] lib/pixman/pixman/pixman-noop.c 
+./lib/pixman/pixman/pixman-glyph.c:408:1: warning: ‘force_align_arg_pointer’ attribute directive ignored [-Wattributes]
+  408 | {
+      | ^
+./lib/pixman/pixman/pixman-glyph.c:655:1: warning: ‘force_align_arg_pointer’ attribute directive ignored [-Wattributes]
+  655 | {
+      | ^
+- [ 50.0%] lib/pixman/pixman/pixman-matrix.c 
+- [ 52.9%] lib/pixman/pixman/pixman-arma64-neon-asm-bilinear.S 
+- [ 55.8%] lib/pixman/pixman/pixman-gradient-walker.c 
+- [ 58.8%] lib/pixman/pixman/pixman-ppc.c 
+- [ 61.7%] lib/pixman/pixman/pixman-region16.c 
+- [ 64.7%] lib/pixman/pixman/pixman-x86.c 
+- [ 67.6%] lib/pixman/pixman/pixman-access-accessors.c 
+- [ 70.5%] lib/pixman/pixman/pixman-conical-gradient.c 
+- [ 73.5%] lib/pixman/pixman/pixman-timer.c 
+- [ 76.4%] lib/pixman/pixman/pixman.c 
+- [ 79.4%] lib/pixman/pixman/pixman-filter.c 
+- [ 82.3%] lib/pixman/pixman/pixman-linear-gradient.c 
+- [ 85.2%] lib/pixman/pixman/pixman-edge.c 
+- [ 88.2%] lib/pixman/pixman/pixman-solid-fill.c 
+- [ 91.1%] lib/pixman/pixman/pixman-trap.c 
+- [ 94.1%] lib/pixman/pixman/pixman-combine32.c 
+- [ 97.0%] lib/pixman/pixman/pixman-edge-accessors.c 
+- [100.0%] lib/pixman/pixman/pixman-image.c 
+
+Compiling group: native-toolkit-sdl (297 files)
+g++ -I/usr/include/pipewire-0.3 -I/usr/include/spa-0.2 -I/usr/include/dbus-1.0 -I/usr/lib/dbus-1.0/include -I/usr/lib/aarch64-linux-gnu/dbus-1.0/include -Ilib/custom/sdl/include -Ilib/sdl/include -Ilib/sdl/src -Ilib/sdl/wayland-generated-protocols -DSDL_DISABLE_ALLOCA -DSDL_USE_BUILTIN_OPENGL_DEFINITIONS -c -fvisibility=hidden -g -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_DEBUG -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  0.3%] lib/sdl/src/tray/unix/SDL_dbustray.c 
+- [  0.6%] lib/sdl/src/libm/e_sqrt.c 
+- [  1.0%] lib/sdl/src/joystick/hidapi/SDL_hidapi_steamdeck.c 
+- [  1.3%] lib/sdl/src/libm/k_cos.c 
+- [  1.6%] lib/sdl/src/dialog/unix/SDL_zenitydialog.c 
+- [  2.0%] lib/sdl/src/loadso/dlopen/SDL_sysloadso.c 
+- [  2.3%] lib/sdl/src/core/SDL_core_unsupported.c 
+- [  2.6%] lib/sdl/src/core/unix/SDL_appid.c 
+- [  3.0%] lib/sdl/wayland-generated-protocols/xdg-output-unstable-v1-client-protocol.c 
+- [  3.3%] lib/sdl/src/audio/SDL_mixer.c 
+- [  3.7%] lib/sdl/wayland-generated-protocols/pointer-constraints-unstable-v1-client-protocol.c 
+- [  4.0%] lib/sdl/src/video/x11/SDL_x11xinput2.c 
+- [  4.3%] lib/sdl/src/joystick/hidapi/SDL_hidapi_rumble.c 
+- [  4.7%] lib/sdl/src/dialog/unix/SDL_unixdialog.c 
+- [  5.0%] lib/sdl/src/events/imKStoUCS.c 
+- [  5.3%] lib/sdl/src/video/SDL_yuv.c 
+- [  5.7%] lib/sdl/src/joystick/hidapi/SDL_hidapi_ps3.c 
+- [  6.0%] lib/sdl/src/video/x11/SDL_x11toolkit.c 
+- [  6.3%] lib/sdl/src/joystick/hidapi/SDL_hidapi_combined.c 
+- [  6.7%] lib/sdl/src/render/SDL_render.c 
+- [  7.0%] lib/sdl/src/sensor/SDL_sensor.c 
+- [  7.4%] lib/sdl/src/joystick/hidapi/SDL_hidapi_gamecube.c 
+- [  7.7%] lib/sdl/src/libm/s_copysign.c 
+- [  8.0%] lib/sdl/src/video/x11/SDL_x11messagebox.c 
+- [  8.4%] lib/sdl/src/core/unix/SDL_poll.c 
+- [  8.7%] lib/sdl/src/video/SDL_blit_0.c 
+- [  9.0%] lib/sdl/wayland-generated-protocols/text-input-unstable-v3-client-protocol.c 
+- [  9.4%] lib/sdl/src/joystick/dummy/SDL_sysjoystick.c 
+- [  9.7%] lib/sdl/src/libm/e_pow.c 
+- [ 10.1%] lib/sdl/src/thread/pthread/SDL_systhread.c 
+- [ 10.4%] lib/sdl/src/stdlib/SDL_murmur3.c 
+- [ 10.7%] lib/sdl/wayland-generated-protocols/single-pixel-buffer-v1-client-protocol.c 
+- [ 11.1%] lib/sdl/src/video/x11/edid-parse.c 
+- [ 11.4%] lib/sdl/wayland-generated-protocols/tablet-v2-client-protocol.c 
+- [ 11.7%] lib/sdl/src/events/SDL_displayevents.c 
+- [ 12.1%] lib/sdl/src/thread/pthread/SDL_sysmutex.c 
+- [ 12.4%] lib/sdl/src/audio/alsa/SDL_alsa_audio.c 
+- [ 12.7%] lib/sdl/src/SDL_hashtable.c 
+- [ 13.1%] lib/sdl/src/SDL_log.c 
+- [ 13.4%] lib/sdl/src/core/linux/SDL_system_theme.c 
+- [ 13.8%] lib/sdl/src/haptic/dummy/SDL_syshaptic.c 
+- [ 14.1%] lib/sdl/wayland-generated-protocols/wayland-client-protocol.c 
+- [ 14.4%] lib/sdl/src/camera/SDL_camera.c 
+- [ 14.8%] lib/sdl/src/core/linux/SDL_dbus.c 
+- [ 15.1%] lib/sdl/src/video/SDL_clipboard.c 
+- [ 15.4%] lib/sdl/src/video/x11/SDL_x11opengles.c 
+- [ 15.8%] lib/sdl/src/timer/unix/SDL_systimer.c 
+- [ 16.1%] lib/sdl/src/video/x11/SDL_x11xtest.c 
+- [ 16.4%] lib/sdl/wayland-generated-protocols/input-timestamps-unstable-v1-client-protocol.c 
+- [ 16.8%] lib/sdl/src/audio/pipewire/SDL_pipewire.c 
+- [ 17.1%] lib/sdl/src/joystick/hidapi/SDL_hidapi_xboxone.c 
+- [ 17.5%] lib/sdl/src/libm/e_atan2.c 
+- [ 17.8%] lib/sdl/src/libm/e_fmod.c 
+- [ 18.1%] lib/sdl/src/SDL_assert.c 
+- [ 18.5%] lib/sdl/src/video/x11/SDL_x11xsync.c 
+- [ 18.8%] lib/sdl/src/notification/SDL_notification.c 
+- [ 19.1%] lib/sdl/wayland-generated-protocols/keyboard-shortcuts-inhibit-unstable-v1-client-protocol.c 
+- [ 19.5%] lib/sdl/wayland-generated-protocols/primary-selection-unstable-v1-client-protocol.c 
+- [ 19.8%] lib/sdl/src/core/linux/SDL_ibus.c 
+- [ 20.2%] lib/sdl/src/joystick/hidapi/SDL_report_descriptor.c 
+- [ 20.5%] lib/sdl/src/stdlib/SDL_memmove.c 
+- [ 20.8%] lib/sdl/src/video/SDL_stb.c 
+- [ 21.2%] lib/sdl/src/video/x11/SDL_x11keyboard.c 
+- [ 21.5%] lib/sdl/src/events/SDL_eventwatch.c 
+- [ 21.8%] lib/sdl/src/video/dummy/SDL_nullevents.c 
+- [ 22.2%] lib/sdl/src/stdlib/SDL_memset.c 
+- [ 22.5%] lib/sdl/src/stdlib/SDL_crc32.c 
+- [ 22.8%] lib/sdl/src/stdlib/SDL_memcpy.c 
+- [ 23.2%] lib/sdl/src/joystick/hidapi/SDL_hidapi_xbox360.c 
+- [ 23.5%] lib/sdl/src/joystick/hidapi/SDL_hidapijoystick.c 
+- [ 23.9%] lib/sdl/src/events/SDL_quit.c 
+- [ 24.2%] lib/sdl/wayland-generated-protocols/xdg-dialog-v1-client-protocol.c 
+- [ 24.5%] lib/sdl/wayland-generated-protocols/relative-pointer-unstable-v1-client-protocol.c 
+- [ 24.9%] lib/sdl/src/video/wayland/SDL_waylandvulkan.c 
+- [ 25.2%] lib/sdl/src/dialog/SDL_dialog.c 
+- [ 25.5%] lib/sdl/src/power/SDL_power.c 
+- [ 25.9%] lib/sdl/src/core/linux/SDL_ubuntu_touch.c 
+- [ 26.2%] lib/sdl/src/video/x11/SDL_x11vulkan.c 
+- [ 26.5%] lib/sdl/src/core/linux/SDL_evdev_kbd.c 
+- [ 26.9%] lib/sdl/src/filesystem/SDL_filesystem.c 
+- [ 27.2%] lib/sdl/src/libm/s_fabs.c 
+- [ 27.6%] lib/sdl/src/libm/e_log10.c 
+- [ 27.9%] lib/sdl/src/main/SDL_runapp.c 
+- [ 28.2%] lib/sdl/src/core/linux/SDL_progressbar.c 
+- [ 28.6%] lib/sdl/src/filesystem/dummy/SDL_sysfsops.c 
+- [ 28.9%] lib/sdl/src/events/SDL_notificationevents.c 
+- [ 29.2%] lib/sdl/src/video/SDL_egl.c 
+- [ 29.6%] lib/sdl/src/video/x11/SDL_x11settings.c 
+- [ 29.9%] lib/sdl/src/events/SDL_pen.c 
+- [ 30.3%] lib/sdl/wayland-generated-protocols/cursor-shape-v1-client-protocol.c 
+- [ 30.6%] lib/sdl/src/libm/s_tan.c 
+- [ 30.9%] lib/sdl/src/stdlib/SDL_qsort.c 
+- [ 31.3%] lib/sdl/wayland-generated-protocols/xdg-toplevel-icon-v1-client-protocol.c 
+- [ 31.6%] lib/sdl/src/video/wayland/SDL_waylanddatamanager.c 
+- [ 31.9%] lib/sdl/src/io/SDL_iostream.c 
+- [ 32.3%] lib/sdl/src/main/generic/SDL_sysmain_callbacks.c 
+- [ 32.6%] lib/sdl/src/timer/SDL_timer.c 
+- [ 32.9%] lib/sdl/src/misc/SDL_libusb.c 
+- [ 33.3%] lib/sdl/src/video/SDL_blit_N.c 
+- [ 33.6%] lib/sdl/src/core/linux/SDL_ime.c 
+- [ 34.0%] lib/sdl/src/joystick/SDL_gamepad.c 
+- [ 34.3%] lib/sdl/src/stdlib/SDL_random.c 
+- [ 34.6%] lib/sdl/src/video/wayland/SDL_waylandkeyboard.c 
+- [ 35.0%] lib/sdl/src/events/SDL_mouse.c 
+- [ 35.3%] lib/sdl/src/video/SDL_rotate.c 
+- [ 35.6%] lib/sdl/src/video/wayland/SDL_waylandmouse.c 
+- [ 36.0%] lib/sdl/src/audio/SDL_audio.c 
+- [ 36.3%] lib/sdl/src/time/unix/SDL_systime.c 
+- [ 36.7%] lib/sdl/wayland-generated-protocols/fractional-scale-v1-client-protocol.c 
+- [ 37.0%] lib/sdl/src/joystick/hidapi/SDL_hidapi_8bitdo.c 
+- [ 37.3%] lib/sdl/src/stdlib/SDL_stdlib.c 
+- [ 37.7%] lib/sdl/src/joystick/hidapi/SDL_hidapi_steam_triton.c 
+- [ 38.0%] lib/sdl/src/process/posix/SDL_posixprocess.c 
+- [ 38.3%] lib/sdl/wayland-generated-protocols/color-management-v1-client-protocol.c 
+- [ 38.7%] lib/sdl/src/atomic/SDL_spinlock.c 
+- [ 39.0%] lib/sdl/src/stdlib/SDL_mslibc.c 
+- [ 39.3%] lib/sdl/src/video/SDL_stretch.c 
+- [ 39.7%] lib/sdl/src/audio/SDL_wave.c 
+- [ 40.0%] lib/sdl/src/video/SDL_blit_slow.c 
+- [ 40.4%] lib/sdl/src/video/wayland/SDL_waylandeventthread.c 
+- [ 40.7%] lib/sdl/src/joystick/virtual/SDL_virtualjoystick.c 
+- [ 41.0%] lib/sdl/src/events/SDL_keysym_to_keycode.c 
+- [ 41.4%] lib/sdl/wayland-generated-protocols/xdg-foreign-unstable-v2-client-protocol.c 
+- [ 41.7%] lib/sdl/src/video/wayland/SDL_waylandclipboard.c 
+- [ 42.0%] lib/sdl/src/camera/dummy/SDL_camera_dummy.c 
+- [ 42.4%] lib/sdl/src/joystick/hidapi/SDL_hidapi_wii.c 
+- [ 42.7%] lib/sdl/src/core/linux/SDL_evdev.c 
+- [ 43.0%] lib/sdl/src/stdlib/SDL_malloc.c 
+- [ 43.4%] lib/sdl/src/video/x11/SDL_x11clipboard.c 
+- [ 43.7%] lib/sdl/src/joystick/hidapi/SDL_hidapi_ps4.c 
+- [ 44.1%] lib/sdl/src/joystick/hidapi/SDL_hidapi_shield.c 
+- [ 44.4%] lib/sdl/src/events/SDL_touch.c 
+- [ 44.7%] lib/sdl/src/joystick/hidapi/SDL_hidapi_zuiki.c 
+- [ 45.1%] lib/sdl/src/misc/unix/SDL_sysurl.c 
+- [ 45.4%] lib/sdl/src/notification/unix/SDL_dbusnotification.c 
+- [ 45.7%] lib/sdl/src/joystick/hidapi/SDL_hidapi_luna.c 
+- [ 46.1%] lib/sdl/src/libm/s_modf.c 
+- [ 46.4%] lib/sdl/src/video/x11/SDL_x11modes.c 
+- [ 46.8%] lib/sdl/src/audio/pulseaudio/SDL_pulseaudio.c 
+- [ 47.1%] lib/sdl/src/dialog/SDL_dialog_utils.c 
+- [ 47.4%] lib/sdl/src/libm/k_sin.c 
+- [ 47.8%] lib/sdl/src/joystick/hidapi/SDL_hidapi_switch.c 
+- [ 48.1%] lib/sdl/src/events/SDL_scancode_tables.c 
+- [ 48.4%] lib/sdl/src/events/SDL_keysym_to_scancode.c 
+- [ 48.8%] lib/sdl/src/video/SDL_bmp.c 
+- [ 49.1%] lib/sdl/src/storage/steam/SDL_steamstorage.c 
+- [ 49.4%] lib/sdl/src/joystick/hidapi/SDL_hidapi_flydigi.c 
+- [ 49.8%] lib/sdl/src/loadso/dummy/SDL_sysloadso.c 
+- [ 50.1%] lib/sdl/src/video/SDL_blit_1.c 
+- [ 50.5%] lib/sdl/src/audio/SDL_audiodev.c 
+- [ 50.8%] lib/sdl/src/dialog/unix/SDL_portaldialog.c 
+- [ 51.1%] lib/sdl/src/events/SDL_dropevents.c 
+- [ 51.5%] lib/sdl/src/video/x11/SDL_x11pen.c 
+- [ 51.8%] lib/sdl/src/filesystem/dummy/SDL_sysfilesystem.c 
+- [ 52.1%] lib/sdl/src/io/SDL_asyncio.c 
+- [ 52.5%] lib/sdl/src/joystick/bsd/SDL_bsdjoystick.c 
+- [ 52.8%] lib/sdl/src/video/x11/SDL_x11shape.c 
+- [ 53.1%] lib/sdl/src/video/wayland/SDL_waylandmessagebox.c 
+- [ 53.5%] lib/sdl/src/SDL_hints.c 
+- [ 53.8%] lib/sdl/src/libm/s_atan.c 
+- [ 54.2%] lib/sdl/src/core/unix/SDL_fribidi.c 
+- [ 54.5%] lib/sdl/src/stdlib/SDL_strtokr.c 
+- [ 54.8%] lib/sdl/src/events/SDL_keymap.c 
+- [ 55.2%] lib/sdl/src/stdlib/SDL_string.c 
+- [ 55.5%] lib/sdl/src/video/wayland/SDL_waylanddyn.c 
+- [ 55.8%] lib/sdl/src/video/wayland/SDL_waylandevents.c 
+- [ 56.2%] lib/sdl/src/filesystem/unix/SDL_sysfilesystem.c 
+- [ 56.5%] lib/sdl/src/events/SDL_clipboardevents.c 
+- [ 56.9%] lib/sdl/src/events/SDL_keyboard.c 
+- [ 57.2%] lib/sdl/src/gpu/SDL_gpu.c 
+- [ 57.5%] lib/sdl/src/thread/pthread/SDL_sysrwlock.c 
+- [ 57.9%] lib/sdl/src/video/wayland/SDL_waylandutil.c 
+- [ 58.2%] lib/sdl/src/stdlib/SDL_iconv.c 
+- [ 58.5%] lib/sdl/src/camera/v4l2/SDL_camera_v4l2.c 
+- [ 58.9%] lib/sdl/src/thread/SDL_thread.c 
+- [ 59.2%] lib/sdl/src/libm/s_isinff.c 
+- [ 59.5%] lib/sdl/src/video/SDL_surface.c 
+- [ 59.9%] lib/sdl/src/libm/s_isnan.c 
+- [ 60.2%] lib/sdl/src/video/wayland/SDL_waylandvideo.c 
+- [ 60.6%] lib/sdl/src/storage/SDL_storage.c 
+- [ 60.9%] lib/sdl/src/events/SDL_categories.c 
+- [ 61.2%] lib/sdl/src/thread/pthread/SDL_syscond.c 
+- [ 61.6%] lib/sdl/wayland-generated-protocols/alpha-modifier-v1-client-protocol.c 
+- [ 61.9%] lib/sdl/src/audio/SDL_audiotypecvt.c 
+- [ 62.2%] lib/sdl/src/stdlib/SDL_getenv.c 
+- [ 62.6%] lib/sdl/src/video/x11/SDL_x11opengl.c 
+- [ 62.9%] lib/sdl/src/dialog/unix/SDL_zenitymessagebox.c 
+- [ 63.2%] lib/sdl/src/joystick/hidapi/SDL_hidapi_gamesir.c 
+- [ 63.6%] lib/sdl/src/haptic/SDL_haptic.c 
+- [ 63.9%] lib/sdl/wayland-generated-protocols/pointer-gestures-unstable-v1-client-protocol.c 
+- [ 64.3%] lib/sdl/src/core/linux/SDL_evdev_capabilities.c 
+- [ 64.6%] lib/sdl/wayland-generated-protocols/pointer-warp-v1-client-protocol.c 
+- [ 64.9%] lib/sdl/src/audio/SDL_audioqueue.c 
+- [ 65.3%] lib/sdl/src/libm/s_scalbn.c 
+- [ 65.6%] lib/sdl/src/video/yuv2rgb/yuv_rgb_std.c 
+- [ 65.9%] lib/sdl/wayland-generated-protocols/viewporter-client-protocol.c 
+- [ 66.3%] lib/sdl/src/events/SDL_windowevents.c 
+- [ 66.6%] lib/sdl/src/video/x11/SDL_x11xfixes.c 
+- [ 67.0%] lib/sdl/src/video/SDL_blit_A.c 
+- [ 67.3%] lib/sdl/src/video/x11/SDL_x11dyn.c 
+- [ 67.6%] lib/sdl/wayland-generated-protocols/frog-color-management-v1-client-protocol.c 
+- [ 68.0%] lib/sdl/wayland-generated-protocols/xdg-toplevel-tag-v1-client-protocol.c 
+- [ 68.3%] lib/sdl/src/video/x11/SDL_x11window.c 
+- [ 68.6%] lib/sdl/src/joystick/hidapi/SDL_hidapi_steam_hori.c 
+- [ 69.0%] lib/sdl/src/atomic/SDL_atomic.c 
+- [ 69.3%] lib/sdl/src/hidapi/SDL_hidapi.c 
+- [ 69.6%] lib/sdl/src/video/SDL_fillrect.c 
+- [ 70.0%] lib/sdl/wayland-generated-protocols/xdg-activation-v1-client-protocol.c 
+- [ 70.3%] lib/sdl/src/haptic/hidapi/SDL_hidapihaptic_lg4ff.c 
+- [ 70.7%] lib/sdl/wayland-generated-protocols/idle-inhibit-unstable-v1-client-protocol.c 
+- [ 71.0%] lib/sdl/wayland-generated-protocols/xdg-decoration-unstable-v1-client-protocol.c 
+- [ 71.3%] lib/sdl/src/cpuinfo/SDL_cpuinfo.c 
+- [ 71.7%] lib/sdl/src/video/SDL_pixels.c 
+- [ 72.0%] lib/sdl/src/filesystem/posix/SDL_sysfsops.c 
+- [ 72.3%] lib/sdl/src/libm/s_isnanf.c 
+- [ 72.7%] lib/sdl/src/thread/pthread/SDL_systls.c 
+- [ 73.0%] lib/sdl/src/joystick/SDL_steam_virtual_gamepad.c 
+- [ 73.4%] lib/sdl/src/audio/SDL_audioresample.c 
+- [ 73.7%] lib/sdl/src/video/wayland/SDL_waylandopengles.c 
+- [ 74.0%] lib/sdl/src/video/x11/SDL_x11framebuffer.c 
+- [ 74.4%] lib/sdl/src/joystick/hidapi/SDL_hidapi_lg4ff.c 
+- [ 74.7%] lib/sdl/src/joystick/hidapi/SDL_hidapi_gip.c 
+- [ 75.0%] lib/sdl/src/joystick/hidapi/SDL_hidapi_stadia.c 
+- [ 75.4%] lib/sdl/src/time/SDL_time.c 
+- [ 75.7%] lib/sdl/src/libm/s_cos.c 
+- [ 76.0%] lib/sdl/src/libm/s_isinf.c 
+- [ 76.4%] lib/sdl/src/tray/unix/SDL_tray.c 
+- [ 76.7%] lib/sdl/src/haptic/linux/SDL_syshaptic.c 
+- [ 77.1%] lib/sdl/src/video/SDL_vulkan_utils.c 
+- [ 77.4%] lib/sdl/wayland-generated-protocols/xdg-shell-client-protocol.c 
+- [ 77.7%] lib/sdl/src/joystick/hidapi/SDL_hidapi_xbox360w.c 
+- [ 78.1%] lib/sdl/src/video/x11/SDL_x11video.c 
+- [ 78.4%] lib/sdl/src/joystick/hidapi/SDL_hidapi_ps5.c 
+- [ 78.7%] lib/sdl/src/libm/e_rem_pio2.c 
+- [ 79.1%] lib/sdl/src/SDL_guid.c 
+- [ 79.4%] lib/sdl/src/io/generic/SDL_asyncio_generic.c 
+- [ 79.7%] lib/sdl/src/video/SDL_RLEaccel.c 
+- [ 80.1%] lib/sdl/src/video/dummy/SDL_nullvideo.c 
+- [ 80.4%] lib/sdl/src/haptic/hidapi/SDL_hidapihaptic.c 
+- [ 80.8%] lib/sdl/src/video/yuv2rgb/yuv_rgb_sse.c 
+- [ 81.1%] lib/sdl/src/core/linux/SDL_udev.c 
+- [ 81.4%] lib/sdl/src/io/io_uring/SDL_asyncio_liburing.c 
+- [ 81.8%] lib/sdl/src/libm/e_log.c 
+- [ 82.1%] lib/sdl/src/storage/generic/SDL_genericstorage.c 
+- [ 82.4%] lib/sdl/src/power/linux/SDL_syspower.c 
+- [ 82.8%] lib/sdl/src/video/SDL_blit.c 
+- [ 83.1%] lib/sdl/src/process/SDL_process.c 
+- [ 83.5%] lib/sdl/src/misc/SDL_url.c 
+- [ 83.8%] lib/sdl/src/SDL_utils.c 
+- [ 84.1%] lib/sdl/src/core/linux/SDL_fcitx.c 
+- [ 84.5%] lib/sdl/src/joystick/hidapi/SDL_hidapi_steam.c 
+- [ 84.8%] lib/sdl/src/libm/k_rem_pio2.c 
+- [ 85.1%] lib/sdl/src/audio/SDL_audiocvt.c 
+- [ 85.5%] lib/sdl/src/stdlib/SDL_crc16.c 
+- [ 85.8%] lib/sdl/src/video/x11/SDL_x11events.c 
+- [ 86.1%] lib/sdl/src/video/SDL_blit_auto.c 
+- [ 86.5%] lib/sdl/src/audio/dummy/SDL_dummyaudio.c 
+- [ 86.8%] lib/sdl/src/joystick/controller_type.c 
+- [ 87.2%] lib/sdl/src/sensor/dummy/SDL_dummysensor.c 
+- [ 87.5%] lib/sdl/src/thread/pthread/SDL_syssem.c 
+- [ 87.8%] lib/sdl/src/SDL.c 
+- [ 88.2%] lib/sdl/src/gpu/xr/SDL_openxrdyn.c 
+- [ 88.5%] lib/sdl/src/video/SDL_blit_copy.c 
+- [ 88.8%] lib/sdl/src/video/SDL_video.c 
+- [ 89.2%] lib/sdl/src/SDL_list.c 
+- [ 89.5%] lib/sdl/src/libm/k_tan.c 
+- [ 89.8%] lib/sdl/src/joystick/SDL_joystick.c 
+- [ 90.2%] lib/sdl/src/locale/SDL_locale.c 
+- [ 90.5%] lib/sdl/src/video/SDL_video_unsupported.c 
+- [ 90.9%] lib/sdl/src/joystick/hidapi/SDL_hidapi_sinput.c 
+- [ 91.2%] lib/sdl/src/video/SDL_rect.c 
+- [ 91.5%] lib/sdl/src/video/yuv2rgb/yuv_rgb_lsx.c 
+- [ 91.9%] lib/sdl/src/video/dummy/SDL_nullframebuffer.c 
+- [ 92.2%] lib/sdl/src/libm/e_exp.c 
+- [ 92.5%] lib/sdl/src/render/SDL_yuv_sw.c 
+- [ 92.9%] lib/sdl/src/core/linux/SDL_threadprio.c 
+- [ 93.2%] lib/sdl/src/libm/s_sin.c 
+- [ 93.6%] lib/sdl/src/SDL_error.c 
+- [ 93.9%] lib/sdl/src/video/wayland/SDL_waylandcolor.c 
+- [ 94.2%] lib/sdl/src/main/SDL_main_callbacks.c 
+- [ 94.6%] lib/sdl/src/libm/s_floor.c 
+- [ 94.9%] lib/sdl/src/process/dummy/SDL_dummyprocess.c 
+- [ 95.2%] lib/sdl/wayland-generated-protocols/xdg-session-management-v1-client-protocol.c 
+- [ 95.6%] lib/sdl/src/video/wayland/SDL_waylandshmbuffer.c 
+- [ 95.9%] lib/sdl/src/video/x11/SDL_x11mouse.c 
+- [ 96.2%] lib/sdl/src/tray/SDL_tray_utils.c 
+- [ 96.6%] lib/sdl/src/video/x11/SDL_x11touch.c 
+- [ 96.9%] lib/sdl/src/dynapi/SDL_dynapi.c 
+- [ 97.3%] lib/sdl/src/events/SDL_events.c 
+- [ 97.6%] lib/sdl/src/joystick/hidapi/SDL_hidapi_switch2.c 
+- [ 97.9%] lib/sdl/src/video/x11/xsettings-client.c 
+- [ 98.3%] lib/sdl/src/video/wayland/SDL_waylandwindow.c 
+- [ 98.6%] lib/sdl/src/dialog/dummy/SDL_dummydialog.c 
+- [ 98.9%] lib/sdl/src/SDL_properties.c 
+- [ 99.3%] lib/sdl/src/camera/pipewire/SDL_camera_pipewire.c 
+- [ 99.6%] lib/sdl/src/joystick/linux/SDL_sysjoystick.c 
+- [100.0%] lib/sdl/src/locale/unix/SDL_syslocale.c 
+
+Compiling group: native-toolkit-sdl_image (26 files)
+g++ -Ilib/sdl/include -Ilib/sdl_image/include -Ilib/sdl_image/src -DUSE_STBIMAGE -DLOAD_BMP -DLOAD_JPG -DLOAD_PNG -DLOAD_SVG -c -fvisibility=hidden -g -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_DEBUG -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  3.8%] lib/sdl_image/src/IMG_jpg.c 
+- [  7.6%] lib/sdl_image/src/IMG_ani.c 
+- [ 11.5%] lib/sdl_image/src/IMG_anim_decoder.c 
+- [ 15.3%] lib/sdl_image/src/IMG_tif.c 
+- [ 19.2%] lib/sdl_image/src/IMG_lbm.c 
+- [ 23.0%] lib/sdl_image/src/xmlman.c 
+- [ 26.9%] lib/sdl_image/src/IMG_anim_encoder.c 
+- [ 30.7%] lib/sdl_image/src/IMG_jxl.c 
+- [ 34.6%] lib/sdl_image/src/IMG_libpng.c 
+- [ 38.4%] lib/sdl_image/src/IMG_webp.c 
+- [ 42.3%] lib/sdl_image/src/IMG_gif.c 
+- [ 46.1%] lib/sdl_image/src/IMG_tga.c 
+- [ 50.0%] lib/sdl_image/src/IMG_pcx.c 
+- [ 53.8%] lib/sdl_image/src/IMG_qoi.c 
+- [ 57.6%] lib/sdl_image/src/IMG_avif.c 
+- [ 61.5%] lib/sdl_image/src/IMG_xxx.c 
+- [ 65.3%] lib/sdl_image/src/IMG_pnm.c 
+- [ 69.2%] lib/sdl_image/src/IMG_xpm.c 
+- [ 73.0%] lib/sdl_image/src/IMG_gpu.c 
+- [ 76.9%] lib/sdl_image/src/IMG_svg.c 
+- [ 80.7%] lib/sdl_image/src/IMG.c 
+- [ 84.6%] lib/sdl_image/src/IMG_bmp.c 
+- [ 88.4%] lib/sdl_image/src/IMG_png.c 
+- [ 92.3%] lib/sdl_image/src/IMG_stb.c 
+- [ 96.1%] lib/sdl_image/src/IMG_xcf.c 
+- [100.0%] lib/sdl_image/src/IMG_xv.c 
+
+Compiling group: native-toolkit-glad (1 file)
+g++ -Ilib/glad/include -c -fvisibility=hidden -g -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_DEBUG -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [100.0%] lib/glad/src/gl.c 
+
+Compiling group: native-toolkit-zlib (15 files)
+g++ -Ilib/zlib -DHAVE_UNISTD_H -c -fvisibility=hidden -g -fpic -fPIC -Wno-overflow -DHX_LINUX -DHXCPP_DEBUG -DHXCPP_ARM64 -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_API_LEVEL=0(haxe) -DHXCPP_M64 -I/home/runner/work/_temp/hxcpp/include ... tags=[haxe,static]
+- [  6.6%] lib/zlib/uncompr.c 
+- [ 13.3%] lib/zlib/zutil.c 
+- [ 20.0%] lib/zlib/inftrees.c 
+- [ 26.6%] lib/zlib/inflate.c 
+- [ 33.3%] lib/zlib/inffast.c 
+- [ 40.0%] lib/zlib/infback.c 
+- [ 46.6%] lib/zlib/gzwrite.c 
+- [ 53.3%] lib/zlib/gzlib.c 
+- [ 60.0%] lib/zlib/adler32.c 
+- [ 66.6%] lib/zlib/gzread.c 
+- [ 73.3%] lib/zlib/trees.c 
+- [ 80.0%] lib/zlib/compress.c 
+- [ 86.6%] lib/zlib/crc32.c 
+- [ 93.3%] lib/zlib/deflate.c 
+- [100.0%] lib/zlib/gzclose.c 
+Link: ../ndll/LinuxArm64/lime-debug.ndll
