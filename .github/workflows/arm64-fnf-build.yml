@@ -88,6 +88,41 @@ jobs:
           HAXE_STD="$(find "$HOME/haxe" -type d -name std -print -quit)"
           test -n "$HAXE_STD"
           echo "HAXE_STD_PATH=$HAXE_STD" >> "$GITHUB_ENV"
+          neko -version
+
+      - name: Run Haxe with an isolated Ubuntu 22.04 GLIBC runtime
+        run: |
+          set -euxo pipefail
+          # The official ARM64 Haxe 4.3.7 binary needs GLIBC 2.34/2.35.
+          # Keep that newer runtime private to the Haxe process; GCC and the
+          # final Funkin/Lime binaries continue using Ubuntu 19.10 libraries.
+          echo "deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports jammy main" \
+            > /etc/apt/sources.list.d/jammy-arm64.list
+          apt-get -o Acquire::Check-Valid-Until=false update
+          mkdir -p "$RUNNER_TEMP/haxe-runtime"
+          (
+            cd "$RUNNER_TEMP"
+            apt-get download libc6:arm64 libgcc-s1:arm64 libstdc++6:arm64
+          )
+          for DEB in "$RUNNER_TEMP"/*_arm64.deb; do
+            dpkg-deb -x "$DEB" "$RUNNER_TEMP/haxe-runtime"
+          done
+
+          RUNTIME="$RUNNER_TEMP/haxe-runtime"
+          LOADER="$RUNTIME/lib/ld-linux-aarch64.so.1"
+          test -x "$LOADER"
+          LIBPATH="$RUNTIME/lib/aarch64-linux-gnu:$RUNTIME/usr/lib/aarch64-linux-gnu:$RUNTIME/lib:$RUNTIME/usr/lib"
+
+          HAXE_BIN="$(find "$HOME/haxe" -type f -name haxe -perm /111 -print -quit)"
+          test -n "$HAXE_BIN"
+          HAXE_REAL="$HAXE_BIN.real"
+          mv "$HAXE_BIN" "$HAXE_REAL"
+          cat > "$HAXE_BIN" <<EOF
+          #!/bin/sh
+          exec "$LOADER" --library-path "$LIBPATH" "$HAXE_REAL" "\$@"
+          EOF
+          chmod +x "$HAXE_BIN"
+
           "$HAXE_BIN" --version
           neko -version
 
