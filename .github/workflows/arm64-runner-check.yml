@@ -1,0 +1,38 @@
+name: ARM64 Runner Check
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/arm64-runner-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-runner:
+    name: Inspect native ARM64 build environment
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Check architecture
+        run: |
+          set -eux
+          test "$(uname -m)" = "aarch64"
+          uname -a
+          lscpu
+          dpkg --print-architecture
+
+      - name: Check native build tools
+        run: |
+          set -eux
+          gcc --version
+          g++ --version
+          cmake --version
+          make --version
+
+      - name: Report available resources
+        run: |
+          df -h /
+          free -h
