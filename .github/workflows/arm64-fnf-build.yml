@@ -1,0 +1,175 @@
+name: Build Friday Night Funkin 0.8.6 for Linux ARM64
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/arm64-fnf-build.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arm64-fnf-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-fnf:
+    name: Compile official FNF 0.8.6 on Linux ARM64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out exact FNF 0.8.6 source
+        uses: actions/checkout@v4
+        with:
+          repository: FunkinCrew/Funkin
+          ref: ee9d492becfc1178b2c80487167d09a880f90146
+          path: upstream
+          submodules: false
+          persist-credentials: false
+
+      - name: Verify ARM64 runner and install native build dependencies
+        working-directory: upstream
+        run: |
+          set -euxo pipefail
+          test "$(uname -m)" = "aarch64"
+          test "$(git rev-parse HEAD)" = "ee9d492becfc1178b2c80487167d09a880f90146"
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build git curl ca-certificates file neko \
+            libvlc-dev libvlccore-dev \
+            libgl1-mesa-dev libglu1-mesa-dev \
+            libasound2-dev libx11-dev libxext-dev libxi-dev \
+            libxrandr-dev libxinerama-dev libpulse-dev \
+            libwayland-dev libwayland-bin wayland-protocols libxkbcommon-dev \
+            libegl1-mesa-dev libibus-1.0-dev libdbus-1-dev libdecor-0-dev \
+            libudev-dev libgbm-dev libdrm-dev libxfixes-dev libxcursor-dev \
+            libxss-dev libxt-dev libxtst-dev libxv-dev libxxf86vm-dev \
+            libpipewire-0.3-dev
+
+      - name: Install Haxe 4.3.7 ARM64
+        run: |
+          set -euxo pipefail
+          mkdir -p "$HOME/haxe"
+          curl --fail --location --retry 3 \
+            "https://downloads.sourceforge.net/project/haxe.mirror/4.3.7/haxe-4.3.7-linux-arm64.tar.gz" \
+            -o "$RUNNER_TEMP/haxe-linux-arm64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/haxe-linux-arm64.tar.gz" -C "$HOME/haxe"
+          HAXE_BIN="$(find "$HOME/haxe" -type f -name haxe -perm /111 -print -quit)"
+          test -n "$HAXE_BIN"
+          echo "$(dirname "$HAXE_BIN")" >> "$GITHUB_PATH"
+          HAXE_STD="$(find "$HOME/haxe" -type d -name std -print -quit)"
+          test -n "$HAXE_STD"
+          echo "HAXE_STD_PATH=$HAXE_STD" >> "$GITHUB_ENV"
+          "$HAXE_BIN" --version
+          neko -version
+
+      - name: Configure Haxelib and install HMM
+        run: |
+          set -euxo pipefail
+          mkdir -p "$HOME/haxelib"
+          haxelib setup "$HOME/haxelib"
+          haxelib --global install hmm
+          haxelib --global run hmm setup
+
+      - name: Install pinned HXCPP revision
+        working-directory: upstream
+        run: |
+          set -euxo pipefail
+          HXCPP_COMMIT="0376e9b19af9a4d91f9d9afc131a358467856a10"
+          mkdir -p "$RUNNER_TEMP/hxcpp"
+          curl --fail --location --retry 3 \
+            "https://codeload.github.com/FunkinCrew/hxcpp/tar.gz/$HXCPP_COMMIT" \
+            -o "$RUNNER_TEMP/hxcpp.tar.gz"
+          tar -xzf "$RUNNER_TEMP/hxcpp.tar.gz" --strip-components=1 -C "$RUNNER_TEMP/hxcpp"
+          test -f "$RUNNER_TEMP/hxcpp/haxelib.json"
+          haxelib dev hxcpp "$RUNNER_TEMP/hxcpp"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("hmm.json")
+          data = json.loads(p.read_text())
+          deps = data.get("dependencies", [])
+          matches = [d for d in deps if d.get("name") == "hxcpp"]
+          assert len(matches) == 1, f"Expected one hxcpp dependency, got {len(matches)}"
+          assert matches[0].get("ref") == "0376e9b19af9a4d91f9d9afc131a358467856a10"
+          data["dependencies"] = [d for d in deps if d.get("name") != "hxcpp"]
+          p.write_text(json.dumps(data, indent=2) + "\n")
+          PY
+
+      - name: Install FNF 0.8.6 Haxe dependencies
+        working-directory: upstream
+        timeout-minutes: 30
+        run: |
+          set -euxo pipefail
+          haxelib run hmm install
+          haxelib dev hxcpp "$RUNNER_TEMP/hxcpp"
+          haxelib list
+
+      - name: Precompile HXCPP build tool
+        timeout-minutes: 10
+        run: |
+          set -euxo pipefail
+          cd "$RUNNER_TEMP/hxcpp/tools/hxcpp"
+          printf 'y\n' | haxe compile.hxml
+          test -f "$RUNNER_TEMP/hxcpp/hxcpp.n"
+
+      - name: Repair Lime dr_libs submodule and ARM64 OpenAL config
+        working-directory: upstream
+        run: |
+          set -euxo pipefail
+          LIME_DIR="$PWD/.haxelib/lime/git"
+          test -d "$LIME_DIR/project/lib"
+          if [ ! -f "$LIME_DIR/project/lib/dr_libs/dr_flac.h" ]; then
+            git -C "$LIME_DIR" submodule sync --recursive
+            git -C "$LIME_DIR" submodule update --init --recursive
+          fi
+          test -f "$LIME_DIR/project/lib/dr_libs/dr_flac.h"
+          CFG="$LIME_DIR/project/lib/custom/openal/include/platforms/linux/config.h"
+          test -f "$CFG"
+          sed -i -E \
+            -e 's|^#define HAVE_CPUID_H[[:space:]]*$|/* #define HAVE_CPUID_H */ /* disabled for ARM64 */|' \
+            -e 's|^#define HAVE_GCC_GET_CPUID[[:space:]]*$|/* #define HAVE_GCC_GET_CPUID */ /* disabled for ARM64 */|' \
+            "$CFG"
+          ! grep -En '^#define (HAVE_CPUID_H|HAVE_GCC_GET_CPUID)' "$CFG"
+
+      - name: Build Lime native library for ARM64
+        working-directory: upstream
+        timeout-minutes: 25
+        run: |
+          set -euxo pipefail
+          timeout 1200 haxelib run lime rebuild cpp
+          NDLL="$(find .haxelib/lime -type f -name lime.ndll -print -quit)"
+          test -n "$NDLL"
+          file "$NDLL" | grep -q 'ARM aarch64'
+          readelf -h "$NDLL" | grep -q 'Machine:.*AArch64'
+
+      - name: Compile the complete FNF game for Linux ARM64
+        working-directory: upstream
+        timeout-minutes: 35
+        run: |
+          set -euxo pipefail
+          haxelib run lime build linux -release
+          test -d export
+          find export -maxdepth 6 -type f -print
+          BIN="$(find export -type f -name Funkin -perm /111 -print -quit)"
+          if [ -z "$BIN" ]; then
+            BIN="$(find export -type f -perm /111 -print -quit)"
+          fi
+          test -n "$BIN"
+          file "$BIN" | tee "$RUNNER_TEMP/fnf-binary-info.txt"
+          readelf -h "$BIN" | grep -q 'Machine:.*AArch64'
+          mkdir -p "$RUNNER_TEMP/fnf-arm64-artifact"
+          cp -a export/. "$RUNNER_TEMP/fnf-arm64-artifact/"
+          cp "$RUNNER_TEMP/fnf-binary-info.txt" "$RUNNER_TEMP/fnf-arm64-artifact/"
+
+      - name: Upload Linux ARM64 build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnf-0.8.6-linux-arm64
+          path: ${{ runner.temp }}/fnf-arm64-artifact/
+          if-no-files-found: error
+          retention-days: 14
