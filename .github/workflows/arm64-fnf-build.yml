@@ -28,7 +28,7 @@ jobs:
           repository: FunkinCrew/Funkin
           ref: ee9d492becfc1178b2c80487167d09a880f90146
           path: upstream
-          submodules: false
+          submodules: recursive
           persist-credentials: false
 
       - name: Verify ARM64 runner and install native build dependencies
