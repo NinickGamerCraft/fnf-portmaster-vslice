@@ -116,6 +116,16 @@ jobs:
           haxelib path hxcpp
           grep -q "$RUNNER_TEMP/hxcpp" <(haxelib path hxcpp)
 
+      - name: Precompile the HXCPP Build Tool
+        working-directory: upstream
+        timeout-minutes: 10
+        run: |
+          set -euxo pipefail
+          cd "$RUNNER_TEMP/hxcpp/tools/hxcpp"
+          printf 'y\n' | haxe compile.hxml
+          test -f "$RUNNER_TEMP/hxcpp/hxcpp.n"
+          file "$RUNNER_TEMP/hxcpp/hxcpp.n"
+
       - name: Build Lime native library for ARM64
         working-directory: upstream
         timeout-minutes: 20
