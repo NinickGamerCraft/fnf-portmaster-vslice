@@ -107,6 +107,14 @@ jobs:
           haxelib run hmm install
           haxelib list
 
+      - name: Re-apply exact pinned HXCPP after dependency resolution
+        working-directory: upstream
+        run: |
+          set -euxo pipefail
+          haxelib dev hxcpp "$RUNNER_TEMP/hxcpp"
+          haxelib path hxcpp
+          grep -q "$RUNNER_TEMP/hxcpp" <(haxelib path hxcpp)
+
       - name: Build Lime native library for ARM64
         working-directory: upstream
         timeout-minutes: 20
