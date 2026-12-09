@@ -56,7 +56,9 @@ jobs:
       - name: Install the HXCPP revision pinned by FNF 0.8.6
         run: |
           set -euxo pipefail
-          haxelib git hxcpp https://github.com/FunkinCrew/hxcpp.git 0376e9b19af9a4d91f9d9afc131a358467856a10
+          git clone https://github.com/FunkinCrew/hxcpp.git "$RUNNER_TEMP/hxcpp"
+          git -C "$RUNNER_TEMP/hxcpp" checkout 0376e9b19af9a4d91f9d9afc131a358467856a10
+          haxelib dev hxcpp "$RUNNER_TEMP/hxcpp"
           haxelib list
 
       - name: Compile a minimal Haxe program to native C++
