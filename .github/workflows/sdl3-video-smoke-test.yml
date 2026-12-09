@@ -1,0 +1,137 @@
+name: SDL3 video smoke test (R36T Max)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/sdl3-video-smoke-test.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sdl3-video-smoke-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build SDL3 video test for ARM64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - name: Create SDL3 video test
+        run: |
+          set -euxo pipefail
+          mkdir -p package/sdl3-video-test/glibc
+          cat > package/sdl3-video-test/sdl3_video_test.cpp <<'EOF'
+          #include <cstdint>
+          #include <cstdio>
+          #include <dlfcn.h>
+
+          using SDL_Init_t = bool (*)(uint32_t);
+          using SDL_GetError_t = const char* (*)();
+          using SDL_GetNumVideoDrivers_t = int (*)();
+          using SDL_GetVideoDriver_t = const char* (*)(int);
+          using SDL_GetCurrentVideoDriver_t = const char* (*)();
+          using SDL_CreateWindow_t = void* (*)(const char*, int, int, uint64_t);
+          using SDL_DestroyWindow_t = void (*)(void*);
+          using SDL_Quit_t = void (*)();
+
+          int main() {
+            setvbuf(stdout, nullptr, _IONBF, 0);
+            void* lib = dlopen("libSDL3.so.0", RTLD_NOW | RTLD_LOCAL);
+            if (!lib) {
+              printf("FAIL: dlopen libSDL3.so.0: %s\n", dlerror());
+              return 1;
+            }
+
+            auto sym = [&](const char* name) { return dlsym(lib, name); };
+            auto init = reinterpret_cast<SDL_Init_t>(sym("SDL_Init"));
+            auto get_error = reinterpret_cast<SDL_GetError_t>(sym("SDL_GetError"));
+            auto num_drivers = reinterpret_cast<SDL_GetNumVideoDrivers_t>(sym("SDL_GetNumVideoDrivers"));
+            auto get_driver = reinterpret_cast<SDL_GetVideoDriver_t>(sym("SDL_GetVideoDriver"));
+            auto current_driver = reinterpret_cast<SDL_GetCurrentVideoDriver_t>(sym("SDL_GetCurrentVideoDriver"));
+            auto create_window = reinterpret_cast<SDL_CreateWindow_t>(sym("SDL_CreateWindow"));
+            auto destroy_window = reinterpret_cast<SDL_DestroyWindow_t>(sym("SDL_DestroyWindow"));
+            auto quit = reinterpret_cast<SDL_Quit_t>(sym("SDL_Quit"));
+
+            if (!init || !get_error || !num_drivers || !get_driver ||
+                !current_driver || !create_window || !destroy_window || !quit) {
+              printf("FAIL: missing SDL3 symbol: %s\n", dlerror() ? dlerror() : "unknown");
+              return 2;
+            }
+
+            printf("SDL3 library loaded. Available video drivers: %d\n", num_drivers());
+            for (int i = 0; i < num_drivers(); ++i)
+              printf("  driver[%d] = %s\n", i, get_driver(i));
+
+            constexpr uint32_t SDL_INIT_VIDEO = 0x00000020u;
+            if (!init(SDL_INIT_VIDEO)) {
+              printf("FAIL: SDL_Init(SDL_INIT_VIDEO): %s\n", get_error());
+              return 3;
+            }
+
+            const char* active = current_driver();
+            printf("SDL video initialized. Active driver: %s\n", active ? active : "(null)");
+
+            void* window = create_window("FNF PortMaster SDL3 test", 640, 480, 0);
+            if (!window) {
+              printf("FAIL: SDL_CreateWindow: %s\n", get_error());
+              quit();
+              return 4;
+            }
+
+            printf("SUCCESS: SDL3 created a 640x480 window using %s\n",
+                   active ? active : "unknown driver");
+            destroy_window(window);
+            quit();
+            dlclose(lib);
+            return 0;
+          }
+          EOF
+
+      - name: Build ARM64 test and bundle glibc 2.39
+        run: |
+          set -euxo pipefail
+          cd package/sdl3-video-test
+          g++ -O2 -std=c++17 sdl3_video_test.cpp -o sdl3_video_test -ldl
+          file sdl3_video_test | tee build-info.txt
+          L=/lib/aarch64-linux-gnu
+          for f in libc.so.6 libm.so.6 libdl.so.2 libpthread.so.0 librt.so.1 \
+                   libutil.so.1 libresolv.so.2 libanl.so.1 libgcc_s.so.1 \
+                   libstdc++.so.6 ld-linux-aarch64.so.1; do
+            if [ -e "$L/$f" ]; then cp -L "$L/$f" glibc/; fi
+          done
+          test -f glibc/libc.so.6
+          test -f glibc/ld-linux-aarch64.so.1
+          cat > run_test.sh <<'EOF'
+          #!/bin/sh
+          set -eu
+          D="$(cd "$(dirname "$0")" && pwd)"
+          exec "$D/glibc/ld-linux-aarch64.so.1" \
+            --library-path "$D/glibc:/usr/local/lib/aarch64-linux-gnu:/usr/lib/aarch64-linux-gnu:/lib/aarch64-linux-gnu:/usr/lib" \
+            "$D/sdl3_video_test"
+          EOF
+          chmod +x run_test.sh sdl3_video_test glibc/ld-linux-aarch64.so.1
+          cat > README.txt <<'EOF'
+          R36T Max / ArkOS - SDL3 video smoke test
+
+          Extract this folder on the device, open a terminal in it, then run:
+            ./run_test.sh 2>&1 | tee sdl3-video-result.txt
+
+          The test loads the system SDL3, lists available video drivers,
+          initializes SDL_INIT_VIDEO, and attempts to create a 640x480 window.
+          Exit 0 + "SUCCESS" means SDL3 video/window creation worked.
+          Exit 3 means video initialization failed; exit 4 means window creation failed.
+          Send back sdl3-video-result.txt.
+          EOF
+          tar -czf ../sdl3-video-test.tar.gz .
+
+      - name: Upload test package
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdl3-video-test
+          path: package/sdl3-video-test.tar.gz
+          retention-days: 7
