@@ -19,6 +19,10 @@ jobs:
   build-fnf:
     name: Compile official FNF 0.8.6 on Linux ARM64
     runs-on: ubuntu-24.04-arm
+    # Build inside the target's Ubuntu 19.10 userspace so produced ELF files
+    # do not require a newer GLIBC/GLIBCXX than the R36T Max provides.
+    container:
+      image: ubuntu:19.10
     timeout-minutes: 90
 
     steps:
@@ -31,24 +35,30 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
-      - name: Verify ARM64 runner and install native build dependencies
+      - name: Verify ARM64 runner and install Ubuntu 19.10 native build dependencies
         working-directory: upstream
         run: |
           set -euxo pipefail
           test "$(uname -m)" = "aarch64"
           test "$(git rev-parse HEAD)" = "ee9d492becfc1178b2c80487167d09a880f90146"
-          sudo apt-get update
-          sudo apt-get install -y \
-            build-essential cmake ninja-build git curl ca-certificates file neko \
+
+          # Eoan is EOL; use the official old-releases archive. The container
+          # is isolated from the handheld and is used only as a build userspace.
+          sed -i -E \
+            's|https?://(ports|archive|security|[a-z]+\.archive)\.ubuntu\.com/ubuntu(-ports)?|http://old-releases.ubuntu.com/ubuntu|g' \
+            /etc/apt/sources.list
+          printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99no-check-valid-until
+          apt-get -o Acquire::Check-Valid-Until=false update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential binutils cmake ninja-build git curl ca-certificates file neko python3 \
             libvlc-dev libvlccore-dev \
             libgl1-mesa-dev libglu1-mesa-dev \
             libasound2-dev libx11-dev libxext-dev libxi-dev \
             libxrandr-dev libxinerama-dev libpulse-dev \
             libwayland-dev libwayland-bin wayland-protocols libxkbcommon-dev \
-            libegl1-mesa-dev libibus-1.0-dev libdbus-1-dev libdecor-0-dev \
+            libegl1-mesa-dev libibus-1.0-dev libdbus-1-dev \
             libudev-dev libgbm-dev libdrm-dev libxfixes-dev libxcursor-dev \
-            libxss-dev libxt-dev libxtst-dev libxv-dev libxxf86vm-dev \
-            libpipewire-0.3-dev
+            libxss-dev libxt-dev libxtst-dev libxv-dev libxxf86vm-dev
 
       - name: Install Haxe 4.3.7 ARM64
         run: |
@@ -168,6 +178,24 @@ jobs:
           test -n "$BIN"
           file "$BIN" | tee "$RUNNER_TEMP/fnf-binary-info.txt"
           readelf -h "$BIN" | grep -q 'Machine:.*AArch64'
+
+          # Check the runtime symbol-version ceiling against the handheld:
+          # GLIBC 2.30 and GLIBCXX 3.4.28.
+          LIME_BIN="$(find export -type f -name lime.ndll -print -quit)"
+          test -n "$LIME_BIN"
+          for ELF in "$BIN" "$LIME_BIN"; do
+            readelf --version-info "$ELF" | python3 -c '
+          import re, sys
+          text = sys.stdin.read()
+          limits = {"GLIBC": (2, 30), "GLIBCXX": (3, 4, 28)}
+          for family, limit in limits.items():
+              found = [tuple(map(int, x.split("."))) for x in re.findall(rf"{family}_([0-9]+(?:\\.[0-9]+)+)", text)]
+              actual = max(found, default=(0,))
+              print(f"{family}: {actual} (limit {limit})")
+              assert actual <= limit, f"{family} requirement {actual} exceeds target {limit}"
+          '
+          done
+
           mkdir -p "$RUNNER_TEMP/fnf-arm64-artifact"
           cp -a export/. "$RUNNER_TEMP/fnf-arm64-artifact/"
           cp "$RUNNER_TEMP/fnf-binary-info.txt" "$RUNNER_TEMP/fnf-arm64-artifact/"
