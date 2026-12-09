@@ -11,13 +11,27 @@ on:
 permissions:
   contents: read
 
+# A new push cancels older runs of this workflow on the same ref,
+# so stale/hung runs no longer pile up.
+concurrency:
+  group: arm64-dependency-audit-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   install-upstream-dependencies:
     name: Install pinned FNF 0.8.6 Haxe dependencies on ARM64
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 45
+    # Needed only to publish diagnostic logs to the ci-logs branch.
+    permissions:
+      contents: write
 
     steps:
+      - name: Prepare diagnostic log directory
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/ci-logs
+
       - name: Check out exact FNF 0.8.6 source
         uses: actions/checkout@v4
         with:
@@ -105,8 +119,10 @@ jobs:
         timeout-minutes: 25
         run: |
           set -euxo pipefail
-          haxelib run hmm install
-          haxelib list
+          {
+            haxelib run hmm install
+            haxelib list
+          } 2>&1 | tee /tmp/ci-logs/hmm-install.log
 
       - name: Re-apply exact pinned HXCPP after dependency resolution
         working-directory: upstream
@@ -126,15 +142,57 @@ jobs:
           test -f "$RUNNER_TEMP/hxcpp/hxcpp.n"
           file "$RUNNER_TEMP/hxcpp/hxcpp.n"
 
+      - name: Diagnose and repair Lime native submodules (dr_libs)
+        working-directory: upstream
+        timeout-minutes: 10
+        run: |
+          set -euxo pipefail
+          LIME_DIR="$PWD/.haxelib/lime/git"
+          test -d "$LIME_DIR/project/lib"
+
+          {
+            echo "== Lime revision =="
+            git -C "$LIME_DIR" rev-parse HEAD || true
+            echo "== .gitmodules entries for dr_libs =="
+            grep -n -A3 'dr_libs' "$LIME_DIR/.gitmodules" || true
+            echo "== submodule status =="
+            git -C "$LIME_DIR" submodule status || true
+            echo "== dr_libs directory =="
+            ls -la "$LIME_DIR/project/lib/dr_libs" || true
+            echo "== empty directories directly under project/lib =="
+            find "$LIME_DIR/project/lib" -mindepth 1 -maxdepth 1 -type d -empty -print || true
+          } 2>&1 | tee /tmp/ci-logs/lime-submodules-before.log
+
+          if [ ! -f "$LIME_DIR/project/lib/dr_libs/dr_flac.h" ]; then
+            git -C "$LIME_DIR" submodule sync --recursive
+            git -C "$LIME_DIR" submodule update --init --recursive 2>&1 \
+              | tee /tmp/ci-logs/lime-submodule-update.log
+          fi
+
+          {
+            echo "== empty directories under project/lib after update =="
+            find "$LIME_DIR/project/lib" -mindepth 1 -maxdepth 1 -type d -empty -print || true
+            echo "== dr_flac.h locations =="
+            find "$LIME_DIR/project/lib" -name dr_flac.h -print || true
+          } 2>&1 | tee /tmp/ci-logs/lime-submodules-after.log
+
+          # Fail fast with a clear message instead of waiting for the compiler.
+          if [ ! -f "$LIME_DIR/project/lib/dr_libs/dr_flac.h" ]; then
+            echo "::error::dr_flac.h is not at project/lib/dr_libs/ after submodule update. See ci-logs branch."
+            exit 1
+          fi
+          echo "dr_flac.h present at project/lib/dr_libs/"
+
       - name: Build Lime native library for ARM64
         working-directory: upstream
-        timeout-minutes: 20
+        timeout-minutes: 25
         run: |
           set -euxo pipefail
           echo "Building Lime CFFI/NDLL for $(uname -m)"
           command -v wayland-scanner
           wayland-scanner --version
-          haxelib run lime rebuild cpp
+          # Inner timeout so a hung build still lets later steps (log publishing) run.
+          timeout 1200 haxelib run lime rebuild cpp 2>&1 | tee /tmp/ci-logs/lime-rebuild.log
           find .haxelib/lime -type f -name 'lime.ndll' -print -exec file {} \;
           test -n "$(find .haxelib/lime -type f -name 'lime.ndll' -print -quit)"
 
@@ -147,3 +205,31 @@ jobs:
             haxelib path "$library"
           done
           haxelib run lime --version
+
+      - name: Publish diagnostic logs to ci-logs branch
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ID: ${{ github.run_id }}
+          SHA: ${{ github.sha }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          set -eu
+          cd /tmp/ci-logs
+          {
+            echo "run_number=$RUN_NUMBER"
+            echo "run_id=$RUN_ID"
+            echo "commit=$SHA"
+            echo "job_status=$JOB_STATUS"
+            date -u +"finished_utc=%Y-%m-%dT%H:%M:%SZ"
+          } > RUN_INFO.txt
+          git init -q
+          git checkout -q -b ci-logs
+          git config user.name "ci-logs"
+          git config user.email "ci-logs@users.noreply.github.com"
+          git add -A
+          git commit -q -m "CI logs: run $RUN_NUMBER ($SHA) status=$JOB_STATUS"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" ci-logs
