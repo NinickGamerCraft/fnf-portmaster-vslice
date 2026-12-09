@@ -55,7 +55,11 @@ jobs:
             libgl1-mesa-dev libglu1-mesa-dev \
             libasound2-dev libx11-dev libxext-dev libxi-dev \
             libxrandr-dev libxinerama-dev libpulse-dev \
-            libwayland-dev libwayland-bin wayland-protocols libxkbcommon-dev
+            libwayland-dev libwayland-bin wayland-protocols libxkbcommon-dev \
+            libegl1-mesa-dev libibus-1.0-dev libdbus-1-dev libdecor-0-dev \
+            libudev-dev libgbm-dev libdrm-dev libxfixes-dev libxcursor-dev \
+            libxss-dev libxt-dev libxtst-dev libxv-dev libxxf86vm-dev \
+            libpipewire-0.3-dev
 
       - name: Install Haxe 4.3.7 for Linux ARM64
         run: |
@@ -182,6 +186,27 @@ jobs:
             exit 1
           fi
           echo "dr_flac.h present at project/lib/dr_libs/"
+
+      - name: Patch Lime OpenAL Linux config for ARM64 (disable x86 cpuid)
+        working-directory: upstream
+        timeout-minutes: 5
+        run: |
+          set -euxo pipefail
+          LIME_DIR="$PWD/.haxelib/lime/git"
+          CFG="$LIME_DIR/project/lib/custom/openal/include/platforms/linux/config.h"
+          test -f "$CFG"
+          cp "$CFG" /tmp/ci-logs/openal-linux-config.h.orig
+          # Lime hardcodes x86-only <cpuid.h> for Linux; it does not exist on aarch64.
+          sed -i -E \
+            -e 's|^#define HAVE_CPUID_H[[:space:]]*$|/* #define HAVE_CPUID_H */ /* disabled for ARM64 CI */|' \
+            -e 's|^#define HAVE_GCC_GET_CPUID[[:space:]]*$|/* #define HAVE_GCC_GET_CPUID */ /* disabled for ARM64 CI */|' \
+            "$CFG"
+          if grep -En '^#define (HAVE_CPUID_H|HAVE_GCC_GET_CPUID)' "$CFG"; then
+            echo "::error::OpenAL cpuid defines are still enabled after patch"
+            exit 1
+          fi
+          diff -u /tmp/ci-logs/openal-linux-config.h.orig "$CFG" \
+            | tee /tmp/ci-logs/openal-linux-config.patch || true
 
       - name: Build Lime native library for ARM64
         working-directory: upstream
