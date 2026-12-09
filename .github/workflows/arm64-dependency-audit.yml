@@ -1,0 +1,89 @@
+name: ARM64 FNF 0.8.6 Dependency Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/arm64-dependency-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  install-upstream-dependencies:
+    name: Install pinned FNF 0.8.6 Haxe dependencies on ARM64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out exact FNF 0.8.6 source
+        uses: actions/checkout@v4
+        with:
+          repository: FunkinCrew/Funkin
+          ref: ee9d492
+          path: upstream
+          submodules: false
+          persist-credentials: false
+
+      - name: Verify upstream revision and install Linux build dependencies
+        run: |
+          set -euxo pipefail
+          test "$(uname -m)" = "aarch64"
+          cd upstream
+          test "$(git rev-parse HEAD)" = "ee9d492"
+          git rev-parse HEAD
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build git curl ca-certificates file neko \
+            libvlc-dev libvlccore-dev \
+            libgl1-mesa-dev libglu1-mesa-dev \
+            libasound2-dev libx11-dev libxext-dev libxi-dev \
+            libxrandr-dev libxinerama-dev libpulse-dev
+
+      - name: Install Haxe 4.3.7 for Linux ARM64
+        run: |
+          set -euxo pipefail
+          mkdir -p "$HOME/haxe"
+          curl --fail --location --retry 3 \
+            "https://downloads.sourceforge.net/project/haxe.mirror/4.3.7/haxe-4.3.7-linux-arm64.tar.gz" \
+            -o "$RUNNER_TEMP/haxe-linux-arm64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/haxe-linux-arm64.tar.gz" -C "$HOME/haxe"
+          HAXE_BIN="$(find "$HOME/haxe" -type f -name haxe -perm /111 -print -quit)"
+          test -n "$HAXE_BIN"
+          HAXE_DIR="$(dirname "$HAXE_BIN")"
+          echo "$HAXE_DIR" >> "$GITHUB_PATH"
+          HAXE_STD="$(find "$HOME/haxe" -type d -name std -print -quit)"
+          test -n "$HAXE_STD"
+          echo "HAXE_STD_PATH=$HAXE_STD" >> "$GITHUB_ENV"
+          "$HAXE_BIN" --version
+          neko -version
+
+      - name: Configure Haxelib and install HMM
+        run: |
+          set -euxo pipefail
+          mkdir -p "$HOME/haxelib"
+          haxelib setup "$HOME/haxelib"
+          haxelib --global install hmm
+          haxelib --global run hmm setup
+          haxelib config
+          haxelib run hmm --help
+
+      - name: Install exact dependencies from FNF 0.8.6 hmm.json
+        working-directory: upstream
+        timeout-minutes: 25
+        run: |
+          set -euxo pipefail
+          haxelib run hmm install
+          haxelib list
+
+      - name: Verify critical pinned libraries
+        working-directory: upstream
+        run: |
+          set -euxo pipefail
+          for library in hxcpp lime openfl flixel polymod hxvlc hxp; do
+            echo "=== $library ==="
+            haxelib path "$library"
+          done
+          haxelib run lime --version
