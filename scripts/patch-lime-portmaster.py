@@ -75,7 +75,7 @@ replace_once(
 )
 anchor = (
     '            </section>\n\n'
-    '            <file name="${NATIVE_TOOLKIT_PATH}/sdl/src/video/yuv2rgb/SDL_yuv_rgb_lsx.c" />'
+    '            <file name="${NATIVE_TOOLKIT_PATH}/sdl/src/video/yuv2rgb/yuv_rgb_lsx.c" />'
 )
 kms_sources = (
     '                <file name="${NATIVE_TOOLKIT_PATH}/sdl/src/video/kmsdrm/SDL_kmsdrmdyn.c" />\n'
