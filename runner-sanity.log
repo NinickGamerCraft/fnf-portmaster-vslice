@@ -1,0 +1,12 @@
+glibc runtime version: 2.39
+strtol -> 12345
+pthread_create/join -> 42
+libstdc++ ok (std::thread ok)
+dlopen libudev.so.1     -> OK
+dlopen libEGL.so.1      -> FAIL: libEGL.so.1: cannot open shared object file: No such file or directory
+dlopen libGLESv2.so.2   -> FAIL: libGLESv2.so.2: cannot open shared object file: No such file or directory
+dlopen libgbm.so.1      -> OK
+dlopen libdrm.so.2      -> OK
+dlopen libasound.so.2   -> OK
+dlopen libSDL3.so.0     -> FAIL: libSDL3.so.0: cannot open shared object file: No such file or directory
+DONE

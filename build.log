@@ -1,0 +1,16 @@
++ ldd --version
++ head -n 1
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39
+/usr/bin/ldd: line 41: printf: write error: Broken pipe
+/usr/bin/ldd: line 43: printf: write error: Broken pipe
++ g++ -O2 -std=c++17 compat_test.cpp -o compat_test/compat_test -ldl -lpthread
++ file compat_test/compat_test
+compat_test/compat_test: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=30d3ae79858fd599e1368758aa90cb4411314b68, for GNU/Linux 3.7.0, not stripped
++ echo '== glibc symbol versions required by the plain build =='
+== glibc symbol versions required by the plain build ==
++ readelf -V compat_test/compat_test
++ grep -o 'GLIBC_[0-9.]*'
++ sort -uV
++ tr '\n' ' '
+GLIBC_2.17 GLIBC_2.34 GLIBC_2.38 + echo
+
