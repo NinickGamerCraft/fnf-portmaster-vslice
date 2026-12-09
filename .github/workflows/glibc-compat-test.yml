@@ -43,28 +43,28 @@ jobs:
 
           int main() {
             setvbuf(stdout, nullptr, _IONBF, 0);
-            printf("glibc runtime version: %s\\n", gnu_get_libc_version());
+            printf("glibc runtime version: %s\n", gnu_get_libc_version());
 
             long v = strtol("12345", nullptr, 10);
-            printf("strtol -> %ld\\n", v);
+            printf("strtol -> %ld\n", v);
 
             pthread_t t; int r = 0;
             pthread_create(&t, nullptr, worker, &r);
             pthread_join(t, nullptr);
-            printf("pthread_create/join -> %d\\n", r);
+            printf("pthread_create/join -> %d\n", r);
 
             std::string s = "libstdc++ ok";
             std::thread th([&] { s += " (std::thread ok)"; });
             th.join();
-            printf("%s\\n", s.c_str());
+            printf("%s\n", s.c_str());
 
             const char* libs[] = {"libudev.so.1", "libEGL.so.1", "libGLESv2.so.2",
                                   "libgbm.so.1", "libdrm.so.2", "libasound.so.2",
                                   "libSDL3.so.0"};
             for (const char* l : libs) {
               void* h = dlopen(l, RTLD_NOW);
-              if (h) printf("dlopen %-16s -> OK\\n", l);
-              else   printf("dlopen %-16s -> FAIL: %s\\n", l, dlerror());
+              if (h) printf("dlopen %-16s -> OK\n", l);
+              else   printf("dlopen %-16s -> FAIL: %s\n", l, dlerror());
             }
 
             // Last, because a driver can misbehave without a display: try to init EGL.
@@ -78,10 +78,10 @@ jobs:
                 void* d = gd(nullptr);
                 int ma = 0, mi = 0;
                 unsigned ok = d ? in(d, &ma, &mi) : 0;
-                printf("eglGetDisplay -> %p, eglInitialize -> %u (EGL %d.%d)\\n", d, ok, ma, mi);
+                printf("eglGetDisplay -> %p, eglInitialize -> %u (EGL %d.%d)\n", d, ok, ma, mi);
               }
             }
-            printf("DONE\\n");
+            printf("DONE\n");
             return 0;
           }
           EOF
@@ -95,7 +95,7 @@ jobs:
             g++ -O2 -std=c++17 compat_test.cpp -o compat_test/compat_test -ldl -lpthread
             file compat_test/compat_test
             echo "== glibc symbol versions required by the plain build =="
-            readelf -V compat_test/compat_test | grep -o 'GLIBC_[0-9.]*' | sort -uV | tr '\\n' ' '
+            readelf -V compat_test/compat_test | grep -o 'GLIBC_[0-9.]*' | sort -uV | tr '\n' ' '
             echo
           } 2>&1 | tee /tmp/compat-logs/build.log
 
@@ -104,8 +104,8 @@ jobs:
         run: |
           set -euxo pipefail
           L=/lib/aarch64-linux-gnu
-          for f in libc.so.6 libm.so.6 libdl.so.2 libpthread.so.0 librt.so.1 \\
-                   libutil.so.1 libresolv.so.2 libanl.so.1 libgcc_s.so.1 \\
+          for f in libc.so.6 libm.so.6 libdl.so.2 libpthread.so.0 librt.so.1 \
+                   libutil.so.1 libresolv.so.2 libanl.so.1 libgcc_s.so.1 \
                    libstdc++.so.6 ld-linux-aarch64.so.1; do
             if [ -e "$L/$f" ]; then cp -L "$L/$f" glibc/; else echo "missing $f (skipped)"; fi
           done
@@ -123,8 +123,8 @@ jobs:
           #!/bin/sh
           # Runs the same binary through the bundled glibc 2.39 loader.
           D="$(cd "$(dirname "$0")" && pwd)"
-          exec "$D/glibc/ld-linux-aarch64.so.1" \\
-            --library-path "$D/glibc:/usr/lib/aarch64-linux-gnu:/lib/aarch64-linux-gnu:/usr/lib" \\
+          exec "$D/glibc/ld-linux-aarch64.so.1" \
+            --library-path "$D/glibc:/usr/lib/aarch64-linux-gnu:/lib/aarch64-linux-gnu:/usr/lib" \
             "$D/compat_test"
           EOS
 
