@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: FunkinCrew/Funkin
-          ref: ee9d492
+          ref: ee9d492becfc1178b2c80487167d09a880f90146
           path: upstream
           submodules: false
           persist-credentials: false
@@ -32,7 +32,7 @@ jobs:
           set -euxo pipefail
           test "$(uname -m)" = "aarch64"
           cd upstream
-          test "$(git rev-parse HEAD)" = "ee9d492"
+          test "$(git rev-parse HEAD)" = "ee9d492becfc1178b2c80487167d09a880f90146"
           git rev-parse HEAD
           sudo apt-get update
           sudo apt-get install -y \
