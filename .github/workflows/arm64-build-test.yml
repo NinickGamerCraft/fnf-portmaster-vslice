@@ -80,7 +80,7 @@ jobs:
             }
           }
           EOF
-          haxe -cp . -main Main -cpp build
+          printf 'y\n' | haxe -cp . -main Main -cpp build
           file build/Main | tee binary-info.txt
           grep -Eqi "ARM aarch64|aarch64" binary-info.txt
           ./build/Main | tee build-output.txt
