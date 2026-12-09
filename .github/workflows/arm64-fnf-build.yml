@@ -126,6 +126,21 @@ jobs:
           "$HAXE_BIN" --version
           neko -version
 
+          # haxelib is also a native ARM64 executable from the Haxe release
+          # and needs the same private GLIBC runtime as the Haxe compiler.
+          HAXELIB_BIN="$(command -v haxelib)"
+          test -n "$HAXELIB_BIN"
+          if file "$HAXELIB_BIN" | grep -q ELF; then
+            HAXELIB_REAL="$HAXELIB_BIN.real"
+            mv "$HAXELIB_BIN" "$HAXELIB_REAL"
+            cat > "$HAXELIB_BIN" <<EOF
+          #!/bin/sh
+          exec "$LOADER" --library-path "$LIBPATH" "$HAXELIB_REAL" "\$@"
+          EOF
+            chmod +x "$HAXELIB_BIN"
+          fi
+          haxelib --version
+
       - name: Configure Haxelib and install HMM
         run: |
           set -euxo pipefail
