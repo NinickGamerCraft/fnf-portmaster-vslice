@@ -330,7 +330,7 @@ jobs:
           # FNF enables hxvlc video playback by default on Linux desktop builds.
           # PortMaster devices do not provide VLC; disable this optional feature so
           # the executable has no hard libvlc dependency at process startup.
-          timeout 5100 haxelib run lime build linux -release -DNO_FEATURE_VIDEO_PLAYBACK -DPORTMASTER_GLES2 2>&1 | tee /tmp/ci-logs/fnf-build.log
+          timeout 5100 haxelib run lime build linux -release -DNO_FEATURE_VIDEO_PLAYBACK -DPORTMASTER_GLES2 -DNO_PRELOAD_ALL 2>&1 | tee /tmp/ci-logs/fnf-build.log
           BIN_DIR="export/release/linux/bin"
           test -d "$BIN_DIR"
           test -f "$BIN_DIR/Funkin"
@@ -378,13 +378,13 @@ jobs:
           upstream_commit=ee9d492becfc1178b2c80487167d09a880f90146
           target=R36T Max / ArkOS / AArch64 / KMSDRM / GLES2
           build_flags=-release -DNO_FEATURE_VIDEO_PLAYBACK -DPORTMASTER_GLES2
-          preload_policy=upstream default (NO_PRELOAD_ALL is intentionally disabled)
+          preload_policy=NO_PRELOAD_ALL; default and shared preloaded; songs and stage libraries loaded asynchronously
           EOF
           sha256sum "$GITHUB_WORKSPACE/portmaster/scripts/patch-lime-gles2.py" \
                     "$GITHUB_WORKSPACE/portmaster/scripts/patch-openfl-gles2.py" \
                     "$GITHUB_WORKSPACE/portmaster/scripts/patch-funkin-portmaster.py" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
-          echo "runtime_tweaks=trace and debug file logging disabled; upstream preloading retained" \
+          echo "runtime_tweaks=trace disabled; shared preloaded; asynchronous song/stage loading; videos check guarded" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
 
           L=/lib/aarch64-linux-gnu
