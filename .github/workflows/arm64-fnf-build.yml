@@ -278,6 +278,17 @@ jobs:
           LIME_DIR="$PWD/.haxelib/lime/git"
           python3 "$RUNNER_TEMP/patch-lime-gles2.py" "$LIME_DIR"
 
+      - name: Apply PortMaster GLSL ES 1.00 patch to pinned OpenFL
+        working-directory: upstream
+        timeout-minutes: 5
+        run: |
+          set -euxo pipefail
+          OPENFL_DIR="$PWD/.haxelib/openfl/git"
+          test -f "$OPENFL_DIR/src/openfl/utils/_internal/ShaderMacro.hx"
+          OPENFL_COMMIT="$(git -C "$OPENFL_DIR" rev-parse HEAD)"
+          test "$OPENFL_COMMIT" = "2e5fc2062fb07b40f81b45268085a2efdb2eb9ae"
+          python3 "$GITHUB_WORKSPACE/scripts/patch-openfl-gles2.py" "$OPENFL_DIR"
+
       - name: Build Lime native library for ARM64
         working-directory: upstream
         timeout-minutes: 30
@@ -305,7 +316,7 @@ jobs:
           # FNF enables hxvlc video playback by default on Linux desktop builds.
           # PortMaster devices do not provide VLC; disable this optional feature so
           # the executable has no hard libvlc dependency at process startup.
-          timeout 5100 haxelib run lime build linux -release -DNO_FEATURE_VIDEO_PLAYBACK 2>&1 | tee /tmp/ci-logs/fnf-build.log
+          timeout 5100 haxelib run lime build linux -release -DNO_FEATURE_VIDEO_PLAYBACK -DPORTMASTER_GLES2 2>&1 | tee /tmp/ci-logs/fnf-build.log
           BIN_DIR="export/release/linux/bin"
           test -d "$BIN_DIR"
           test -f "$BIN_DIR/Funkin"
