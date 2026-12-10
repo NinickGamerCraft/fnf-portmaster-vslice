@@ -181,10 +181,13 @@ if helper_patch not in source:
     if source.count(helper_anchor) != 1:
         raise SystemExit("Unexpected PlayState.hx: mobile layout helper guard is not unique.")
     source = source.replace(helper_anchor, helper_patch, 1)
-health_anchor = """    final isDownscroll:Bool = #if mobile (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows
+health_anchor_1 = """    final isDownscroll:Bool = #if mobile (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows
       && !ControlsHandler.hasExternalInputDevice)
       || #end Preferences.downscroll;"""
-health_patch = """    final isDownscroll:Bool =
+health_anchor_2 = """      final isDownscroll:Bool = #if mobile (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows
+        && !ControlsHandler.hasExternalInputDevice)
+        || #end Preferences.downscroll;"""
+health_patch_1 = """    final isDownscroll:Bool =
     #if PORTMASTER_SQUARE_VIEW
       true;
     #else
@@ -192,11 +195,20 @@ health_patch = """    final isDownscroll:Bool =
         && !ControlsHandler.hasExternalInputDevice)
         || #end Preferences.downscroll;
     #end"""
-if health_patch not in source:
-    if source.count(health_anchor) != 2:
-        raise SystemExit("Unexpected PlayState.hx: expected two HUD downscroll expressions.")
-    source = source.replace(health_anchor, health_patch)
-if source.count(strum_patch) != 1 or source.count(helper_patch) != 1 or source.count(health_patch) != 2:
+health_patch_2 = """      final isDownscroll:Bool =
+      #if PORTMASTER_SQUARE_VIEW
+        true;
+      #else
+        #if mobile (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows
+          && !ControlsHandler.hasExternalInputDevice)
+          || #end Preferences.downscroll;
+      #end"""
+if health_patch_1 not in source or health_patch_2 not in source:
+    if source.count(health_anchor_1) != 1 or source.count(health_anchor_2) != 1:
+        raise SystemExit("Unexpected PlayState.hx: HUD downscroll expressions changed.")
+    source = source.replace(health_anchor_1, health_patch_1, 1)
+    source = source.replace(health_anchor_2, health_patch_2, 1)
+if source.count(strum_patch) != 1 or source.count(helper_patch) != 1 or source.count(health_patch_1) != 1 or source.count(health_patch_2) != 1:
     raise SystemExit("PortMaster mobile-style gameplay HUD patch verification failed.")
 playstate.write_text(source)
 
