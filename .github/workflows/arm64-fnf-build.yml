@@ -227,7 +227,7 @@ jobs:
           if xml.count(linux_video_anchor) != 1:
               raise SystemExit("Could not uniquely locate Linux SDL video source section")
           source_entries = "".join(
-              f'                    <file name="${{NATIVE_TOOLKIT_PATH}}/sdl/src/video/kmsdrm/{name}" />\n'
+              '                    <file name="${NATIVE_TOOLKIT_PATH}/sdl/src/video/kmsdrm/' + name + '" />\n'
               for name in required_sources
           )
           kms_section = (
