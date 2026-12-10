@@ -387,7 +387,7 @@ jobs:
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
           echo "runtime_tweaks=trace and debug file logging disabled; upstream preloading retained" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
-          echo "display_mode=square-only camGame viewport expansion; camHUD and logical 16:9 layout unchanged" \
+          echo "display_mode=native fullscreen; square-only camGame viewport expansion; camHUD and logical 16:9 layout unchanged" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
 
           L=/lib/aarch64-linux-gnu
