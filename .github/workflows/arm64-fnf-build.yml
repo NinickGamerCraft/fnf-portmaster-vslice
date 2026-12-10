@@ -206,9 +206,9 @@ jobs:
           if cfg.count(macro_anchor) != 1:
               raise SystemExit("Could not uniquely locate Linux SDL video-driver config")
           kms_macros = (
-              '# define SDL_VIDEO_DRIVER_KMSDRM 1\\n'
-              '# define SDL_VIDEO_DRIVER_KMSDRM_DYNAMIC "libdrm.so.2"\\n'
-              '# define SDL_VIDEO_DRIVER_KMSDRM_DYNAMIC_GBM "libgbm.so.1"\\n'
+              '# define SDL_VIDEO_DRIVER_KMSDRM 1\n'
+              '# define SDL_VIDEO_DRIVER_KMSDRM_DYNAMIC "libdrm.so.2"\n'
+              '# define SDL_VIDEO_DRIVER_KMSDRM_DYNAMIC_GBM "libgbm.so.1"\n'
           )
           if "SDL_VIDEO_DRIVER_KMSDRM 1" not in cfg:
               cfg = cfg.replace(macro_anchor, kms_macros + macro_anchor, 1)
@@ -223,19 +223,19 @@ jobs:
 
           xml_path = lime / "project/lib/sdl-files.xml"
           xml = xml_path.read_text()
-          linux_video_anchor = '            <section if="linux">\\n\\n                <section>\\n'
+          linux_video_anchor = '            <section if="linux">\n\n                <section>\n'
           if xml.count(linux_video_anchor) != 1:
               raise SystemExit("Could not uniquely locate Linux SDL video source section")
           source_entries = "".join(
-              f'                    <file name="${{NATIVE_TOOLKIT_PATH}}/sdl/src/video/kmsdrm/{name}" />\\n'
+              f'                    <file name="${{NATIVE_TOOLKIT_PATH}}/sdl/src/video/kmsdrm/{name}" />\n'
               for name in required_sources
           )
           kms_section = (
-              '            <section if="linux">\\n\\n'
-              '                <section>\\n'
+              '            <section if="linux">\n\n'
+              '                <section>\n'
               + source_entries +
-              '                </section>\\n\\n'
-              '                <section>\\n'
+              '                </section>\n\n'
+              '                <section>\n'
           )
           xml = xml.replace(linux_video_anchor, kms_section, 1)
           include_anchor = '            <compilerflag value="-I/usr/include/dbus-1.0" />'
@@ -244,7 +244,7 @@ jobs:
           if '-I/usr/include/libdrm' not in xml:
               xml = xml.replace(
                   include_anchor,
-                  include_anchor + '\\n            <compilerflag value="-I/usr/include/libdrm" />',
+                  include_anchor + '\n            <compilerflag value="-I/usr/include/libdrm" />',
                   1,
               )
           for name in required_sources:
