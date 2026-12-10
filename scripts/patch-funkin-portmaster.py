@@ -230,6 +230,23 @@ if source.count(fields_patch) != 1 or source.count(blend_patch) != 1 or source.c
     raise SystemExit("Lazy FunkinCamera buffer patch verification failed.")
 camera.write_text(source)
 
+# Keep the shader-required INVERT mode, but avoid the expensive full-screen
+# advanced-blend shader composite on the low-power PortMaster GLES2 backend.
+source = camera.read_text()
+blend_mode_anchor = "    var shouldUseShader:Bool = (!hasKhronosExtension && KHR_BLEND_MODES.contains(blend)) || SHADER_REQUIRED_BLEND_MODES.contains(blend);"
+blend_mode_patch = """    #if PORTMASTER_GLES2
+    var shouldUseShader:Bool = SHADER_REQUIRED_BLEND_MODES.contains(blend);
+    #else
+    var shouldUseShader:Bool = (!hasKhronosExtension && KHR_BLEND_MODES.contains(blend)) || SHADER_REQUIRED_BLEND_MODES.contains(blend);
+    #end"""
+if blend_mode_patch not in source:
+    if source.count(blend_mode_anchor) != 1:
+        raise SystemExit("Unexpected FunkinCamera.hx: advanced blend shader selector is not unique.")
+    source = source.replace(blend_mode_anchor, blend_mode_patch, 1)
+if source.count(blend_mode_patch) != 1:
+    raise SystemExit("PortMaster lite blend-shader patch verification failed.")
+camera.write_text(source)
+
 # Prewarm the player's six splash slots and four hold-cover slots before the
 # first hit/hold. This avoids constructors and atlas setup during gameplay.
 strumline = root / "source/funkin/play/notes/Strumline.hx"

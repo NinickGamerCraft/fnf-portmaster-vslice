@@ -24,6 +24,7 @@ On a square KMSDRM display, the game uses a square logical canvas for menus, HUD
 - FunkinCamera's expensive blend-fallback render buffers are allocated lazily.
 - Player note, hold-trail, splash and hold-cover pools are prewarmed to reduce first-hit allocations.
 - Per-note HSV shaders are created only when a note actually needs hue/desaturation; normal notes avoid unused shader allocations.
+- PortMaster uses native rendering for advanced blend modes instead of the expensive full-screen blend-shader composite; shader-required INVERT remains enabled. A few advanced blend effects may look simpler.
 - The GO-Super SDL mapping is normalized for the X/Y face-button order used by this build.
 - Polymod mod support remains enabled. The launcher creates `fnfslice/mods`; put compatible mods there, beside the `Funkin` executable.
 - The game's default framerate cap is 60 FPS and unlocked framerate defaults off. No artificial audio/input offset is forced; calibrate with the built-in Audio/Visual Offset setting if needed.
