@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Apply only low-risk PortMaster runtime defaults to pinned FNF 0.8.6.
+"""Apply conservative PortMaster runtime defaults to pinned FNF 0.8.6.
 
-This deliberately preserves upstream asset preloading and LoadingState behavior.
-The only changes disable verbose console/file tracing, which upstream documents
-as a substantial performance cost. No gameplay, timing, input, or rendering
-behavior is modified.
+Keep default/shared assets ready for InitState, but load song/stage libraries
+asynchronously. Skip the disabled video library and cache the selected note
+style during the loading screen. Also disable verbose trace/file logging.
+Gameplay timing, input bindings, and rendering code remain unchanged.
 """
 from pathlib import Path
 import sys
