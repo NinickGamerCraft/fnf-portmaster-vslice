@@ -15,6 +15,13 @@ on:
       - main
     paths:
       - ".github/workflows/arm64-fnf-build.yml"
+      - "scripts/patch-lime-gles2.py"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/arm64-fnf-build.yml"
+      - "scripts/patch-lime-gles2.py"
 
 permissions:
   contents: read
@@ -254,6 +261,17 @@ jobs:
           print("Enabled SDL KMSDRM sources, config macros, and libdrm headers.")
           PY
 
+      - name: Apply PortMaster GLES2 patch to pinned Lime
+        working-directory: upstream
+        timeout-minutes: 5
+        run: |
+          set -euxo pipefail
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/NinickGamerCraft/fnf-portmaster-vslice/fix/gles2-current-main/scripts/patch-lime-gles2.py" \
+            -o "$RUNNER_TEMP/patch-lime-gles2.py"
+          LIME_DIR="$PWD/.haxelib/lime/git"
+          python3 "$RUNNER_TEMP/patch-lime-gles2.py" "$LIME_DIR"
+
       - name: Build Lime native library for ARM64
         working-directory: upstream
         timeout-minutes: 30
@@ -269,7 +287,9 @@ jobs:
           grep -a -q 'KMSDRM' "$NDLL"
           grep -a -q 'libdrm.so.2' "$NDLL"
           grep -a -q 'libgbm.so.1' "$NDLL"
-          echo "Validated AArch64 Lime library with KMSDRM: $NDLL"
+          # GLAD's GLES2 loader must be present in the compiled native library.
+          grep -a -q 'gladLoadGLES2UserPtr' "$NDLL"
+          echo "Validated AArch64 Lime library with KMSDRM + GLES2: $NDLL"
 
       - name: Compile the complete FNF game for Linux ARM64
         working-directory: upstream
