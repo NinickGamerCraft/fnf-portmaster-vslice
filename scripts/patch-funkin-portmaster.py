@@ -130,5 +130,52 @@ if source.count(injected) != 1:
     raise SystemExit("Async note-style preload patch verification failed.")
 
 loading.write_text(source)
+
+strumline = root / "source/funkin/play/notes/Strumline.hx"
+if not strumline.is_file():
+    raise SystemExit(f"Pinned FNF Strumline.hx not found: {strumline}")
+source = strumline.read_text()
+
+# NoteSplash and NoteHoldCover constructors build animation/frame metadata lazily.
+# Prewarm the player's pools during PlayState setup, not on the first hit/hold.
+splash_anchor = """    this.noteSplashes.zIndex = 50;
+    this.add(this.noteSplashes);"""
+splash_patch = """    this.noteSplashes.zIndex = 50;
+    this.add(this.noteSplashes);
+
+    #if PORTMASTER_GLES2
+    if (isPlayer)
+    {
+      if (noteStyle.isNoteSplashEnabled())
+      {
+        for (_ in 0...NOTE_SPLASH_CAP)
+        {
+          var splash = new NoteSplash(noteStyle);
+          splash.kill();
+          this.noteSplashes.add(splash);
+        }
+      }
+      if (noteStyle.isHoldNoteCoverEnabled())
+      {
+        for (_ in 0...KEY_COUNT)
+        {
+          var cover = new NoteHoldCover(noteStyle);
+          cover.exists = false;
+          cover.active = false;
+          cover.visible = false;
+          this.noteHoldCovers.add(cover);
+        }
+      }
+    }
+    #end"""
+if splash_patch not in source:
+    if source.count(splash_anchor) != 1:
+        raise SystemExit("Unexpected Strumline.hx: note-effect pool anchor is not unique.")
+    source = source.replace(splash_anchor, splash_patch, 1)
+if source.count(splash_patch) != 1:
+    raise SystemExit("Player note-effect pool prewarm patch verification failed.")
+
+strumline.write_text(source)
 print("PortMaster runtime defaults applied.")
 print("default/shared preload at boot; songs/stages load asynchronously; video check guarded.")
+print("player note-splash and hold-cover pools prewarmed before gameplay.")
