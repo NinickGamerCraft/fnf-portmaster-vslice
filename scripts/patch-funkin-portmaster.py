@@ -59,25 +59,24 @@ source = playstate.read_text()
 # to a square viewport, revealing more world above and below the original
 # composition. The negative viewport Y cancels FullScreenScaleMode's centered
 # letterbox offset; FlxG.width/height are never changed.
-camera_anchor = "    camTransition = new FunkinCamera('playStateCamTransition');"
-camera_patch = """    camTransition = new FunkinCamera('playStateCamTransition');
-
-    #if PORTMASTER_SQUARE_VIEW
-    if (FlxG.stage.stageWidth == FlxG.stage.stageHeight)
-    {
-      final extraHeight:Int = FlxG.width - FlxG.height;
-      camGame.setSize(FlxG.width, FlxG.height + extraHeight);
-      camGame.setPosition(0, -extraHeight / 2);
-    }
-    #end"""
+camera_anchor = "    camGame = new FunkinCamera('playStateCamGame');"
+camera_patch = """    #if PORTMASTER_SQUARE_VIEW
+    final isSquareDisplay:Bool = FlxG.stage.stageWidth == FlxG.stage.stageHeight;
+    final gameCameraHeight:Int = isSquareDisplay ? FlxG.width : FlxG.height;
+    final gameCameraY:Int = isSquareDisplay ? Std.int((FlxG.height - FlxG.width) / 2) : 0;
+    #else
+    final gameCameraHeight:Int = FlxG.height;
+    final gameCameraY:Int = 0;
+    #end
+    camGame = new FunkinCamera('playStateCamGame', 0, gameCameraY, FlxG.width, gameCameraHeight);"""
 if camera_patch not in source:
     if source.count(camera_anchor) != 1:
-        raise SystemExit("Unexpected PlayState.hx: camera initialization anchor is not unique.")
+        raise SystemExit("Unexpected PlayState.hx: game camera constructor anchor is not unique.")
     source = source.replace(camera_anchor, camera_patch, 1)
 if source.count(camera_patch) != 1:
-    raise SystemExit("Square camera expansion patch verification failed.")
-if "camHUD.setSize" in camera_patch or "FlxG.height =" in camera_patch:
-    raise SystemExit("Square view patch must not modify the HUD or logical game dimensions.")
+    raise SystemExit("Square camera constructor patch verification failed.")
+if "camGame.setSize" in source or "camHUD.setSize" in source:
+    raise SystemExit("Square camera must be sized in the constructor so internal render targets match.")
 
 playstate.write_text(source)
 print("PortMaster low-overhead defaults applied.")
