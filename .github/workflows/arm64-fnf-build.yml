@@ -19,6 +19,7 @@ on:
     paths:
       - ".github/workflows/arm64-fnf-build.yml"
       - "scripts/patch-lime-gles2.py"
+      - "scripts/patch-openfl-gles2.py"
   pull_request:
     branches:
       - main
