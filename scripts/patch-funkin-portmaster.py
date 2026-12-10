@@ -3,8 +3,9 @@
 
 This deliberately preserves upstream asset preloading and LoadingState behavior.
 The only changes disable verbose console/file tracing, which upstream documents
-as a substantial performance cost. No gameplay, timing, input, or rendering
-behavior is modified.
+as a substantial performance cost. Gameplay timing and input bindings remain
+unchanged. On square displays, only camGame expands; camHUD and the original
+logical gameplay layout remain fixed.
 """
 from pathlib import Path
 import sys
@@ -48,5 +49,36 @@ if "FEATURE_DEBUG_FILE_LOGGING.apply(this, FEATURE_DEBUG_FUNCTIONS.isEnabled(thi
     raise SystemExit("Debug file logging policy was not replaced.")
 
 project.write_text(source)
-print("PortMaster low-overhead defaults applied: trace and debug file logging disabled.")
-print("Upstream asset preloading, LoadingState, timing, and input code left unchanged.")
+
+playstate = root / "source/funkin/play/PlayState.hx"
+if not playstate.is_file():
+    raise SystemExit(f"Pinned FNF PlayState.hx not found: {playstate}")
+source = playstate.read_text()
+
+# Keep the 16:9 HUD overlay untouched. Expand only the stage/character camera
+# to a square viewport, revealing more world above and below the original
+# composition. The negative viewport Y cancels FullScreenScaleMode's centered
+# letterbox offset; FlxG.width/height are never changed.
+camera_anchor = "    camTransition = new FunkinCamera('playStateCamTransition');"
+camera_patch = """    camTransition = new FunkinCamera('playStateCamTransition');
+
+    #if PORTMASTER_SQUARE_VIEW
+    if (FlxG.stage.stageWidth == FlxG.stage.stageHeight)
+    {
+      final extraHeight:Int = FlxG.width - FlxG.height;
+      camGame.setSize(FlxG.width, FlxG.height + extraHeight);
+      camGame.setPosition(0, -extraHeight / 2);
+    }
+    #end"""
+if camera_patch not in source:
+    if source.count(camera_anchor) != 1:
+        raise SystemExit("Unexpected PlayState.hx: camera initialization anchor is not unique.")
+    source = source.replace(camera_anchor, camera_patch, 1)
+if source.count(camera_patch) != 1:
+    raise SystemExit("Square camera expansion patch verification failed.")
+if "camHUD.setSize" in camera_patch or "FlxG.height =" in camera_patch:
+    raise SystemExit("Square view patch must not modify the HUD or logical game dimensions.")
+
+playstate.write_text(source)
+print("PortMaster low-overhead defaults applied.")
+print("Square display: camGame expanded; camHUD and FlxG logical dimensions preserved.")
