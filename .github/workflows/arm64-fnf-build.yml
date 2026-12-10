@@ -364,6 +364,18 @@ jobs:
           rm -rf "$PKG/assets"
           strip --strip-unneeded "$PKG/Funkin" "$PKG/lime.ndll"
 
+          cat > "$PKG/PORTMASTER_BUILD_INFO.txt" <<EOF
+          repository_commit=$GITHUB_SHA
+          upstream_repository=FunkinCrew/Funkin
+          upstream_commit=ee9d492becfc1178b2c80487167d09a880f90146
+          target=R36T Max / ArkOS / AArch64 / KMSDRM / GLES2
+          build_flags=-release -DNO_FEATURE_VIDEO_PLAYBACK -DPORTMASTER_GLES2
+          preload_policy=upstream default (NO_PRELOAD_ALL is intentionally disabled)
+          EOF
+          sha256sum "$GITHUB_WORKSPACE/portmaster/scripts/patch-lime-gles2.py" \
+                    "$GITHUB_WORKSPACE/portmaster/scripts/patch-openfl-gles2.py" \
+            >> "$PKG/PORTMASTER_BUILD_INFO.txt"
+
           L=/lib/aarch64-linux-gnu
           for f in libc.so.6 libm.so.6 libdl.so.2 libpthread.so.0 librt.so.1 \
                    libutil.so.1 libresolv.so.2 libanl.so.1 libgcc_s.so.1 \
@@ -379,10 +391,19 @@ jobs:
           #!/bin/sh
           D="$(cd "$(dirname "$0")" && pwd)"
           cd "$D"
+          # Keep a core dump when the handheld kernel permits it; useful for native crashes.
+          ulimit -c unlimited 2>/dev/null || true
           # PortMaster handhelds normally expose KMSDRM, not X11 or Wayland.
           # Respect an explicit caller override, otherwise select the real console backend.
           export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-kmsdrm}"
           printf '[FNF] SDL_VIDEODRIVER=%s\n' "$SDL_VIDEODRIVER"
+          if [ -n "${SDL_GAMECONTROLLERCONFIG:-}" ]; then
+            printf '[FNF] SDL controller mapping: inherited\n'
+          elif [ -n "${SDL_GAMECONTROLLERCONFIG_FILE:-}" ]; then
+            printf '[FNF] SDL controller mapping file: %s\n' "$SDL_GAMECONTROLLERCONFIG_FILE"
+          else
+            printf '[FNF] SDL controller mapping: not supplied by launcher\n'
+          fi
           # Only the bundled glibc is forced; every other library is resolved through the
           # system's /etc/ld.so.cache exactly like a native process (so the console's own
           # Mali driver in /usr/local/lib/aarch64-linux-gnu is picked, not the generic one).
