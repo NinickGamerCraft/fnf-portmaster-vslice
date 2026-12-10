@@ -285,9 +285,19 @@ portmaster_helper_patch = """  #if PORTMASTER_SQUARE_VIEW
 
     playerStrumline.strumlineScale.set(playerStrumlineScale, playerStrumlineScale);
     playerStrumline.setNoteSpacing(playerNoteSpacing);
+    @:nullSafety(Off)
+    for (strum in playerStrumline)
+    {
+      strum.width *= 2;
+    }
     opponentStrumline.enterMiniMode(0.4 * amplification);
+
     playerStrumline.x = (FlxG.width - playerStrumline.width) / 2 + Constants.STRUMLINE_X_OFFSET;
     playerStrumline.y = (FlxG.height - playerStrumline.height) * 0.95 - Constants.STRUMLINE_Y_OFFSET;
+    if (currentChart?.noteStyle == 'pixel') playerStrumline.y -= 10;
+
+    opponentStrumline.y = Constants.STRUMLINE_Y_OFFSET * 0.3;
+    opponentStrumline.x -= 30;
   }
   #end
 
