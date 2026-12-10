@@ -287,7 +287,10 @@ jobs:
           test -f "$OPENFL_DIR/src/openfl/utils/_internal/ShaderMacro.hx"
           OPENFL_COMMIT="$(git -C "$OPENFL_DIR" rev-parse HEAD)"
           test "$OPENFL_COMMIT" = "2e5fc2062fb07b40f81b45268085a2efdb2eb9ae"
-          python3 "$GITHUB_WORKSPACE/scripts/patch-openfl-gles2.py" "$OPENFL_DIR"
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/NinickGamerCraft/fnf-portmaster-vslice/fix/gles2-current-main/scripts/patch-openfl-gles2.py" \
+            -o "$RUNNER_TEMP/patch-openfl-gles2.py"
+          python3 "$RUNNER_TEMP/patch-openfl-gles2.py" "$OPENFL_DIR"
 
       - name: Build Lime native library for ARM64
         working-directory: upstream
