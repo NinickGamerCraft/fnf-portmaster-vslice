@@ -21,6 +21,7 @@ Polymod support is enabled. Put compatible mod folders in `fnfslice/mods`, besid
 - Targeted at AArch64 handhelds using KMSDRM/GLES2.
 - The default game framerate cap is 60 FPS; unlocked framerate defaults off.
 - Advanced blend modes use the lightweight native path on PortMaster; some visual blending may be simplified to avoid expensive shader compositing.
+- The title logo uses a subtle RGB hue cycle; this affects the title screen only, not gameplay.
 - Native video playback/cutscenes are disabled.
 - The GO-Super SDL X/Y mapping is normalized by the runtime launcher.
 - This local package does not include a screenshot because official artwork is not redistributed. A 640x480 screenshot and device testing are still required before any official PortMaster submission.

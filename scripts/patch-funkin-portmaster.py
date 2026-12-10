@@ -487,6 +487,23 @@ if source.count(title_logo_patch) != 1:
     raise SystemExit("Title artwork square-positioning patch verification failed.")
 title.write_text(source)
 
+# Add a subtle RGB hue cycle to the title logo using the existing ColorSwap shader.
+# This runs only on the title screen; gameplay rendering is unaffected.
+source = title.read_text()
+rgb_anchor = "    if (controls.UI_LEFT #if mobile || SwipeUtil.justSwipedLeft #end) swagShader.update(-elapsed * 0.1);"
+rgb_patch = """    #if PORTMASTER_GLES2
+    swagShader.update(elapsed * 0.1);
+    #end
+
+    if (controls.UI_LEFT #if mobile || SwipeUtil.justSwipedLeft #end) swagShader.update(-elapsed * 0.1);"""
+if rgb_patch not in source:
+    if source.count(rgb_anchor) != 1:
+        raise SystemExit("Unexpected TitleState.hx: RGB update anchor is not unique.")
+    source = source.replace(rgb_anchor, rgb_patch, 1)
+if source.count(rgb_patch) != 1:
+    raise SystemExit("Title RGB hue-cycle patch verification failed.")
+title.write_text(source)
+
 print("PortMaster runtime defaults applied.")
 print("Square displays: square logical UI canvas; stage camera zoom-crops the 16:9 world.")
 print("Camera blend buffers are lazy; player note/hold/effect pools are prewarmed; note HSV shaders are lazy.")
