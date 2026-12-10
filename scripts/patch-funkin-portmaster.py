@@ -175,8 +175,8 @@ if strum_patch not in source:
     if source.count(strum_anchor) != 1:
         raise SystemExit("Unexpected PlayState.hx: mobile strumline layout anchor is not unique.")
     source = source.replace(strum_anchor, strum_patch, 1)
-helper_anchor = "  #if mobile\\n  function initNoteHitbox()"
-helper_patch = "  #if (mobile || PORTMASTER_SQUARE_VIEW)\\n  function initNoteHitbox()"
+helper_anchor = "  #if mobile\n  function initNoteHitbox()"
+helper_patch = "  #if (mobile || PORTMASTER_SQUARE_VIEW)\n  function initNoteHitbox()"
 if helper_patch not in source:
     if source.count(helper_anchor) != 1:
         raise SystemExit("Unexpected PlayState.hx: mobile layout helper guard is not unique.")
