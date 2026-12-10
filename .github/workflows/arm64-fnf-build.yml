@@ -46,15 +46,18 @@ jobs:
           submodules: false
           persist-credentials: false
 
-      - name: Fetch only the assets submodule (needed by the build, never uploaded)
+      - name: Fetch the assets and art submodules (needed by the build; assets never uploaded)
         working-directory: upstream
-        timeout-minutes: 20
+        timeout-minutes: 30
         run: |
           set -euxo pipefail
           test "$(git rev-parse HEAD)" = "ee9d492becfc1178b2c80487167d09a880f90146"
-          git submodule update --init --depth 1 -- assets \
-            || git submodule update --init -- assets
+          # project.hxp copies art/readme.txt and uses art/icons/*, so "art" is required too.
+          git submodule update --init --depth 1 -- assets art \
+            || git submodule update --init -- assets art
           test -d assets/preload
+          test -f art/readme.txt
+          ls art/icons | head -n 5
 
       - name: Install Linux build dependencies
         run: |
@@ -241,8 +244,11 @@ jobs:
           #!/bin/sh
           D="$(cd "$(dirname "$0")" && pwd)"
           cd "$D"
+          # Only the bundled glibc is forced; every other library is resolved through the
+          # system's /etc/ld.so.cache exactly like a native process (so the console's own
+          # Mali driver in /usr/local/lib/aarch64-linux-gnu is picked, not the generic one).
           exec "$D/ld-aarch64.so" \
-            --library-path "$D/glibc:/usr/lib/aarch64-linux-gnu:/lib/aarch64-linux-gnu:/usr/lib" \
+            --library-path "$D/glibc" \
             "$D/Funkin" "$@"
           EOS
           cat > "$PKG/README_ASSETS.txt" <<'EOS'
