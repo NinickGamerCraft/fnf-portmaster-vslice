@@ -7,14 +7,25 @@ name: Build Friday Night Funkin 0.8.6 for Linux ARM64
 #  - The console has glibc 2.30; the binaries need glibc 2.39. The package ships
 #    glibc/libstdc++ from the runner and starts the game through that loader.
 #  - Game assets are NOT put in the artifact; copy them from the official release.
+#  - Native video playback is disabled: upstream hxvlc hard-links libvlc, which
+#    is not a PortMaster runtime dependency. Core gameplay remains enabled.
 
 on:
   workflow_dispatch:
   push:
+    # Run targeted build-workflow changes on feature branches too.
+    branches:
+      - "**"
+    paths:
+      - ".github/workflows/arm64-fnf-build.yml"
+      - "scripts/patch-lime-gles2.py"
+      - "scripts/patch-openfl-gles2.py"
+  pull_request:
     branches:
       - main
     paths:
       - ".github/workflows/arm64-fnf-build.yml"
+      - "scripts/patch-lime-gles2.py"
 
 permissions:
   contents: read
@@ -66,16 +77,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             build-essential cmake ninja-build git curl ca-certificates file neko \
-            libvlc-dev libvlccore-dev \
             libgl1-mesa-dev libglu1-mesa-dev \
             libasound2-dev libx11-dev libxext-dev libxi-dev \
             libxrandr-dev libxinerama-dev libpulse-dev \
             libwayland-dev libwayland-bin wayland-protocols libxkbcommon-dev \
-            libegl1-mesa-dev libibus-1.0-dev libdbus-1-dev libdecor-0-dev \
+            libegl1-mesa-dev libgles-dev libibus-1.0-dev libdbus-1-dev libdecor-0-dev \
             libudev-dev libgbm-dev libdrm-dev libxfixes-dev libxcursor-dev \
             libxss-dev libxt-dev libxtst-dev libxv-dev libxxf86vm-dev \
             libpipewire-0.3-dev
           g++ --version | head -n 1
+          for lib in libEGL.so libGLESv2.so; do
+            resolved="$(g++ -print-file-name="$lib")"
+            test -f "$resolved" || { echo "Missing development linker input: $lib ($resolved)"; exit 1; }
+          done
 
       - name: Install Haxe 4.3.7 for Linux ARM64
         run: |
@@ -254,6 +268,31 @@ jobs:
           print("Enabled SDL KMSDRM sources, config macros, and libdrm headers.")
           PY
 
+      - name: Apply PortMaster GLES2 patch to pinned Lime
+        working-directory: upstream
+        timeout-minutes: 5
+        run: |
+          set -euxo pipefail
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/NinickGamerCraft/fnf-portmaster-vslice/fix/gles2-current-main/scripts/patch-lime-gles2.py" \
+            -o "$RUNNER_TEMP/patch-lime-gles2.py"
+          LIME_DIR="$PWD/.haxelib/lime/git"
+          python3 "$RUNNER_TEMP/patch-lime-gles2.py" "$LIME_DIR"
+
+      - name: Apply PortMaster GLSL ES 1.00 patch to pinned OpenFL
+        working-directory: upstream
+        timeout-minutes: 5
+        run: |
+          set -euxo pipefail
+          OPENFL_DIR="$PWD/.haxelib/openfl/git"
+          test -f "$OPENFL_DIR/src/openfl/utils/_internal/ShaderMacro.hx"
+          OPENFL_COMMIT="$(git -C "$OPENFL_DIR" rev-parse HEAD)"
+          test "$OPENFL_COMMIT" = "2e5fc2062fb07b40f81b45268085a2efdb2eb9ae"
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/NinickGamerCraft/fnf-portmaster-vslice/fix/gles2-current-main/scripts/patch-openfl-gles2.py" \
+            -o "$RUNNER_TEMP/patch-openfl-gles2.py"
+          python3 "$RUNNER_TEMP/patch-openfl-gles2.py" "$OPENFL_DIR"
+
       - name: Build Lime native library for ARM64
         working-directory: upstream
         timeout-minutes: 30
@@ -269,14 +308,19 @@ jobs:
           grep -a -q 'KMSDRM' "$NDLL"
           grep -a -q 'libdrm.so.2' "$NDLL"
           grep -a -q 'libgbm.so.1' "$NDLL"
-          echo "Validated AArch64 Lime library with KMSDRM: $NDLL"
+          # GLAD's GLES2 loader must be present in the compiled native library.
+          grep -a -q 'gladLoadGLES2UserPtr' "$NDLL"
+          echo "Validated AArch64 Lime library with KMSDRM + GLES2: $NDLL"
 
       - name: Compile the complete FNF game for Linux ARM64
         working-directory: upstream
         timeout-minutes: 90
         run: |
           set -euxo pipefail
-          timeout 5100 haxelib run lime build linux -release 2>&1 | tee /tmp/ci-logs/fnf-build.log
+          # FNF enables hxvlc video playback by default on Linux desktop builds.
+          # PortMaster devices do not provide VLC; disable this optional feature so
+          # the executable has no hard libvlc dependency at process startup.
+          timeout 5100 haxelib run lime build linux -release -DNO_FEATURE_VIDEO_PLAYBACK -DPORTMASTER_GLES2 2>&1 | tee /tmp/ci-logs/fnf-build.log
           BIN_DIR="export/release/linux/bin"
           test -d "$BIN_DIR"
           test -f "$BIN_DIR/Funkin"
@@ -290,6 +334,10 @@ jobs:
           for ELF in Funkin lime.ndll; do
             file "$ELF" | grep -q 'ARM aarch64'
             readelf -h "$ELF" | grep -q 'Machine:.*AArch64'
+            if readelf -d "$ELF" | grep -q 'libvlc'; then
+              echo "::error::Unexpected libvlc dependency in $ELF; PortMaster build must disable hxvlc."
+              exit 1
+            fi
           done
           {
             for ELF in Funkin lime.ndll; do
@@ -329,6 +377,10 @@ jobs:
           #!/bin/sh
           D="$(cd "$(dirname "$0")" && pwd)"
           cd "$D"
+          # PortMaster handhelds normally expose KMSDRM, not X11 or Wayland.
+          # Respect an explicit caller override, otherwise select the real console backend.
+          export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-kmsdrm}"
+          printf '[FNF] SDL_VIDEODRIVER=%s\n' "$SDL_VIDEODRIVER"
           # Only the bundled glibc is forced; every other library is resolved through the
           # system's /etc/ld.so.cache exactly like a native process (so the console's own
           # Mali driver in /usr/local/lib/aarch64-linux-gnu is picked, not the generic one).
@@ -342,6 +394,8 @@ jobs:
           (itch.io, Linux build) into this folder, next to "Funkin".
           Then: chmod +x Funkin ld-aarch64.so run_fnf.sh glibc/ld-linux-aarch64.so.1
                 ./run_fnf.sh
+          Native video playback/cutscenes are disabled in this PortMaster build
+          because upstream hxvlc requires a system VLC installation (libvlc).
           glibc/ holds unmodified GNU C Library / GCC runtime libraries from
           Ubuntu 24.04 (LGPL); source: https://packages.ubuntu.com
           EOS
