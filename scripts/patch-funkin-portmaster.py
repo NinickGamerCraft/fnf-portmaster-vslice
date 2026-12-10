@@ -67,9 +67,13 @@ if "FEATURE_LOG_TRACE.apply(this, true);" in source:
     raise SystemExit("Verbose trace logging remains enabled.")
 if "FEATURE_DEBUG_FILE_LOGGING.apply(this, FEATURE_DEBUG_FUNCTIONS.isEnabled(this));" in source:
     raise SystemExit("Debug file logging policy was not replaced.")
-if "this.window.fullscreen = false;" in source or "this.window.width = 1280;" in source:
-    raise SystemExit("PortMaster must use fullscreen native display dimensions.")
-if "this.window.fullscreen = true;" not in source or "this.window.width = 0;" not in source or "this.window.height = 0;" not in source:
+if "this.window.fullscreen = false;" in source:
+    raise SystemExit("PortMaster desktop fullscreen override was not applied.")
+if source.index("this.window.width = 0;") < source.index("this.window.width = 1280;"):
+    raise SystemExit("Native fullscreen width must override the 1280px desktop default.")
+if source.index("this.window.height = 0;") < source.index("this.window.height = 720;"):
+    raise SystemExit("Native fullscreen height must override the 720px desktop default.")
+if "this.window.fullscreen = true;" not in source:
     raise SystemExit("PortMaster fullscreen configuration was not applied.")
 
 project.write_text(source)
