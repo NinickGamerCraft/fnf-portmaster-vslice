@@ -22,5 +22,6 @@ Polymod support is enabled. Put compatible mod folders in `fnfslice/mods`, besid
 - The default game framerate cap is 60 FPS; unlocked framerate defaults off.
 - Advanced blend modes use the lightweight native path on PortMaster; some visual blending may be simplified to avoid expensive shader compositing.
 - Native video playback/cutscenes are disabled.
+- Desktop debug/editor menus, Newgrounds online integration, Discord RPC, screenshots and drag/drop are disabled to reduce unused code and assets; Polymod mods remain enabled.
 - The GO-Super SDL X/Y mapping is normalized by the runtime launcher.
 - This local package does not include a screenshot because official artwork is not redistributed. A 640x480 screenshot and device testing are still required before any official PortMaster submission.
