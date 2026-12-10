@@ -80,6 +80,7 @@ jobs:
           path: portmaster
           persist-credentials: false
 
+# Camera dimensions are passed to FunkinCamera's constructor so its render targets match.
       - name: Apply safe PortMaster runtime defaults
         working-directory: upstream
         run: |
