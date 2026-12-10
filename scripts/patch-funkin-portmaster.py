@@ -1,32 +1,62 @@
 #!/usr/bin/env python3
-"""Apply conservative, PortMaster-only build defaults to the pinned FNF 0.8.6 tree.
-
-This patch disables high-volume trace logging, which upstream explicitly documents
-as a performance cost. It does not remove shaders, change input timing, or alter
-desktop/mobile builds outside this isolated CI checkout.
-"""
+"""Apply conservative PortMaster-only runtime defaults to pinned FNF 0.8.6."""
 from pathlib import Path
 import sys
 
-project = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve() / "project.hxp"
-if not project.is_file():
-    raise SystemExit(f"FNF project.hxp not found: {project}")
+root = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
+project = root / "project.hxp"
+loading = root / "source/funkin/ui/transition/LoadingState.hx"
 
+if not project.is_file() or not loading.is_file():
+    raise SystemExit("Expected pinned FNF project.hxp and LoadingState.hx.")
+
+# Disable upstream's high-volume trace logging; keep error/file logging intact.
 source = project.read_text()
 old = "    FEATURE_LOG_TRACE.apply(this, true);"
-new = "    FEATURE_LOG_TRACE.apply(this, false); // PortMaster: avoid per-frame/asset trace overhead."
-if new in source:
-    print("PortMaster trace logging is already disabled.")
-elif source.count(old) == 1:
-    project.write_text(source.replace(old, new, 1))
-    print("Disabled FEATURE_LOG_TRACE for the PortMaster build.")
-else:
-    raise SystemExit("Unexpected project.hxp: could not uniquely locate FEATURE_LOG_TRACE default.")
+new = "    FEATURE_LOG_TRACE.apply(this, false); // PortMaster: avoid trace overhead."
+if new not in source:
+    if source.count(old) != 1:
+        raise SystemExit("Unexpected project.hxp: FEATURE_LOG_TRACE anchor is not unique.")
+    source = source.replace(old, new, 1)
+if source.count(new) != 1:
+    raise SystemExit("Trace logging patch verification failed.")
+if "FEATURE_DEBUG_FILE_LOGGING.apply(this, FEATURE_DEBUG_FUNCTIONS.isEnabled(this));" not in source:
+    raise SystemExit("Unexpected debug file logging policy; refusing patch.")
+project.write_text(source)
 
-result = project.read_text()
-if result.count(new) != 1:
-    raise SystemExit("PortMaster logging patch verification failed.")
-if "FEATURE_DEBUG_FILE_LOGGING.apply(this, FEATURE_DEBUG_FUNCTIONS.isEnabled(this));" not in result:
-    raise SystemExit("Unexpected debug-file-logging policy; refusing an unverified patch.")
+# NO_PRELOAD_ALL makes LoadingState asynchronously load song audio and the
+# shared/stage libraries before entering PlayState. Upstream's async branch
+# omitted note-style pre-caching, so restore it while the loading screen is up.
+source = loading.read_text()
+anchor = """  function onLoad():Void
+  {
+    // Stop the instrumental."""
+injected = """  function onLoad():Void
+  {
+    #if NO_PRELOAD_ALL
+    // Keep note textures out of the first gameplay frames on low-power devices.
+    if (playParams != null && !(playParams.minimalMode ?? false))
+    {
+      var chart = playParams.targetSong.getDifficulty(
+        playParams.targetDifficulty ?? Constants.DEFAULT_DIFFICULTY,
+        playParams.targetVariation ?? Constants.DEFAULT_VARIATION
+      );
+      if (chart != null)
+      {
+        var style = NoteStyleRegistry.instance.fetchEntry(chart.noteStyle ?? '');
+        if (style == null) style = NoteStyleRegistry.instance.fetchDefault();
+        funkin.FunkinMemory.cacheNoteStyle(style);
+      }
+    }
+    #end
 
-print(f"Validated PortMaster build settings in {project}")
+    // Stop the instrumental."""
+if injected not in source:
+    if source.count(anchor) != 1:
+        raise SystemExit("Unexpected LoadingState.hx: onLoad anchor is not unique.")
+    source = source.replace(anchor, injected, 1)
+if source.count(injected) != 1:
+    raise SystemExit("Async note-style preload patch verification failed.")
+loading.write_text(source)
+
+print("Validated PortMaster trace and asynchronous song-loading patches.")
