@@ -339,6 +339,19 @@ jobs:
           test -f "$BIN_DIR/lime.ndll"
           ls -la "$BIN_DIR" | tee /tmp/ci-logs/bin-listing.txt
 
+      - name: Verify GO-Super X/Y normalization
+        run: |
+          set -euxo pipefail
+          mapping='190000004b4800000011000000010000,GO-Super Gamepad,a:b1,b:b0,x:b2,y:b3,platform:Linux,'
+          expected='190000004b4800000011000000010000,GO-Super Gamepad,a:b1,b:b0,x:b3,y:b2,platform:Linux,'
+          actual=$(printf '%s' "$mapping" | sed -e 's/,x:b2,/,x:__fnf_xy_swap__,/' -e 's/,y:b3,/,y:b2,/' -e 's/,x:__fnf_xy_swap__,/,x:b3,/')
+          test "$actual" = "$expected"
+          tmp="$(mktemp)"
+          printf '%s\n' "$mapping" > "$tmp"
+          actual=$(sed '/^190000004b4800000011000000010000,/s/,x:b2,/,x:__fnf_xy_swap__,/; /^190000004b4800000011000000010000,/s/,y:b3,/,y:b2,/; /^190000004b4800000011000000010000,/s/,x:__fnf_xy_swap__,/,x:b3,/' "$tmp")
+          rm -f "$tmp"
+          test "$actual" = "$expected"
+
       - name: Verify binaries (architecture, glibc ceiling, needed libraries)
         working-directory: upstream/export/release/linux/bin
         run: |
@@ -388,7 +401,13 @@ jobs:
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
           echo "runtime_tweaks=trace and debug file logging disabled; upstream preloading retained" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
-          echo "display_mode=native fullscreen; square-only camGame viewport expansion; camHUD and logical 16:9 layout unchanged" \
+          echo "display_mode=native fullscreen; square logical canvas; stage camera crops the original 16:9 world view" \
+            >> "$PKG/PORTMASTER_BUILD_INFO.txt"
+          echo "camera_optimization=lazy blend render targets; allocate only for shader fallback blend modes" \
+            >> "$PKG/PORTMASTER_BUILD_INFO.txt"
+          echo "gameplay_optimization=prewarm six player note splashes and four hold covers" \
+            >> "$PKG/PORTMASTER_BUILD_INFO.txt"
+          echo "controller_mapping=GO-Super X/Y normalized in SDL environment and mapping file" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
 
           L=/lib/aarch64-linux-gnu
@@ -412,6 +431,37 @@ jobs:
           # Respect an explicit caller override, otherwise select the real console backend.
           export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-kmsdrm}"
           printf '[FNF] SDL_VIDEODRIVER=%s\n' "$SDL_VIDEODRIVER"
+          # PortMaster may provide the GO-Super mapping through either SDL variable.
+          # FNF expects the opposite X/Y face-button order for this device layout.
+          if [ -n "\${SDL_GAMECONTROLLERCONFIG_FILE:-}" ] && [ -f "$SDL_GAMECONTROLLERCONFIG_FILE" ]; then
+            if grep -q '^190000004b4800000011000000010000,.*x:b2,y:b3' "$SDL_GAMECONTROLLERCONFIG_FILE"; then
+              fnf_mapping_file="\${TMPDIR:-/tmp}/fnf-gamecontrollerdb-$.txt"
+              sed '/^190000004b4800000011000000010000,/s/,x:b2,/,x:__fnf_xy_swap__,/; /^190000004b4800000011000000010000,/s/,y:b3,/,y:b2,/; /^190000004b4800000011000000010000,/s/,x:__fnf_xy_swap__,/,x:b3,/' "$SDL_GAMECONTROLLERCONFIG_FILE" > "$fnf_mapping_file"
+              if grep -q '^190000004b4800000011000000010000,.*x:b3,y:b2' "$fnf_mapping_file"; then
+                export SDL_GAMECONTROLLERCONFIG_FILE="$fnf_mapping_file"
+                printf '[FNF] Normalized GO-Super mapping file: %s\n' "$SDL_GAMECONTROLLERCONFIG_FILE"
+              else
+                rm -f "$fnf_mapping_file"
+              fi
+            fi
+          fi
+          case "\${SDL_GAMECONTROLLERCONFIG:-}" in
+            190000004b4800000011000000010000,*)
+              if printf '%s' "$SDL_GAMECONTROLLERCONFIG" | grep -q ',x:b2,' &&
+                 printf '%s' "$SDL_GAMECONTROLLERCONFIG" | grep -q ',y:b3,'; then
+                SDL_GAMECONTROLLERCONFIG=$(printf '%s' "$SDL_GAMECONTROLLERCONFIG" | sed -e 's/,x:b2,/,x:__fnf_xy_swap__,/' -e 's/,y:b3,/,y:b2,/' -e 's/,x:__fnf_xy_swap__,/,x:b3,/')
+                export SDL_GAMECONTROLLERCONFIG
+                printf '[FNF] Normalized GO-Super X/Y layout for FNF\n'
+              fi
+            ;;
+          esac
+          if [ -n "\${SDL_GAMECONTROLLERCONFIG:-}" ]; then
+            printf '[FNF] SDL controller mapping: inherited\n'
+          elif [ -n "\${SDL_GAMECONTROLLERCONFIG_FILE:-}" ]; then
+            printf '[FNF] SDL controller mapping file: %s\n' "$SDL_GAMECONTROLLERCONFIG_FILE"
+          else
+            printf '[FNF] SDL controller mapping: not supplied by launcher\n'
+          fi
           if [ -n "${SDL_GAMECONTROLLERCONFIG:-}" ]; then
             printf '[FNF] SDL controller mapping: inherited\n'
           elif [ -n "${SDL_GAMECONTROLLERCONFIG_FILE:-}" ]; then

@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Apply only low-risk PortMaster runtime defaults to pinned FNF 0.8.6.
 
-This deliberately preserves upstream asset preloading and LoadingState behavior.
-The only changes disable verbose console/file tracing, which upstream documents
-as a substantial performance cost. Gameplay timing and input bindings remain
-unchanged. On square displays, only camGame expands; camHUD and the original
-logical gameplay layout remain fixed.
+Preserve upstream asset preloading and LoadingState behavior. Square displays use
+an actual square logical UI canvas while the stage camera crops the original
+16:9 world view. Camera blend buffers are allocated only when a fallback blend
+shader is really needed; player note effects are prewarmed to avoid first-hit spikes.
 """
 from pathlib import Path
 import sys
@@ -78,34 +77,274 @@ if "this.window.fullscreen = true;" not in source:
 
 project.write_text(source)
 
+# Give square KMSDRM displays a square logical canvas. The stage camera is
+# zoomed separately in PlayState so this does not expand the visible world.
+scale_mode = root / "source/funkin/ui/FullScreenScaleMode.hx"
+if not scale_mode.is_file():
+    raise SystemExit(f"Pinned FullScreenScaleMode.hx not found: {scale_mode}")
+source = scale_mode.read_text()
+scale_anchor = """    untyped FlxG.width = FlxG.initialWidth;
+    untyped FlxG.height = FlxG.initialHeight;
+
+    updateGameSize(Width, Height);"""
+scale_patch = """    untyped FlxG.width = FlxG.initialWidth;
+    untyped FlxG.height = FlxG.initialHeight;
+
+    #if PORTMASTER_SQUARE_VIEW
+    if (FlxG.stage != null && FlxG.stage.stageWidth == FlxG.stage.stageHeight)
+    {
+      untyped FlxG.height = FlxG.width;
+    }
+    #end
+
+    updateGameSize(Width, Height);"""
+if scale_patch not in source:
+    if source.count(scale_anchor) != 1:
+        raise SystemExit("Unexpected FullScreenScaleMode.hx: onMeasureInstant anchor is not unique.")
+    source = source.replace(scale_anchor, scale_patch, 1)
+if source.count(scale_patch) != 1:
+    raise SystemExit("Square logical canvas patch verification failed.")
+scale_mode.write_text(source)
+
 playstate = root / "source/funkin/play/PlayState.hx"
 if not playstate.is_file():
     raise SystemExit(f"Pinned FNF PlayState.hx not found: {playstate}")
 source = playstate.read_text()
 
-# Keep the 16:9 HUD overlay untouched. Expand only the stage/character camera
-# to a square viewport, revealing more world above and below the original
-# composition. The negative viewport Y cancels FullScreenScaleMode's centered
-# letterbox offset; FlxG.width/height are never changed.
-camera_anchor = "    camGame = new FunkinCamera('playStateCamGame');"
-camera_patch = """    #if PORTMASTER_SQUARE_VIEW
-    final isSquareDisplay:Bool = FlxG.stage.stageWidth == FlxG.stage.stageHeight;
-    final gameCameraHeight:Int = isSquareDisplay ? FlxG.width : FlxG.height;
-    final gameCameraY:Int = isSquareDisplay ? Std.int((FlxG.height - FlxG.width) / 2) : 0;
+cutout_anchor = """    camCutouts.setPosition((FlxG.width - FlxG.initialWidth) / 2, (FlxG.height - FlxG.initialHeight) / 2);
+    camCutouts.setSize(FlxG.initialWidth, FlxG.initialHeight);"""
+cutout_patch = """    #if PORTMASTER_SQUARE_VIEW
+    camCutouts.setPosition(0, 0);
+    camCutouts.setSize(FlxG.width, FlxG.height);
     #else
-    final gameCameraHeight:Int = FlxG.height;
-    final gameCameraY:Int = 0;
-    #end
-    camGame = new FunkinCamera('playStateCamGame', 0, gameCameraY, FlxG.width, gameCameraHeight);"""
-if camera_patch not in source:
-    if source.count(camera_anchor) != 1:
-        raise SystemExit("Unexpected PlayState.hx: game camera constructor anchor is not unique.")
-    source = source.replace(camera_anchor, camera_patch, 1)
-if source.count(camera_patch) != 1:
-    raise SystemExit("Square camera constructor patch verification failed.")
-if "camGame.setSize" in source or "camHUD.setSize" in source:
-    raise SystemExit("Square camera must be sized in the constructor so internal render targets match.")
+    camCutouts.setPosition((FlxG.width - FlxG.initialWidth) / 2, (FlxG.height - FlxG.initialHeight) / 2);
+    camCutouts.setSize(FlxG.initialWidth, FlxG.initialHeight);
+    #end"""
+if cutout_patch not in source:
+    if source.count(cutout_anchor) != 1:
+        raise SystemExit("Unexpected PlayState.hx: camera cutout anchor is not unique.")
+    source = source.replace(cutout_anchor, cutout_patch, 1)
+if source.count(cutout_patch) != 1:
+    raise SystemExit("Square cutout-camera patch verification failed.")
 
+zoom_anchor = """    currentCameraZoom = stageZoom;
+    FlxG.camera.zoom = currentCameraZoom;"""
+zoom_patch = """    currentCameraZoom = stageZoom;
+    #if PORTMASTER_SQUARE_VIEW
+    currentCameraZoom *= FlxG.height / FlxG.initialHeight;
+    #end
+    FlxG.camera.zoom = currentCameraZoom;"""
+if zoom_patch not in source:
+    if source.count(zoom_anchor) != 1:
+        raise SystemExit("Unexpected PlayState.hx: resetCameraZoom anchor is not unique.")
+    source = source.replace(zoom_anchor, zoom_patch, 1)
+if source.count(zoom_patch) != 1:
+    raise SystemExit("Square stage-camera zoom patch verification failed.")
+
+target_zoom_anchor = "    var targetZoom = zoom * (direct ? FlxCamera.defaultZoom : stageZoom);"
+target_zoom_patch = """    var targetZoom = zoom * (direct ? FlxCamera.defaultZoom : stageZoom);
+    #if PORTMASTER_SQUARE_VIEW
+    targetZoom *= FlxG.height / FlxG.initialHeight;
+    #end"""
+if target_zoom_patch not in source:
+    if source.count(target_zoom_anchor) != 1:
+        raise SystemExit("Unexpected PlayState.hx: camera zoom target anchor is not unique.")
+    source = source.replace(target_zoom_anchor, target_zoom_patch, 1)
+if source.count(target_zoom_patch) != 1:
+    raise SystemExit("Camera-event zoom multiplier patch verification failed.")
 playstate.write_text(source)
-print("PortMaster low-overhead defaults applied.")
-print("Square display: camGame expanded; camHUD and FlxG logical dimensions preserved.")
+
+# Avoid allocating three full-size intermediate render targets for every camera.
+# The fallback blend path creates them lazily only when a blend mode needs it.
+camera = root / "source/funkin/graphics/FunkinCamera.hx"
+if not camera.is_file():
+    raise SystemExit(f"Pinned FunkinCamera.hx not found: {camera}")
+source = camera.read_text()
+fields_anchor = """  var _blendRenderTexture:RenderTexture;
+  var _backgroundRenderTexture:RenderTexture;
+  var _cameraTexture:FixedBitmapData;"""
+fields_patch = """  var _blendRenderTexture:Null<RenderTexture> = null;
+  var _backgroundRenderTexture:Null<RenderTexture> = null;
+  var _cameraTexture:Null<FixedBitmapData> = null;"""
+if fields_patch not in source:
+    if source.count(fields_anchor) != 1:
+        raise SystemExit("Unexpected FunkinCamera.hx: render-target fields are not unique.")
+    source = source.replace(fields_anchor, fields_patch, 1)
+
+alloc_anchor = """    _backgroundRenderTexture = new RenderTexture(this.width, this.height);
+    _blendRenderTexture = new RenderTexture(this.width, this.height);
+
+    _cameraMatrix = new FlxMatrix();
+    _cameraTexture = FixedBitmapData.create(this.width, this.height);"""
+alloc_patch = """    _cameraMatrix = new FlxMatrix();"""
+if alloc_patch not in source:
+    if source.count(alloc_anchor) != 1:
+        raise SystemExit("Unexpected FunkinCamera.hx: eager render-target allocation block is not unique.")
+    source = source.replace(alloc_anchor, alloc_patch, 1)
+
+draw_anchor = "  override function drawPixels(?frame:FlxFrame"
+draw_patch = "  @:nullSafety(Off)\n  override function drawPixels(?frame:FlxFrame"
+if draw_patch not in source:
+    if source.count(draw_anchor) != 1:
+        raise SystemExit("Unexpected FunkinCamera.hx: drawPixels method anchor is not unique.")
+    source = source.replace(draw_anchor, draw_patch, 1)
+
+blend_anchor = """    if (shouldUseShader)
+    {
+      if (crossCameraBlending)"""
+blend_patch = """    if (shouldUseShader)
+    {
+      if (_cameraTexture == null) _cameraTexture = FixedBitmapData.create(this.width, this.height);
+      if (_blendRenderTexture == null) _blendRenderTexture = new RenderTexture(this.width, this.height);
+      if (_backgroundRenderTexture == null) _backgroundRenderTexture = new RenderTexture(this.width, this.height);
+
+      if (crossCameraBlending)"""
+if blend_patch not in source:
+    if source.count(blend_anchor) != 1:
+        raise SystemExit("Unexpected FunkinCamera.hx: shader fallback anchor is not unique.")
+    source = source.replace(blend_anchor, blend_patch, 1)
+
+destroy_anchor = """  override function destroy():Void
+  {
+    super.destroy();
+
+    _blendRenderTexture.destroy();
+    _backgroundRenderTexture.destroy();
+
+    _cameraTexture.dispose();
+  }"""
+destroy_patch = """  @:nullSafety(Off)
+  override function destroy():Void
+  {
+    super.destroy();
+
+    if (_blendRenderTexture != null) _blendRenderTexture.destroy();
+    if (_backgroundRenderTexture != null) _backgroundRenderTexture.destroy();
+    if (_cameraTexture != null) _cameraTexture.dispose();
+  }"""
+if destroy_patch not in source:
+    if source.count(destroy_anchor) != 1:
+        raise SystemExit("Unexpected FunkinCamera.hx: destroy method anchor is not unique.")
+    source = source.replace(destroy_anchor, destroy_patch, 1)
+if source.count(fields_patch) != 1 or source.count(blend_patch) != 1 or source.count(destroy_patch) != 1:
+    raise SystemExit("Lazy FunkinCamera buffer patch verification failed.")
+camera.write_text(source)
+
+# Prewarm the player's six splash slots and four hold-cover slots before the
+# first hit/hold. This avoids constructors and atlas setup during gameplay.
+strumline = root / "source/funkin/play/notes/Strumline.hx"
+if not strumline.is_file():
+    raise SystemExit(f"Pinned Strumline.hx not found: {strumline}")
+source = strumline.read_text()
+splash_anchor = """    this.noteSplashes.zIndex = 50;
+    this.add(this.noteSplashes);"""
+splash_patch = """    this.noteSplashes.zIndex = 50;
+    this.add(this.noteSplashes);
+
+    #if PORTMASTER_GLES2
+    if (isPlayer)
+    {
+      if (noteStyle.isNoteSplashEnabled())
+      {
+        for (_ in 0...NOTE_SPLASH_CAP)
+        {
+          var splash = new NoteSplash(noteStyle);
+          splash.kill();
+          this.noteSplashes.add(splash);
+        }
+      }
+      if (noteStyle.isHoldNoteCoverEnabled())
+      {
+        for (_ in 0...KEY_COUNT)
+        {
+          var cover = new NoteHoldCover(noteStyle);
+          cover.exists = false;
+          cover.active = false;
+          cover.visible = false;
+          this.noteHoldCovers.add(cover);
+        }
+      }
+    }
+    #end"""
+if splash_patch not in source:
+    if source.count(splash_anchor) != 1:
+        raise SystemExit("Unexpected Strumline.hx: note-effect pool anchor is not unique.")
+    source = source.replace(splash_anchor, splash_patch, 1)
+if source.count(splash_patch) != 1:
+    raise SystemExit("Player note-effect pool prewarm patch verification failed.")
+strumline.write_text(source)
+
+# Main menu already lays out its menu items from FlxG.height. Make its background
+# cover the expanded square canvas without distorting the source image.
+main_menu = root / "source/funkin/ui/mainmenu/MainMenuState.hx"
+if not main_menu.is_file():
+    raise SystemExit(f"Pinned MainMenuState.hx not found: {main_menu}")
+source = main_menu.read_text()
+menu_bg_anchor = """    bg.setGraphicSize(Std.int(FlxG.width * 1.2));
+    bg.updateHitbox();"""
+menu_bg_patch = """    bg.setGraphicSize(Std.int(FlxG.width * 1.2));
+    #if PORTMASTER_SQUARE_VIEW
+    if (FlxG.height > FlxG.initialHeight) bg.setGraphicSize(0, Std.int(FlxG.height * 1.2));
+    #end
+    bg.updateHitbox();"""
+if menu_bg_patch not in source:
+    if source.count(menu_bg_anchor) != 1:
+        raise SystemExit("Unexpected MainMenuState.hx: background scaling anchor is not unique.")
+    source = source.replace(menu_bg_anchor, menu_bg_patch, 1)
+if source.count(menu_bg_patch) != 1:
+    raise SystemExit("Main menu square background patch verification failed.")
+main_menu.write_text(source)
+
+# Center the original 16:9 results composition vertically on the square canvas.
+results = root / "source/funkin/play/ResultState.hx"
+if not results.is_file():
+    raise SystemExit(f"Pinned ResultState.hx not found: {results}")
+source = results.read_text()
+results_anchor = """    FlxG.cameras.setDefaultDrawTarget(cameraEverything, true);
+    this.camera = cameraEverything;"""
+results_patch = """    FlxG.cameras.setDefaultDrawTarget(cameraEverything, true);
+    this.camera = cameraEverything;
+
+    #if PORTMASTER_SQUARE_VIEW
+    final portmasterResultOffset:Float = (FlxG.height - FlxG.initialHeight) * 0.5;
+    cameraEverything.scroll.y = -portmasterResultOffset;
+    cameraScroll.scroll.y = -portmasterResultOffset;
+    #end"""
+if results_patch not in source:
+    if source.count(results_anchor) != 1:
+        raise SystemExit("Unexpected ResultState.hx: results camera setup anchor is not unique.")
+    source = source.replace(results_anchor, results_patch, 1)
+if source.count(results_patch) != 1:
+    raise SystemExit("Results vertical-centering patch verification failed.")
+results.write_text(source)
+
+# Keep the title-screen composition centered vertically on square displays.
+title = root / "source/funkin/ui/title/TitleState.hx"
+if not title.is_file():
+    raise SystemExit(f"Pinned TitleState.hx not found: {title}")
+source = title.read_text()
+title_anchor = """  function startIntro():Void
+  {
+    if (!initialized || FlxG.sound.music == null) playMenuMusic();"""
+title_patch = """  function startIntro():Void
+  {
+    #if PORTMASTER_SQUARE_VIEW
+    if (FlxG.height > FlxG.initialHeight)
+    {
+      FlxG.camera.scroll.y = -(FlxG.height - FlxG.initialHeight) * 0.5;
+    }
+    #end
+
+    if (!initialized || FlxG.sound.music == null) playMenuMusic();"""
+if title_patch not in source:
+    if source.count(title_anchor) != 1:
+        raise SystemExit("Unexpected TitleState.hx: startIntro anchor is not unique.")
+    source = source.replace(title_anchor, title_patch, 1)
+if source.count(title_patch) != 1:
+    raise SystemExit("Title-screen square centering patch verification failed.")
+title.write_text(source)
+
+print("PortMaster runtime defaults applied.")
+print("Square displays: square logical UI canvas; stage camera zoom-crops the 16:9 world.")
+print("Camera blend buffers are lazy; player note splash/hold-cover pools are prewarmed.")
+print("Title, main menu, and results layouts receive square-screen positioning.")
