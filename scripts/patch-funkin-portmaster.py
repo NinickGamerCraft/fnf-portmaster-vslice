@@ -154,6 +154,52 @@ if source.count(target_zoom_patch) != 1:
     raise SystemExit("Camera-event zoom multiplier patch verification failed.")
 playstate.write_text(source)
 
+# Reflow gameplay lanes to FNF's compact mobile arrangement on square handhelds.
+source = playstate.read_text()
+strum_anchor = """    #if mobile
+    if (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows && !ControlsHandler.hasExternalInputDevice)
+    {
+      initNoteHitbox();
+    }
+    #end"""
+strum_patch = """    #if mobile
+    if (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows && !ControlsHandler.hasExternalInputDevice)
+    {
+      initNoteHitbox();
+    }
+    #elseif PORTMASTER_SQUARE_VIEW
+    // FNF mobile-style lane arrangement; controller input is unchanged.
+    initNoteHitbox();
+    #end"""
+if strum_patch not in source:
+    if source.count(strum_anchor) != 1:
+        raise SystemExit("Unexpected PlayState.hx: mobile strumline layout anchor is not unique.")
+    source = source.replace(strum_anchor, strum_patch, 1)
+helper_anchor = "  #if mobile\\n  function initNoteHitbox()"
+helper_patch = "  #if (mobile || PORTMASTER_SQUARE_VIEW)\\n  function initNoteHitbox()"
+if helper_patch not in source:
+    if source.count(helper_anchor) != 1:
+        raise SystemExit("Unexpected PlayState.hx: mobile layout helper guard is not unique.")
+    source = source.replace(helper_anchor, helper_patch, 1)
+health_anchor = """    final isDownscroll:Bool = #if mobile (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows
+      && !ControlsHandler.hasExternalInputDevice)
+      || #end Preferences.downscroll;"""
+health_patch = """    final isDownscroll:Bool =
+    #if PORTMASTER_SQUARE_VIEW
+      true;
+    #else
+      #if mobile (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows
+        && !ControlsHandler.hasExternalInputDevice)
+        || #end Preferences.downscroll;
+    #end"""
+if health_patch not in source:
+    if source.count(health_anchor) != 2:
+        raise SystemExit("Unexpected PlayState.hx: expected two HUD downscroll expressions.")
+    source = source.replace(health_anchor, health_patch)
+if source.count(strum_patch) != 1 or source.count(helper_patch) != 1 or source.count(health_patch) != 2:
+    raise SystemExit("PortMaster mobile-style gameplay HUD patch verification failed.")
+playstate.write_text(source)
+
 # Avoid allocating three full-size intermediate render targets for every camera.
 # The fallback blend path creates them lazily only when a blend mode needs it.
 camera = root / "source/funkin/graphics/FunkinCamera.hx"
