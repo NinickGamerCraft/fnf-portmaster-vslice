@@ -30,6 +30,26 @@ patches = (
         '    addAssetLibrary("shared", shouldEmbed, shouldPreload);',
         '    addAssetLibrary("shared", shouldEmbed, true); // PortMaster: InitState.initialCache requires shared.',
     ),
+    (
+        """    if (isDesktop())
+    {
+      this.window.orientation = Orientation.LANDSCAPE;
+      this.window.fullscreen = false;
+      this.window.resizable = true;
+      this.window.vsync = false;
+    }""",
+        """    if (isDesktop())
+    {
+      this.window.orientation = Orientation.LANDSCAPE;
+      // PortMaster KMSDRM uses a fullscreen surface at the native display size.
+      this.window.fullscreen = true;
+      this.window.resizable = false;
+      this.window.borderless = true;
+      this.window.width = 0;
+      this.window.height = 0;
+      this.window.vsync = false;
+    }""",
+    ),
 )
 
 for original, replacement in patches:
@@ -52,6 +72,12 @@ if "FEATURE_DEBUG_FILE_LOGGING.apply(this, FEATURE_DEBUG_FUNCTIONS.isEnabled(thi
     raise SystemExit("Debug file logging policy was not replaced.")
 if '    addAssetLibrary("shared", shouldEmbed, true); // PortMaster: InitState.initialCache requires shared.' not in source:
     raise SystemExit("The shared asset library must remain preloaded for InitState.initialCache.")
+if "this.window.fullscreen = false;" in source:
+    raise SystemExit("PortMaster desktop fullscreen override was not applied.")
+if source.index("this.window.width = 0;") < source.index("this.window.width = 1280;"):
+    raise SystemExit("Native fullscreen width must override the 1280px desktop default.")
+if source.index("this.window.height = 0;") < source.index("this.window.height = 720;"):
+    raise SystemExit("Native fullscreen height must override the 720px desktop default.")
 if "PRELOAD_ALL.apply(this, !isWeb());" not in source:
     raise SystemExit("Unexpected upstream PRELOAD_ALL policy; refusing async loading patch.")
 
