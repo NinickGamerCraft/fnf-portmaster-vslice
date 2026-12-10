@@ -1,0 +1,42 @@
+#!/bin/bash
+XDG_DATA_HOME=${XDG_DATA_HOME:-$HOME/.local/share}
+
+if [ -d "/opt/system/Tools/PortMaster/" ]; then
+  controlfolder="/opt/system/Tools/PortMaster"
+elif [ -d "/opt/tools/PortMaster/" ]; then
+  controlfolder="/opt/tools/PortMaster"
+elif [ -d "$XDG_DATA_HOME/PortMaster/" ]; then
+  controlfolder="$XDG_DATA_HOME/PortMaster"
+else
+  controlfolder="/roms/ports/PortMaster"
+fi
+
+source "$controlfolder/control.txt"
+[ -f "${controlfolder}/mod_${CFW_NAME}.txt" ] && source "${controlfolder}/mod_${CFW_NAME}.txt"
+get_controls
+
+GAMEDIR="/$directory/ports/fnfslice"
+GAME_DIR="$GAMEDIR/fnfslice"
+CONFDIR="$GAME_DIR/conf"
+mkdir -p "$CONFDIR"
+
+if [ ! -d "$GAME_DIR/assets" ]; then
+  echo "Missing official FNF assets. Copy the 0.8.6 Linux assets folder into:"
+  echo "$GAME_DIR/assets"
+  pm_finish
+  exit 1
+fi
+
+cd "$GAME_DIR" || {
+  pm_finish
+  exit 1
+}
+
+export XDG_DATA_HOME="$CONFDIR"
+export XDG_CONFIG_HOME="$CONFDIR"
+export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
+
+pm_platform_helper "$GAME_DIR/Funkin"
+./run_fnf.sh
+
+pm_finish

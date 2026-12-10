@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./Friday Night Funkin' V-Slice.sh</path>
+    <name>Friday Night Funkin' V-Slice</name>
+    <desc>Rhythm-game battles in the native V-Slice 0.8.6 ARM64 PortMaster build. Requires the official game assets.</desc>
+    <developer>The Funkin' Crew Inc.</developer>
+    <genre>rhythm</genre>
+    <image>./fnfslice/assets/preload/images/logoBumpin.png</image>
+  </game>
+</gameList>

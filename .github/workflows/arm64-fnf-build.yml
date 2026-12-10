@@ -80,8 +80,8 @@ jobs:
           path: portmaster
           persist-credentials: false
 
-# Camera dimensions are passed to FunkinCamera's constructor so its render targets match.
-# The project patch also forces KMSDRM fullscreen after the desktop 1280x720 defaults.
+# Square displays use a square logical UI canvas and a separately zoomed stage camera.
+# HUD/menu cameras reflow on that canvas; the stage camera preserves the original 16:9 vertical world view.
       - name: Apply safe PortMaster runtime defaults
         working-directory: upstream
         run: |
@@ -94,7 +94,7 @@ jobs:
           test "$(uname -m)" = "aarch64"
           sudo apt-get update
           sudo apt-get install -y \
-            build-essential cmake ninja-build git curl ca-certificates file neko \
+            build-essential cmake ninja-build git curl ca-certificates file neko zip \
             libgl1-mesa-dev libglu1-mesa-dev \
             libasound2-dev libx11-dev libxext-dev libxi-dev \
             libxrandr-dev libxinerama-dev libpulse-dev \
@@ -409,6 +409,8 @@ jobs:
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
           echo "controller_mapping=GO-Super X/Y normalized in SDL environment and mapping file" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
+          echo "portmaster_title=Friday Night Funkin' V-Slice" >> "$PKG/PORTMASTER_BUILD_INFO.txt"
+          echo "portmaster_launcher=Friday Night Funkin' V-Slice.sh" >> "$PKG/PORTMASTER_BUILD_INFO.txt"
 
           L=/lib/aarch64-linux-gnu
           for f in libc.so.6 libm.so.6 libdl.so.2 libpthread.so.0 librt.so.1 \
@@ -433,9 +435,9 @@ jobs:
           printf '[FNF] SDL_VIDEODRIVER=%s\n' "$SDL_VIDEODRIVER"
           # PortMaster may provide the GO-Super mapping through either SDL variable.
           # FNF expects the opposite X/Y face-button order for this device layout.
-          if [ -n "\${SDL_GAMECONTROLLERCONFIG_FILE:-}" ] && [ -f "$SDL_GAMECONTROLLERCONFIG_FILE" ]; then
+          if [ -n "${SDL_GAMECONTROLLERCONFIG_FILE:-}" ] && [ -f "$SDL_GAMECONTROLLERCONFIG_FILE" ]; then
             if grep -q '^190000004b4800000011000000010000,.*x:b2,y:b3' "$SDL_GAMECONTROLLERCONFIG_FILE"; then
-              fnf_mapping_file="\${TMPDIR:-/tmp}/fnf-gamecontrollerdb-$.txt"
+              fnf_mapping_file="$(mktemp "${TMPDIR:-/tmp}/fnf-gamecontrollerdb.XXXXXX")"
               sed '/^190000004b4800000011000000010000,/s/,x:b2,/,x:__fnf_xy_swap__,/; /^190000004b4800000011000000010000,/s/,y:b3,/,y:b2,/; /^190000004b4800000011000000010000,/s/,x:__fnf_xy_swap__,/,x:b3,/' "$SDL_GAMECONTROLLERCONFIG_FILE" > "$fnf_mapping_file"
               if grep -q '^190000004b4800000011000000010000,.*x:b3,y:b2' "$fnf_mapping_file"; then
                 export SDL_GAMECONTROLLERCONFIG_FILE="$fnf_mapping_file"
@@ -445,7 +447,7 @@ jobs:
               fi
             fi
           fi
-          case "\${SDL_GAMECONTROLLERCONFIG:-}" in
+          case "${SDL_GAMECONTROLLERCONFIG:-}" in
             190000004b4800000011000000010000,*)
               if printf '%s' "$SDL_GAMECONTROLLERCONFIG" | grep -q ',x:b2,' &&
                  printf '%s' "$SDL_GAMECONTROLLERCONFIG" | grep -q ',y:b3,'; then
@@ -455,13 +457,6 @@ jobs:
               fi
             ;;
           esac
-          if [ -n "\${SDL_GAMECONTROLLERCONFIG:-}" ]; then
-            printf '[FNF] SDL controller mapping: inherited\n'
-          elif [ -n "\${SDL_GAMECONTROLLERCONFIG_FILE:-}" ]; then
-            printf '[FNF] SDL controller mapping file: %s\n' "$SDL_GAMECONTROLLERCONFIG_FILE"
-          else
-            printf '[FNF] SDL controller mapping: not supplied by launcher\n'
-          fi
           if [ -n "${SDL_GAMECONTROLLERCONFIG:-}" ]; then
             printf '[FNF] SDL controller mapping: inherited\n'
           elif [ -n "${SDL_GAMECONTROLLERCONFIG_FILE:-}" ]; then
@@ -488,15 +483,29 @@ jobs:
           Ubuntu 24.04 (LGPL); source: https://packages.ubuntu.com
           EOS
           chmod +x "$PKG/run_fnf.sh" "$PKG/Funkin" "$PKG/ld-aarch64.so" "$PKG/glibc/ld-linux-aarch64.so.1"
+          sh -n "$PKG/run_fnf.sh"
           du -sh "$PKG"
           tar -C "$RUNNER_TEMP/pkg" -czf fnf-0.8.6-linux-arm64-bundled.tar.gz fnf
           ls -la fnf-0.8.6-linux-arm64-bundled.tar.gz
+
+          # Assemble a local PortMaster package. Official game assets stay user-supplied.
+          PORT="$RUNNER_TEMP/pkg/port/fnfslice"
+          mkdir -p "$PORT/fnfslice"
+          cp -a "$PKG/." "$PORT/fnfslice/"
+          cp -a "$GITHUB_WORKSPACE/port/fnfslice/." "$PORT/"
+          chmod +x "$PORT/Friday Night Funkin' V-Slice.sh"
+          bash -n "$PORT/Friday Night Funkin' V-Slice.sh"
+          test -f "$PORT/fnfslice/Funkin"
+          (cd "$PORT" && zip -qr "$GITHUB_WORKSPACE/fnfslice.zip" .)
+          ls -lh "$GITHUB_WORKSPACE/fnfslice.zip"
 
       - name: Upload package (without assets)
         uses: actions/upload-artifact@v4
         with:
           name: fnf-0.8.6-linux-arm64-bundled
-          path: fnf-0.8.6-linux-arm64-bundled.tar.gz
+          path: |
+            fnf-0.8.6-linux-arm64-bundled.tar.gz
+            fnfslice.zip
           if-no-files-found: error
           retention-days: 7
 

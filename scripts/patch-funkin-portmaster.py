@@ -309,6 +309,8 @@ results_patch = """    FlxG.cameras.setDefaultDrawTarget(cameraEverything, true)
     final portmasterResultOffset:Float = (FlxG.height - FlxG.initialHeight) * 0.5;
     cameraEverything.scroll.y = -portmasterResultOffset;
     cameraScroll.scroll.y = -portmasterResultOffset;
+    clearPercentSmall.scrollFactor.set();
+    rankBg.scrollFactor.set();
     #end"""
 if results_patch not in source:
     if source.count(results_anchor) != 1:
@@ -318,33 +320,38 @@ if source.count(results_patch) != 1:
     raise SystemExit("Results vertical-centering patch verification failed.")
 results.write_text(source)
 
-# Keep the title-screen composition centered vertically on square displays.
+# Shift only the fixed title logo and character artwork. Elements positioned
+# relative to FlxG.height (such as the prompt text) already adapt to the square UI.
 title = root / "source/funkin/ui/title/TitleState.hx"
 if not title.is_file():
     raise SystemExit(f"Pinned TitleState.hx not found: {title}")
 source = title.read_text()
-title_anchor = """  function startIntro():Void
-  {
-    if (!initialized || FlxG.sound.music == null) playMenuMusic();"""
-title_patch = """  function startIntro():Void
-  {
+title_logo_anchor = """    gfDance.shader = swagShader.shader;
+
+    add(logoBl);
+    add(gfDance);"""
+title_logo_patch = """    gfDance.shader = swagShader.shader;
+
     #if PORTMASTER_SQUARE_VIEW
     if (FlxG.height > FlxG.initialHeight)
     {
-      FlxG.camera.scroll.y = -(FlxG.height - FlxG.initialHeight) * 0.5;
+      final portmasterTitleYOffset:Float = (FlxG.height - FlxG.initialHeight) * 0.5;
+      logoBl.y += portmasterTitleYOffset;
+      gfDance.y += portmasterTitleYOffset;
     }
     #end
 
-    if (!initialized || FlxG.sound.music == null) playMenuMusic();"""
-if title_patch not in source:
-    if source.count(title_anchor) != 1:
-        raise SystemExit("Unexpected TitleState.hx: startIntro anchor is not unique.")
-    source = source.replace(title_anchor, title_patch, 1)
-if source.count(title_patch) != 1:
-    raise SystemExit("Title-screen square centering patch verification failed.")
+    add(logoBl);
+    add(gfDance);"""
+if title_logo_patch not in source:
+    if source.count(title_logo_anchor) != 1:
+        raise SystemExit("Unexpected TitleState.hx: logo/GF positioning anchor is not unique.")
+    source = source.replace(title_logo_anchor, title_logo_patch, 1)
+if source.count(title_logo_patch) != 1:
+    raise SystemExit("Title artwork square-positioning patch verification failed.")
 title.write_text(source)
 
 print("PortMaster runtime defaults applied.")
 print("Square displays: square logical UI canvas; stage camera zoom-crops the 16:9 world.")
 print("Camera blend buffers are lazy; player note splash/hold-cover pools are prewarmed.")
-print("Title, main menu, and results layouts receive square-screen positioning.")
+print("Title artwork, main menu background, and results composition receive square-screen positioning.")

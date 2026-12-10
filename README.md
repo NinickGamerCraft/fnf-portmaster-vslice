@@ -1,46 +1,29 @@
-# FNF PortMaster V-Slice
+# Friday Night Funkin' V-Slice — PortMaster ARM64
 
-An experimental native ARM64 porting project targeting PortMaster handheld devices, beginning with the R36T Max.
+Experimental native ARM64 build of Friday Night Funkin' V-Slice 0.8.6 for Linux handhelds, initially targeting the R36T Max / ArkOS with KMSDRM and GLES2.
 
-## Upstream base
+## Packages
 
-- Game: Friday Night Funkin' 0.8.6
-- Upstream repository: https://github.com/FunkinCrew/Funkin
-- Pinned upstream revision: `ee9d492`
-- Engine/toolchain: Haxe, HaxeFlixel, Lime, and HXCPP
+The GitHub Actions artifact contains:
 
-The upstream source is the engine baseline. The existing PortMaster LÖVE-based port is reference material for device integration only; it is not the target engine.
+- `fnf-0.8.6-linux-arm64-bundled.tar.gz`: raw game runtime folder.
+- `fnfslice.zip`: local PortMaster package with the launcher name **Friday Night Funkin' V-Slice** and EmulationStation metadata.
 
-## Target device
+The game assets are proprietary and are intentionally not redistributed. Copy the `assets` directory from your own official FNF 0.8.6 Linux release into `fnfslice/fnfslice/assets` after installing the PortMaster package.
 
-The initial test device is an R36T Max with:
+The EmulationStation image path points to `fnfslice/assets/preload/images/logoBumpin.png`, so the official logo appears after the user-supplied assets are present. The PortMaster package does not bundle a screenshot or proprietary artwork and is not an official PortMaster repository submission.
 
-- Linux userspace on AArch64
-- Rockchip RK3326 SoC
-- Mali-G31 GPU family
-- PortMaster environment
+## Display layout
 
-Hardware and runtime compatibility must be verified during development. A successful ARM64 build alone does not guarantee graphics, audio, input, or performance compatibility.
+On a square KMSDRM display, the game uses a square logical canvas for menus, HUD and results. The gameplay camera is handled separately: it zooms into the original 16:9 world view instead of exposing extra stage space at the bottom. The UI is not stretched to fill the square; layout positions are recalculated against the square canvas.
 
-## Build strategy
+## Performance and compatibility
 
-Build and test on GitHub Actions using a native Linux ARM64 hosted runner. This avoids requiring a Linux installation on the developer's Windows PC and avoids relying on x86_64 emulation for the target binary.
+- Upstream asset preloading remains enabled. The experimental asynchronous preload branch was not merged because its results-screen loading regression has not been ruled out.
+- Trace and debug-file logging are disabled.
+- FunkinCamera's expensive blend-fallback render buffers are allocated lazily.
+- Player note-splash and hold-cover pools are prewarmed to reduce first-hit allocation spikes.
+- The GO-Super SDL mapping is normalized for the X/Y face-button order used by this build.
+- Native video playback/cutscenes remain disabled because the PortMaster runtime does not provide the upstream VLC dependency.
 
-The first workflow, **ARM64 Runner Check**, verifies the runner architecture and native C/C++ build tools. It does not yet compile the game.
-
-## Planned milestones
-
-1. Verify the native ARM64 CI environment.
-2. Pin and prepare the upstream 0.8.6 source and its required dependencies.
-3. Build a minimal native ARM64 executable.
-4. Integrate PortMaster startup, controls, display, and audio.
-5. Validate Polymod mod loading and package the port.
-6. Test and optimize on the R36T Max.
-
-## Licensing and assets
-
-This repository does not redistribute upstream game assets. Review the upstream license and asset-specific terms before downloading, modifying, or packaging proprietary content. Any eventual PortMaster release must respect the applicable licenses and distribution permissions.
-
-## Status
-
-Early development — CI architecture validation.
+The CI build verifies the ARM64 binaries and launcher syntax. It cannot replace a visual/runtime test on the handheld; the square layout and performance changes still need an on-device confirmation.
