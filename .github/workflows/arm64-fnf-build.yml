@@ -386,39 +386,27 @@ jobs:
 
           cat > "$PKG/run_fnf.sh" <<'EOS'
           #!/bin/bash
-          set -u
           D="$(cd "$(dirname "$0")" && pwd)"
           cd "$D"
 
-          # Match the official PortMaster launcher's controller setup before SDL starts.
-          XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
-          if [ -d "/opt/system/Tools/PortMaster" ]; then
-            controlfolder="/opt/system/Tools/PortMaster"
-          elif [ -d "/opt/tools/PortMaster" ]; then
-            controlfolder="/opt/tools/PortMaster"
-          elif [ -d "$XDG_DATA_HOME/PortMaster" ]; then
-            controlfolder="$XDG_DATA_HOME/PortMaster"
+          # PortMaster's outer launcher already sources control.txt and calls
+          # get_controls. Reuse its exported SDL mapping instead of sourcing it
+          # again here (the PortMaster scripts intentionally use optional vars).
+          if [ -n "${SDL_GAMECONTROLLERCONFIG:-}" ]; then
+            echo "[FNF] Inherited PortMaster SDL controller mapping."
           else
-            controlfolder="/roms/ports/PortMaster"
-          fi
-          if [ -f "$controlfolder/control.txt" ]; then
-            source "$controlfolder/control.txt"
-            [ ! -f "$controlfolder/mod_${CFW_NAME:-}.txt" ] || source "$controlfolder/mod_${CFW_NAME}.txt"
-            if declare -F get_controls >/dev/null 2>&1; then get_controls; fi
-            if [ -n "${sdl_controllerconfig:-}" ]; then
-              export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
-              echo "[FNF] PortMaster SDL controller mapping loaded."
-            else
-              echo "[FNF] PortMaster supplied no SDL mapping; using SDL defaults."
-            fi
-          else
-            echo "[FNF] PortMaster control.txt not found; using SDL defaults."
+            echo "[FNF] No inherited SDL mapping; using SDL defaults."
           fi
 
           export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-kmsdrm}"
           echo "[FNF] SDL_VIDEODRIVER=$SDL_VIDEODRIVER"
           exec "$D/ld-aarch64.so" --library-path "$D/glibc" "$D/Funkin" "$@"
           EOS
+          bash -n "$PKG/run_fnf.sh"
+          if grep -qE 'source .*control\.txt|get_controls|set -u' "$PKG/run_fnf.sh"; then
+            echo "::error::run_fnf.sh must not reinitialize PortMaster controls or enable nounset."
+            exit 1
+          fi
           cat > "$PKG/README_ASSETS.txt" <<'EOS'
           This package intentionally contains NO game assets.
           Copy the "assets" folder from the official Friday Night Funkin' 0.8.6 release
