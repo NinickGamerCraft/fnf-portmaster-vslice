@@ -24,6 +24,62 @@ if "FEATURE_DEBUG_FILE_LOGGING.apply(this, FEATURE_DEBUG_FUNCTIONS.isEnabled(thi
     raise SystemExit("Unexpected debug file logging policy; refusing patch.")
 project.write_text(source)
 
+# Avoid synchronously decoding and uploading every UI PNG during boot on handheld GPUs.
+# The UI assets remain available through OpenFL's normal lazy asset loading.
+memory = root / "source/funkin/FunkinMemory.hx"
+if not memory.is_file():
+    raise SystemExit("Pinned FNF FunkinMemory.hx not found.")
+source = memory.read_text()
+loop = """    var allImages:Array<String> = Assets.list();
+
+    for (file in allImages)
+    {
+      if (!(file.endsWith('.png') #if FEATURE_COMPRESSED_TEXTURES || file.endsWith('.astc') #end)
+        || file.contains('chart-editor')
+        || !file.contains('ui/'))
+      {
+        continue;
+      }
+
+      file = file.replace(' ', ''); // Handle stray spaces.
+
+      if (file.contains('shared') || Assets.exists('shared:$file', AssetType.IMAGE))
+      {
+        file = 'shared:$file';
+      }
+      permanentCacheTexture(file);
+    }
+"""
+lazy = """    #if !PORTMASTER_GLES2
+    var allImages:Array<String> = Assets.list();
+
+    for (file in allImages)
+    {
+      if (!(file.endsWith('.png') #if FEATURE_COMPRESSED_TEXTURES || file.endsWith('.astc') #end)
+        || file.contains('chart-editor')
+        || !file.contains('ui/'))
+      {
+        continue;
+      }
+
+      file = file.replace(' ', ''); // Handle stray spaces.
+
+      if (file.contains('shared') || Assets.exists('shared:$file', AssetType.IMAGE))
+      {
+        file = 'shared:$file';
+      }
+      permanentCacheTexture(file);
+    }
+    #end
+"""
+if lazy not in source:
+    if source.count(loop) != 1:
+        raise SystemExit("Unexpected FunkinMemory.hx: bulk UI cache block is not unique.")
+    source = source.replace(loop, lazy, 1)
+if source.count(lazy) != 1:
+    raise SystemExit("Bulk UI cache optimization verification failed.")
+memory.write_text(source)
+
 # NO_PRELOAD_ALL makes LoadingState asynchronously load song audio and the
 # shared/stage libraries before entering PlayState. Upstream's async branch
 # omitted note-style pre-caching, so restore it while the loading screen is up.
