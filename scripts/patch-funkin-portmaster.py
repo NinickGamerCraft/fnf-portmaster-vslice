@@ -168,19 +168,36 @@ strum_patch = """    #if mobile
       initNoteHitbox();
     }
     #elseif PORTMASTER_SQUARE_VIEW
-    // FNF mobile-style lane arrangement; controller input is unchanged.
-    initNoteHitbox();
+    // Use only the mobile strumline geometry; do not compile touch-only pause/hitbox code.
+    initPortMasterStrumlineLayout();
     #end"""
 if strum_patch not in source:
     if source.count(strum_anchor) != 1:
         raise SystemExit("Unexpected PlayState.hx: mobile strumline layout anchor is not unique.")
     source = source.replace(strum_anchor, strum_patch, 1)
 helper_anchor = "  #if mobile\n  function initNoteHitbox()"
-helper_patch = "  #if (mobile || PORTMASTER_SQUARE_VIEW)\n  function initNoteHitbox()"
-if helper_patch not in source:
+portmaster_helper_patch = """  #if PORTMASTER_SQUARE_VIEW
+  function initPortMasterStrumlineLayout():Void
+  {
+    // Match the official mobile lane scale/spacing without importing its
+    // touch controls, pause button, or mobile-only hitbox state.
+    final amplification:Float = (FlxG.width / FlxG.height) / (FlxG.initialWidth / FlxG.initialHeight);
+    final playerStrumlineScale:Float = ((FlxG.height / FlxG.width) * 1.95) * amplification;
+    final playerNoteSpacing:Float = ((FlxG.height / FlxG.width) * 2.8) * amplification;
+
+    playerStrumline.strumlineScale.set(playerStrumlineScale, playerStrumlineScale);
+    playerStrumline.setNoteSpacing(playerNoteSpacing);
+    playerStrumline.x = (FlxG.width - playerStrumline.width) / 2 + Constants.STRUMLINE_X_OFFSET;
+    playerStrumline.y = (FlxG.height - playerStrumline.height) * 0.95 - Constants.STRUMLINE_Y_OFFSET;
+  }
+  #end
+
+  #if mobile
+  function initNoteHitbox()"""
+if portmaster_helper_patch not in source:
     if source.count(helper_anchor) != 1:
-        raise SystemExit("Unexpected PlayState.hx: mobile layout helper guard is not unique.")
-    source = source.replace(helper_anchor, helper_patch, 1)
+        raise SystemExit("Unexpected PlayState.hx: mobile layout helper anchor is not unique.")
+    source = source.replace(helper_anchor, portmaster_helper_patch, 1)
 health_anchor_1 = """    final isDownscroll:Bool = #if mobile (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows
       && !ControlsHandler.hasExternalInputDevice)
       || #end Preferences.downscroll;"""
@@ -208,7 +225,7 @@ if health_patch_1 not in source or health_patch_2 not in source:
         raise SystemExit("Unexpected PlayState.hx: HUD downscroll expressions changed.")
     source = source.replace(health_anchor_1, health_patch_1, 1)
     source = source.replace(health_anchor_2, health_patch_2, 1)
-if source.count(strum_patch) != 1 or source.count(helper_patch) != 1 or source.count(health_patch_1) != 1 or source.count(health_patch_2) != 1:
+if source.count(strum_patch) != 1 or source.count(portmaster_helper_patch) != 1 or source.count(helper_anchor) != 1 or source.count(health_patch_1) != 1 or source.count(health_patch_2) != 1:
     raise SystemExit("PortMaster mobile-style gameplay HUD patch verification failed.")
 playstate.write_text(source)
 
