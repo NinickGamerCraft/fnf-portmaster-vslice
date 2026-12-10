@@ -362,6 +362,10 @@ jobs:
           #!/bin/sh
           D="$(cd "$(dirname "$0")" && pwd)"
           cd "$D"
+          # PortMaster handhelds normally expose KMSDRM, not X11 or Wayland.
+          # Respect an explicit caller override, otherwise select the real console backend.
+          export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-kmsdrm}"
+          printf '[FNF] SDL_VIDEODRIVER=%s\\n' "$SDL_VIDEODRIVER"
           # Only the bundled glibc is forced; every other library is resolved through the
           # system's /etc/ld.so.cache exactly like a native process (so the console's own
           # Mali driver in /usr/local/lib/aarch64-linux-gnu is picked, not the generic one).
