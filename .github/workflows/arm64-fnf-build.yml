@@ -401,6 +401,10 @@ jobs:
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
           echo "runtime_tweaks=trace disabled; shared preloaded; asynchronous song/stage loading; videos check guarded" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
+          echo "display_mode=native fullscreen on KMSDRM" \
+            >> "$PKG/PORTMASTER_BUILD_INFO.txt"
+          echo "controller_mapping=GO-Super X/Y normalized in both SDL environment and mapping file" \
+            >> "$PKG/PORTMASTER_BUILD_INFO.txt"
           echo "controller_mapping=GO-Super X/Y normalized for FNF layout when PortMaster mapping is inherited" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
           echo "build_dependencies=hxvlc skipped because video playback is disabled" \
@@ -427,6 +431,24 @@ jobs:
           # Respect an explicit caller override, otherwise select the real console backend.
           export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-kmsdrm}"
           printf '[FNF] SDL_VIDEODRIVER=%s\n' "$SDL_VIDEODRIVER"
+          # PortMaster exports both the selected mapping and its backing DB file.
+          # Normalize both so SDL cannot reload the original X/Y order from the file.
+          if [ -n "${SDL_GAMECONTROLLERCONFIG_FILE:-}" ] && [ -f "$SDL_GAMECONTROLLERCONFIG_FILE" ]; then
+            if grep -q '^190000004b4800000011000000010000,.*x:b2,y:b3' "$SDL_GAMECONTROLLERCONFIG_FILE"; then
+              fnf_mapping_file="${TMPDIR:-/tmp}/fnf-gamecontrollerdb-$.txt"
+              sed '/^190000004b4800000011000000010000,/{
+                s/,x:b2,/,x:__fnf_xy_swap__,/
+                s/,y:b3,/,y:b2,/
+                s/,x:__fnf_xy_swap__,/,x:b3,/
+              }' "$SDL_GAMECONTROLLERCONFIG_FILE" > "$fnf_mapping_file"
+              if grep -q '^190000004b4800000011000000010000,.*x:b3,y:b2' "$fnf_mapping_file"; then
+                export SDL_GAMECONTROLLERCONFIG_FILE="$fnf_mapping_file"
+                printf '[FNF] Normalized GO-Super mapping file: %s\\n' "$SDL_GAMECONTROLLERCONFIG_FILE"
+              else
+                rm -f "$fnf_mapping_file"
+              fi
+            fi
+          fi
           case "${SDL_GAMECONTROLLERCONFIG:-}" in
             190000004b4800000011000000010000,*)
               if printf '%s' "$SDL_GAMECONTROLLERCONFIG" | grep -q ',x:b2,' &&
@@ -482,6 +504,26 @@ jobs:
             -e 's/,x:__fnf_xy_swap__,/,x:b3,/')
           expected='190000004b4800000011000000010000,GO-Super Gamepad,a:b1,b:b0,x:b3,y:b2,platform:Linux,'
           test "$actual" = "$expected"
+
+      - name: Verify GO-Super X/Y normalization
+        run: |
+          set -euxo pipefail
+          mapping='190000004b4800000011000000010000,GO-Super Gamepad,a:b1,b:b0,x:b2,y:b3,platform:Linux,'
+          actual=$(printf '%s' "$mapping" | sed \\
+            -e 's/,x:b2,/,x:__fnf_xy_swap__,/' \\
+            -e 's/,y:b3,/,y:b2,/' \\
+            -e 's/,x:__fnf_xy_swap__,/,x:b3,/')
+          expected='190000004b4800000011000000010000,GO-Super Gamepad,a:b1,b:b0,x:b3,y:b2,platform:Linux,'
+          test "$actual" = "$expected"
+          tmp=$(mktemp)
+          printf '%s\\n' "$mapping" > "$tmp"
+          sed '/^190000004b4800000011000000010000,/{
+            s/,x:b2,/,x:__fnf_xy_swap__,/
+            s/,y:b3,/,y:b2,/
+            s/,x:__fnf_xy_swap__,/,x:b3,/
+          }' "$tmp" > "$tmp.out"
+          test "$(cat "$tmp.out")" = "$expected"
+          rm -f "$tmp" "$tmp.out"
 
       - name: Upload package (without assets)
         uses: actions/upload-artifact@v4
