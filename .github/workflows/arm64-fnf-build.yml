@@ -405,6 +405,8 @@ jobs:
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
           echo "controller_mapping=GO-Super X/Y normalized in both SDL environment and mapping file" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
+          echo "gameplay_optimization=prewarm six note splashes and four hold covers on player strumline" \
+            >> "$PKG/PORTMASTER_BUILD_INFO.txt"
           echo "controller_mapping=GO-Super X/Y normalized for FNF layout when PortMaster mapping is inherited" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
           echo "build_dependencies=hxvlc skipped because video playback is disabled" \
