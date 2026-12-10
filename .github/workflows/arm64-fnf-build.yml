@@ -162,6 +162,21 @@ jobs:
         timeout-minutes: 25
         run: |
           set -euxo pipefail
+          cp hmm.json /tmp/ci-logs/hmm.json.original
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("hmm.json")
+          data = json.loads(path.read_text())
+          dependencies = data.get("dependencies", [])
+          skipped = [item for item in dependencies if item.get("name") == "hxvlc"]
+          if len(skipped) != 1:
+              raise SystemExit(f"Expected exactly one hxvlc dependency, found {len(skipped)}")
+          data["dependencies"] = [item for item in dependencies if item.get("name") != "hxvlc"]
+          path.write_text(json.dumps(data, indent=2) + "\n")
+          print("Skipped hxvlc: this PortMaster target builds with NO_FEATURE_VIDEO_PLAYBACK.")
+          PY
           {
             haxelib run hmm install
             haxelib dev hxcpp "$RUNNER_TEMP/hxcpp"
@@ -386,6 +401,10 @@ jobs:
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
           echo "runtime_tweaks=trace disabled; shared preloaded; asynchronous song/stage loading; videos check guarded" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
+          echo "controller_mapping=GO-Super X/Y normalized for FNF layout when PortMaster mapping is inherited" \
+            >> "$PKG/PORTMASTER_BUILD_INFO.txt"
+          echo "build_dependencies=hxvlc skipped because video playback is disabled" \
+            >> "$PKG/PORTMASTER_BUILD_INFO.txt"
 
           L=/lib/aarch64-linux-gnu
           for f in libc.so.6 libm.so.6 libdl.so.2 libpthread.so.0 librt.so.1 \
@@ -408,6 +427,20 @@ jobs:
           # Respect an explicit caller override, otherwise select the real console backend.
           export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-kmsdrm}"
           printf '[FNF] SDL_VIDEODRIVER=%s\n' "$SDL_VIDEODRIVER"
+          case "${SDL_GAMECONTROLLERCONFIG:-}" in
+            190000004b4800000011000000010000,*)
+              if printf '%s' "$SDL_GAMECONTROLLERCONFIG" | grep -q ',x:b2,' &&
+                 printf '%s' "$SDL_GAMECONTROLLERCONFIG" | grep -q ',y:b3,'; then
+                SDL_GAMECONTROLLERCONFIG=$(printf '%s' "$SDL_GAMECONTROLLERCONFIG" | sed \\
+                  -e 's/,x:b2,/,x:__fnf_xy_swap__,/' \\
+                  -e 's/,y:b3,/,y:b2,/' \\
+                  -e 's/,x:__fnf_xy_swap__,/,x:b3,/')
+                export SDL_GAMECONTROLLERCONFIG
+                printf '[FNF] Normalized GO-Super X/Y layout for FNF\n'
+              fi
+            ;;
+          esac
+
           if [ -n "${SDL_GAMECONTROLLERCONFIG:-}" ]; then
             printf '[FNF] SDL controller mapping: inherited\n'
           elif [ -n "${SDL_GAMECONTROLLERCONFIG_FILE:-}" ]; then
@@ -434,9 +467,21 @@ jobs:
           Ubuntu 24.04 (LGPL); source: https://packages.ubuntu.com
           EOS
           chmod +x "$PKG/run_fnf.sh" "$PKG/Funkin" "$PKG/ld-aarch64.so" "$PKG/glibc/ld-linux-aarch64.so.1"
+          sh -n "$PKG/run_fnf.sh"
           du -sh "$PKG"
           tar -C "$RUNNER_TEMP/pkg" -czf fnf-0.8.6-linux-arm64-bundled.tar.gz fnf
           ls -la fnf-0.8.6-linux-arm64-bundled.tar.gz
+
+      - name: Verify GO-Super X/Y normalization
+        run: |
+          set -euxo pipefail
+          mapping='190000004b4800000011000000010000,GO-Super Gamepad,a:b1,b:b0,x:b2,y:b3,platform:Linux,'
+          actual=$(printf '%s' "$mapping" | sed \\
+            -e 's/,x:b2,/,x:__fnf_xy_swap__,/' \\
+            -e 's/,y:b3,/,y:b2,/' \\
+            -e 's/,x:__fnf_xy_swap__,/,x:b3,/')
+          expected='190000004b4800000011000000010000,GO-Super Gamepad,a:b1,b:b0,x:b3,y:b2,platform:Linux,'
+          test "$actual" = "$expected"
 
       - name: Upload package (without assets)
         uses: actions/upload-artifact@v4
