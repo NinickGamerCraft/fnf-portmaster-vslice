@@ -93,7 +93,7 @@ if not loading.is_file():
 source = loading.read_text()
 
 old_videos = "      checkLibrary('videos');"
-new_videos = "      #if FEATURE_VIDEO_PLAYBACK\\n      checkLibrary('videos');\\n      #end"
+new_videos = "      #if FEATURE_VIDEO_PLAYBACK\n      checkLibrary('videos');\n      #end"
 if new_videos not in source:
     if source.count(old_videos) != 1:
         raise SystemExit("Unexpected LoadingState.hx: videos library check is not unique.")
