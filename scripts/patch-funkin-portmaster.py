@@ -4,7 +4,7 @@
 Preserve upstream asset preloading and LoadingState behavior. Square displays use
 an actual square logical UI canvas while the stage camera crops the original
 16:9 world view. Camera blend buffers are allocated only when a fallback blend
-shader is really needed; player note effects are prewarmed to avoid first-hit spikes.
+shader is really needed; player note/hold pools are prewarmed and per-note HSV shaders are lazy-created to avoid first-hit spikes.
 """
 from pathlib import Path
 import sys
@@ -244,6 +244,20 @@ splash_patch = """    this.noteSplashes.zIndex = 50;
     #if PORTMASTER_GLES2
     if (isPlayer)
     {
+      // Reuse note and hold sprites instead of constructing them during the chart.
+      for (_ in 0...8)
+      {
+        var note = new NoteSprite(noteStyle);
+        note.kill();
+        this.notes.add(note);
+      }
+      for (_ in 0...4)
+      {
+        var hold = new SustainTrail(0, 0, noteStyle);
+        hold.kill();
+        this.holdNotes.add(hold);
+      }
+
       if (noteStyle.isNoteSplashEnabled())
       {
         for (_ in 0...NOTE_SPLASH_CAP)
@@ -274,6 +288,62 @@ if source.count(splash_patch) != 1:
     raise SystemExit("Player note-effect pool prewarm patch verification failed.")
 strumline.write_text(source)
 
+# NoteSprite instances are frequently created for chart notes, but most notes never
+# need HSV color adjustment. Allocate the shader only for the rare note that uses it.
+notesprite = root / "source/funkin/play/notes/NoteSprite.hx"
+if not notesprite.is_file():
+    raise SystemExit(f"Pinned NoteSprite.hx not found: {notesprite}")
+source = notesprite.read_text()
+
+def patch_once(text, original, replacement, label):
+    count = text.count(original)
+    if count != 1:
+        raise SystemExit(f"Unexpected NoteSprite.hx ({label}): expected one anchor, found {count}")
+    return text.replace(original, replacement, 1)
+
+source = patch_once(source, "  var hsvShader:HSVShader;", "  var hsvShader:Null<HSVShader>;", "nullable shader field")
+source = patch_once(source, "    this.hsvShader = new HSVShader();", "    this.hsvShader = null;", "lazy shader constructor")
+source = patch_once(source, """  public function desaturate():Void
+  {
+    this.hsvShader.saturation = 0.2;
+    this.shader = this.hsvShader;
+  }""", """  public function desaturate():Void
+  {
+    var shader:HSVShader = this.hsvShader ?? new HSVShader();
+    this.hsvShader = shader;
+    shader.saturation = 0.2;
+    this.shader = shader;
+  }""", "lazy desaturation")
+source = patch_once(source, """  public function setHue(hue:Float):Void
+  {
+    this.hsvShader.hue = hue;
+    if (hue != 1.0) this.shader = this.hsvShader;
+  }""", """  public function setHue(hue:Float):Void
+  {
+    if (hue != 1.0)
+    {
+      var shader:HSVShader = this.hsvShader ?? new HSVShader();
+      this.hsvShader = shader;
+      shader.hue = hue;
+      this.shader = shader;
+    }
+    else if (this.hsvShader != null)
+    {
+      this.hsvShader.hue = 1.0;
+    }
+  }""", "lazy hue shader")
+source = patch_once(source, """    this.shader = null;
+    this.hsvShader.hue = 1.0;
+    this.hsvShader.saturation = 1.0;
+    this.hsvShader.value = 1.0;""", """    this.shader = null;
+    if (this.hsvShader != null)
+    {
+      this.hsvShader.hue = 1.0;
+      this.hsvShader.saturation = 1.0;
+      this.hsvShader.value = 1.0;
+    }""", "nullable shader reset")
+notesprite.write_text(source)
+
 # Main menu already lays out its menu items from FlxG.height. Make its background
 # cover the expanded square canvas without distorting the source image.
 main_menu = root / "source/funkin/ui/mainmenu/MainMenuState.hx"
@@ -294,6 +364,55 @@ if menu_bg_patch not in source:
 if source.count(menu_bg_patch) != 1:
     raise SystemExit("Main menu square background patch verification failed.")
 main_menu.write_text(source)
+
+# Options is a full-screen menu too; scale its 16:9 background by height on square displays.
+options = root / "source/funkin/ui/options/OptionsState.hx"
+if not options.is_file():
+    raise SystemExit(f"Pinned OptionsState.hx not found: {options}")
+source = options.read_text()
+options_bg_anchor = """    menuBG.setGraphicSize(Std.int(FlxG.width * 1.1));
+    menuBG.updateHitbox();"""
+options_bg_patch = """    menuBG.setGraphicSize(Std.int(FlxG.width * 1.1));
+    #if PORTMASTER_SQUARE_VIEW
+    if (FlxG.height > FlxG.initialHeight) menuBG.setGraphicSize(0, Std.int(FlxG.height * 1.1));
+    #end
+    menuBG.updateHitbox();"""
+if options_bg_patch not in source:
+    if source.count(options_bg_anchor) != 1:
+        raise SystemExit("Unexpected OptionsState.hx: menu background anchor is not unique.")
+    source = source.replace(options_bg_anchor, options_bg_patch, 1)
+if source.count(options_bg_patch) != 1:
+    raise SystemExit("Options menu square background patch verification failed.")
+options.write_text(source)
+
+# Freeplay-to-character-select transitions must originate at the square viewport edge,
+# not the old 16:9 y=720 boundary.
+freeplay = root / "source/funkin/ui/freeplay/FreeplayState.hx"
+if not freeplay.is_file():
+    raise SystemExit(f"Pinned FreeplayState.hx not found: {freeplay}")
+source = freeplay.read_text()
+old_gradient = "new FlxSprite(0, 720).loadGraphic(Paths.image('freeplay/transitionGradient'))"
+new_gradient = "new FlxSprite(0, FlxG.height).loadGraphic(Paths.image('freeplay/transitionGradient'))"
+if old_gradient in source:
+    if source.count(old_gradient) != 2:
+        raise SystemExit("Unexpected FreeplayState.hx: transition gradient count changed.")
+    source = source.replace(old_gradient, new_gradient)
+old_scale = "transitionGradient.scale.set(1280, 1);"
+if old_scale in source:
+    if source.count(old_scale) != 2:
+        raise SystemExit("Unexpected FreeplayState.hx: transition scale count changed.")
+    source = source.replace(old_scale, "transitionGradient.scale.set(FlxG.width, 1);")
+old_move = """exitMoversCharSel.set([transitionGradient], {
+      y: -720,"""
+new_move = """exitMoversCharSel.set([transitionGradient], {
+      y: -FlxG.height,"""
+if old_move in source:
+    if source.count(old_move) != 2:
+        raise SystemExit("Unexpected FreeplayState.hx: transition movement count changed.")
+    source = source.replace(old_move, new_move)
+if source.count(new_gradient) != 2 or source.count(new_move) != 2:
+    raise SystemExit("Freeplay square transition patch verification failed.")
+freeplay.write_text(source)
 
 # Center the original 16:9 results composition vertically on the square canvas.
 results = root / "source/funkin/play/ResultState.hx"
@@ -353,5 +472,5 @@ title.write_text(source)
 
 print("PortMaster runtime defaults applied.")
 print("Square displays: square logical UI canvas; stage camera zoom-crops the 16:9 world.")
-print("Camera blend buffers are lazy; player note splash/hold-cover pools are prewarmed.")
-print("Title artwork, main menu background, and results composition receive square-screen positioning.")
+print("Camera blend buffers are lazy; player note/hold/effect pools are prewarmed; note HSV shaders are lazy.")
+print("Title, main menu, options, Freeplay transitions, and results receive square-screen positioning.")

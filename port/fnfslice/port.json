@@ -11,7 +11,7 @@
     "porter": ["NinickGamerCraft"],
     "desc": "Experimental native ARM64 PortMaster build of Friday Night Funkin' V-Slice 0.8.6. Official game assets must be supplied by the user.",
     "desc_md": null,
-    "inst": "Copy the assets folder from the official Friday Night Funkin' 0.8.6 Linux release into fnfslice/assets. Game assets are not included.",
+    "inst": "Copy the assets folder from the official Friday Night Funkin' 0.8.6 Linux release into fnfslice/assets. Put compatible mods in fnfslice/mods. Game assets are not included.",
     "inst_md": null,
     "genres": ["rhythm"],
     "image": null,

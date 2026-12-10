@@ -18,7 +18,7 @@ get_controls
 GAMEDIR="/$directory/ports/fnfslice"
 GAME_DIR="$GAMEDIR/fnfslice"
 CONFDIR="$GAME_DIR/conf"
-mkdir -p "$CONFDIR"
+mkdir -p "$CONFDIR" "$GAME_DIR/mods"
 
 if [ ! -d "$GAME_DIR/assets" ]; then
   echo "Missing official FNF assets. Copy the 0.8.6 Linux assets folder into:"

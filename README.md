@@ -11,19 +11,22 @@ The GitHub Actions artifact contains:
 
 The game assets are proprietary and are intentionally not redistributed. Copy the `assets` directory from your own official FNF 0.8.6 Linux release into `fnfslice/fnfslice/assets` after installing the PortMaster package.
 
-The EmulationStation image path points to `fnfslice/assets/preload/images/logoBumpin.png`, so the official logo appears after the user-supplied assets are present. The PortMaster package does not bundle a screenshot or proprietary artwork and is not an official PortMaster repository submission.
+The EmulationStation image path points to `fnfslice/assets/preload/images/logoBumpin.png`, so the official title-logo asset appears after the user-supplied assets are present. The PortMaster package does not bundle a screenshot or proprietary artwork and is not an official PortMaster repository submission.
 
 ## Display layout
 
-On a square KMSDRM display, the game uses a square logical canvas for menus, HUD and results. The gameplay camera is handled separately: it zooms into the original 16:9 world view instead of exposing extra stage space at the bottom. The UI is not stretched to fill the square; layout positions are recalculated against the square canvas.
+On a square KMSDRM display, the game uses a square logical canvas for menus, HUD and results. The gameplay camera is handled separately: it zooms into the original 16:9 world view instead of exposing extra stage space at the bottom. Main menu, title, options background, Freeplay transitions and results are adapted to the square canvas without stretching the game world.
 
 ## Performance and compatibility
 
 - Upstream asset preloading remains enabled. The experimental asynchronous preload branch was not merged because its results-screen loading regression has not been ruled out.
 - Trace and debug-file logging are disabled.
 - FunkinCamera's expensive blend-fallback render buffers are allocated lazily.
-- Player note-splash and hold-cover pools are prewarmed to reduce first-hit allocation spikes.
+- Player note, hold-trail, splash and hold-cover pools are prewarmed to reduce first-hit allocations.
+- Per-note HSV shaders are created only when a note actually needs hue/desaturation; normal notes avoid unused shader allocations.
 - The GO-Super SDL mapping is normalized for the X/Y face-button order used by this build.
+- Polymod mod support remains enabled. The launcher creates `fnfslice/mods`; put compatible mods there, beside the `Funkin` executable.
+- The game's default framerate cap is 60 FPS and unlocked framerate defaults off. No artificial audio/input offset is forced; calibrate with the built-in Audio/Visual Offset setting if needed.
 - Native video playback/cutscenes remain disabled because the PortMaster runtime does not provide the upstream VLC dependency.
 
 The CI build verifies the ARM64 binaries and launcher syntax. It cannot replace a visual/runtime test on the handheld; the square layout and performance changes still need an on-device confirmation.
