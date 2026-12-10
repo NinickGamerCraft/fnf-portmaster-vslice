@@ -492,7 +492,7 @@ jobs:
           PORT="$RUNNER_TEMP/pkg/port/fnfslice"
           mkdir -p "$PORT/fnfslice"
           cp -a "$PKG/." "$PORT/fnfslice/"
-          cp -a "$GITHUB_WORKSPACE/port/fnfslice/." "$PORT/"
+          cp -a "$GITHUB_WORKSPACE/portmaster/port/fnfslice/." "$PORT/"
           chmod +x "$PORT/Friday Night Funkin' V-Slice.sh"
           bash -n "$PORT/Friday Night Funkin' V-Slice.sh"
           test -f "$PORT/fnfslice/Funkin"
