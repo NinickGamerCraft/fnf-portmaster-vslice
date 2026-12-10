@@ -81,6 +81,7 @@ jobs:
           persist-credentials: false
 
 # Camera dimensions are passed to FunkinCamera's constructor so its render targets match.
+# The project patch also forces KMSDRM fullscreen after the desktop 1280x720 defaults.
       - name: Apply safe PortMaster runtime defaults
         working-directory: upstream
         run: |
