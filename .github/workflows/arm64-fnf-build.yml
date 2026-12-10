@@ -7,6 +7,8 @@ name: Build Friday Night Funkin 0.8.6 for Linux ARM64
 #  - The console has glibc 2.30; the binaries need glibc 2.39. The package ships
 #    glibc/libstdc++ from the runner and starts the game through that loader.
 #  - Game assets are NOT put in the artifact; copy them from the official release.
+#  - Native video playback is disabled: upstream hxvlc hard-links libvlc, which
+#    is not a PortMaster runtime dependency. Core gameplay remains enabled.
 
 on:
   workflow_dispatch:
@@ -74,7 +76,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             build-essential cmake ninja-build git curl ca-certificates file neko \
-            libvlc-dev libvlccore-dev \
             libgl1-mesa-dev libglu1-mesa-dev \
             libasound2-dev libx11-dev libxext-dev libxi-dev \
             libxrandr-dev libxinerama-dev libpulse-dev \
@@ -301,7 +302,10 @@ jobs:
         timeout-minutes: 90
         run: |
           set -euxo pipefail
-          timeout 5100 haxelib run lime build linux -release 2>&1 | tee /tmp/ci-logs/fnf-build.log
+          # FNF enables hxvlc video playback by default on Linux desktop builds.
+          # PortMaster devices do not provide VLC; disable this optional feature so
+          # the executable has no hard libvlc dependency at process startup.
+          timeout 5100 haxelib run lime build linux -release -DNO_FEATURE_VIDEO_PLAYBACK 2>&1 | tee /tmp/ci-logs/fnf-build.log
           BIN_DIR="export/release/linux/bin"
           test -d "$BIN_DIR"
           test -f "$BIN_DIR/Funkin"
@@ -315,6 +319,10 @@ jobs:
           for ELF in Funkin lime.ndll; do
             file "$ELF" | grep -q 'ARM aarch64'
             readelf -h "$ELF" | grep -q 'Machine:.*AArch64'
+            if readelf -d "$ELF" | grep -q 'libvlc'; then
+              echo "::error::Unexpected libvlc dependency in $ELF; PortMaster build must disable hxvlc."
+              exit 1
+            fi
           done
           {
             for ELF in Funkin lime.ndll; do
@@ -367,6 +375,8 @@ jobs:
           (itch.io, Linux build) into this folder, next to "Funkin".
           Then: chmod +x Funkin ld-aarch64.so run_fnf.sh glibc/ld-linux-aarch64.so.1
                 ./run_fnf.sh
+          Native video playback/cutscenes are disabled in this PortMaster build
+          because upstream hxvlc requires a system VLC installation (libvlc).
           glibc/ holds unmodified GNU C Library / GCC runtime libraries from
           Ubuntu 24.04 (LGPL); source: https://packages.ubuntu.com
           EOS
