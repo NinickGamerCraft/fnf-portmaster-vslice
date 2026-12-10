@@ -11,8 +11,9 @@ name: Build Friday Night Funkin 0.8.6 for Linux ARM64
 on:
   workflow_dispatch:
   push:
+    # Run targeted build-workflow changes on feature branches too.
     branches:
-      - main
+      - "**"
     paths:
       - ".github/workflows/arm64-fnf-build.yml"
       - "scripts/patch-lime-gles2.py"
