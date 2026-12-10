@@ -403,7 +403,8 @@ jobs:
           exec "$D/ld-aarch64.so" --library-path "$D/glibc" "$D/Funkin" "$@"
           EOS
           bash -n "$PKG/run_fnf.sh"
-          if grep -qE 'source .*control\.txt|get_controls|set -u' "$PKG/run_fnf.sh"; then
+          # Ignore comments when checking for forbidden shell commands.
+          if sed 's/#.*//' "$PKG/run_fnf.sh" | grep -qE '^[[:space:]]*(source[[:space:]].*control\.txt|get_controls([[:space:]]|$)|set[[:space:]]+-u([[:space:]]|$))'; then
             echo "::error::run_fnf.sh must not reinitialize PortMaster controls or enable nounset."
             exit 1
           fi
