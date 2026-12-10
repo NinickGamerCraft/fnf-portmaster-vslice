@@ -1,5 +1,13 @@
 name: Build Friday Night Funkin 0.8.6 for Linux ARM64
 
+# Strategy (validated on the R36T Max with glibc-compat-test):
+#  - Build natively on the Ubuntu 24.04 ARM64 runner with the default GCC 13.
+#    No container, no old compiler, no OpenAL pin: this is the toolchain that
+#    already produced a valid lime.ndll (run 14).
+#  - The console has glibc 2.30; the binaries need glibc 2.39. The package ships
+#    glibc/libstdc++ from the runner and starts the game through that loader.
+#  - Game assets are NOT put in the artifact; copy them from the official release.
+
 on:
   workflow_dispatch:
   push:
@@ -17,28 +25,17 @@ concurrency:
 
 jobs:
   build-fnf:
-    name: Compile official FNF 0.8.6 on Linux ARM64
+    name: Compile official FNF 0.8.6 on Linux ARM64 (Ubuntu 24.04, GCC 13)
     runs-on: ubuntu-24.04-arm
-    # Build inside the target's Ubuntu 19.10 userspace so produced ELF files
-    # do not require a newer GLIBC/GLIBCXX than the R36T Max provides.
-    container:
-      image: ubuntu:19.10
-    timeout-minutes: 90
-    defaults:
-      run:
-        shell: bash
+    timeout-minutes: 150
+    permissions:
+      contents: write
 
     steps:
-      - name: Prepare Ubuntu 19.10 container for Git checkout
+      - name: Prepare diagnostic log directory
         run: |
           set -euxo pipefail
-          # Ubuntu 19.10 is EOL; its packages are hosted on old-releases.
-          sed -i -E \
-            's#https?://(ports|archive|security|[a-z]+\.archive)\.ubuntu\.com/ubuntu(-ports)?#http://old-releases.ubuntu.com/ubuntu#g' \
-            /etc/apt/sources.list
-          printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99no-check-valid-until
-          apt-get -o Acquire::Check-Valid-Until=false update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git ca-certificates
+          mkdir -p /tmp/ci-logs
 
       - name: Check out exact FNF 0.8.6 source
         uses: actions/checkout@v4
@@ -46,35 +43,38 @@ jobs:
           repository: FunkinCrew/Funkin
           ref: ee9d492becfc1178b2c80487167d09a880f90146
           path: upstream
-          submodules: recursive
+          submodules: false
           persist-credentials: false
 
-      - name: Verify ARM64 runner and install Ubuntu 19.10 native build dependencies
+      - name: Fetch only the assets submodule (needed by the build, never uploaded)
         working-directory: upstream
+        timeout-minutes: 20
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "ee9d492becfc1178b2c80487167d09a880f90146"
+          git submodule update --init --depth 1 -- assets \
+            || git submodule update --init -- assets
+          test -d assets/preload
+
+      - name: Install Linux build dependencies
         run: |
           set -euxo pipefail
           test "$(uname -m)" = "aarch64"
-          test "$(git rev-parse HEAD)" = "ee9d492becfc1178b2c80487167d09a880f90146"
-
-          # Eoan is EOL; use the official old-releases archive. The container
-          # is isolated from the handheld and is used only as a build userspace.
-          sed -i -E \
-            's#https?://(ports|archive|security|[a-z]+\.archive)\.ubuntu\.com/ubuntu(-ports)?#http://old-releases.ubuntu.com/ubuntu#g' \
-            /etc/apt/sources.list
-          printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99no-check-valid-until
-          apt-get -o Acquire::Check-Valid-Until=false update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            build-essential binutils cmake ninja-build git curl ca-certificates file neko python3 \
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build git curl ca-certificates file neko \
             libvlc-dev libvlccore-dev \
             libgl1-mesa-dev libglu1-mesa-dev \
             libasound2-dev libx11-dev libxext-dev libxi-dev \
             libxrandr-dev libxinerama-dev libpulse-dev \
             libwayland-dev libwayland-bin wayland-protocols libxkbcommon-dev \
-            libegl1-mesa-dev libibus-1.0-dev libdbus-1-dev \
+            libegl1-mesa-dev libibus-1.0-dev libdbus-1-dev libdecor-0-dev \
             libudev-dev libgbm-dev libdrm-dev libxfixes-dev libxcursor-dev \
-            libxss-dev libxt-dev libxtst-dev libxv-dev libxxf86vm-dev
+            libxss-dev libxt-dev libxtst-dev libxv-dev libxxf86vm-dev \
+            libpipewire-0.3-dev
+          g++ --version | head -n 1
 
-      - name: Install Haxe 4.3.7 ARM64
+      - name: Install Haxe 4.3.7 for Linux ARM64
         run: |
           set -euxo pipefail
           mkdir -p "$HOME/haxe"
@@ -88,58 +88,8 @@ jobs:
           HAXE_STD="$(find "$HOME/haxe" -type d -name std -print -quit)"
           test -n "$HAXE_STD"
           echo "HAXE_STD_PATH=$HAXE_STD" >> "$GITHUB_ENV"
-          neko -version
-
-      - name: Run Haxe with an isolated Ubuntu 22.04 GLIBC runtime
-        run: |
-          set -euxo pipefail
-          # The official ARM64 Haxe 4.3.7 binary needs GLIBC 2.34/2.35.
-          # Keep that newer runtime private to the Haxe process; GCC and the
-          # final Funkin/Lime binaries continue using Ubuntu 19.10 libraries.
-          echo "deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports jammy main" \
-            > /etc/apt/sources.list.d/jammy-arm64.list
-          apt-get -o Acquire::Check-Valid-Until=false update
-          mkdir -p "$RUNNER_TEMP/haxe-runtime"
-          (
-            cd "$RUNNER_TEMP"
-            apt-get download libc6:arm64 libgcc-s1:arm64 libstdc++6:arm64
-          )
-          for DEB in "$RUNNER_TEMP"/*_arm64.deb; do
-            dpkg-deb -x "$DEB" "$RUNNER_TEMP/haxe-runtime"
-          done
-
-          RUNTIME="$RUNNER_TEMP/haxe-runtime"
-          LOADER="$RUNTIME/lib/ld-linux-aarch64.so.1"
-          test -x "$LOADER"
-          LIBPATH="$RUNTIME/lib/aarch64-linux-gnu:$RUNTIME/usr/lib/aarch64-linux-gnu:$RUNTIME/lib:$RUNTIME/usr/lib"
-
-          HAXE_BIN="$(find "$HOME/haxe" -type f -name haxe -perm /111 -print -quit)"
-          test -n "$HAXE_BIN"
-          HAXE_REAL="$HAXE_BIN.real"
-          mv "$HAXE_BIN" "$HAXE_REAL"
-          cat > "$HAXE_BIN" <<EOF
-          #!/bin/sh
-          exec "$LOADER" --library-path "$LIBPATH" "$HAXE_REAL" "\$@"
-          EOF
-          chmod +x "$HAXE_BIN"
-
           "$HAXE_BIN" --version
           neko -version
-
-          # haxelib is also a native ARM64 executable from the Haxe release
-          # and needs the same private GLIBC runtime as the Haxe compiler.
-          HAXELIB_BIN="$(command -v haxelib)"
-          test -n "$HAXELIB_BIN"
-          if file "$HAXELIB_BIN" | grep -q ELF; then
-            HAXELIB_REAL="$HAXELIB_BIN.real"
-            mv "$HAXELIB_BIN" "$HAXELIB_REAL"
-            cat > "$HAXELIB_BIN" <<EOF
-          #!/bin/sh
-          exec "$LOADER" --library-path "$LIBPATH" "$HAXELIB_REAL" "\$@"
-          EOF
-            chmod +x "$HAXELIB_BIN"
-          fi
-          haxelib version
 
       - name: Configure Haxelib and install HMM
         run: |
@@ -147,8 +97,9 @@ jobs:
           mkdir -p "$HOME/haxelib"
           haxelib setup "$HOME/haxelib"
           haxelib --global install hmm
+          haxelib --global run hmm setup
 
-      - name: Install pinned HXCPP revision
+      - name: Install pinned HXCPP revision from source archive
         working-directory: upstream
         run: |
           set -euxo pipefail
@@ -163,26 +114,28 @@ jobs:
           python3 - <<'PY'
           import json
           from pathlib import Path
-          p = Path("hmm.json")
-          data = json.loads(p.read_text())
+          path = Path("hmm.json")
+          data = json.loads(path.read_text())
           deps = data.get("dependencies", [])
           matches = [d for d in deps if d.get("name") == "hxcpp"]
-          assert len(matches) == 1, f"Expected one hxcpp dependency, got {len(matches)}"
+          assert len(matches) == 1, f"Expected one hxcpp entry, found {len(matches)}"
           assert matches[0].get("ref") == "0376e9b19af9a4d91f9d9afc131a358467856a10"
           data["dependencies"] = [d for d in deps if d.get("name") != "hxcpp"]
-          p.write_text(json.dumps(data, indent=2) + "\n")
+          path.write_text(json.dumps(data, indent=2) + "\n")
           PY
 
-      - name: Install FNF 0.8.6 Haxe dependencies
+      - name: Install remaining exact dependencies from FNF 0.8.6 hmm.json
         working-directory: upstream
-        timeout-minutes: 30
+        timeout-minutes: 25
         run: |
           set -euxo pipefail
-          haxelib --global run hmm install
-          haxelib dev hxcpp "$RUNNER_TEMP/hxcpp"
-          haxelib list
+          {
+            haxelib run hmm install
+            haxelib dev hxcpp "$RUNNER_TEMP/hxcpp"
+            haxelib list
+          } 2>&1 | tee /tmp/ci-logs/hmm-install.log
 
-      - name: Precompile HXCPP build tool
+      - name: Precompile the HXCPP Build Tool
         timeout-minutes: 10
         run: |
           set -euxo pipefail
@@ -190,140 +143,156 @@ jobs:
           printf 'y\n' | haxe compile.hxml
           test -f "$RUNNER_TEMP/hxcpp/hxcpp.n"
 
-      - name: Repair Lime dr_libs submodule and ARM64 OpenAL config
+      - name: Repair Lime submodules and patch x86-only OpenAL config for ARM64
         working-directory: upstream
+        timeout-minutes: 10
         run: |
           set -euxo pipefail
           LIME_DIR="$PWD/.haxelib/lime/git"
           test -d "$LIME_DIR/project/lib"
-          if [ ! -f "$LIME_DIR/project/lib/dr_libs/dr_flac.h" ] || [ ! -f "$LIME_DIR/project/lib/openal/CMakeLists.txt" ]; then
+          git -C "$LIME_DIR" rev-parse HEAD | tee /tmp/ci-logs/lime-revision.txt
+          if [ ! -f "$LIME_DIR/project/lib/dr_libs/dr_flac.h" ]; then
             git -C "$LIME_DIR" submodule sync --recursive
-            git -C "$LIME_DIR" submodule update --init --recursive
+            git -C "$LIME_DIR" submodule update --init --recursive 2>&1 \
+              | tee /tmp/ci-logs/lime-submodule-update.log
           fi
           test -f "$LIME_DIR/project/lib/dr_libs/dr_flac.h"
-
-          # The FNF-pinned Lime revision points to OpenAL Soft 1.25.1.
-          # That revision requires C++20 std::bit_cast, which GCC 10's
-          # libstdc++ does not implement. GCC 11 would introduce a newer
-          # C++ runtime than the R36T Max baseline. Pin the API-compatible
-          # OpenAL Soft 1.23.1 release, whose native build requires C++14.
-          OPENAL_DIR="$LIME_DIR/project/lib/openal"
-          OPENAL_COMMIT="d3875f333fb6abe2f39d82caca329414871ae53b"
-          test -f "$OPENAL_DIR/CMakeLists.txt"
-          git -C "$OPENAL_DIR" checkout --detach "$OPENAL_COMMIT"
-          test "$(git -C "$OPENAL_DIR" rev-parse HEAD)" = "$OPENAL_COMMIT"
-          grep -q 'CXX_STANDARD 14' "$OPENAL_DIR/CMakeLists.txt"
-          ! grep -R -q 'std::bit_cast' "$OPENAL_DIR/common"
-
           CFG="$LIME_DIR/project/lib/custom/openal/include/platforms/linux/config.h"
           test -f "$CFG"
+          cp "$CFG" /tmp/ci-logs/openal-linux-config.h.orig
           sed -i -E \
-            -e 's|^#define HAVE_CPUID_H[[:space:]]*$|/* #define HAVE_CPUID_H */ /* disabled for ARM64 */|' \
-            -e 's|^#define HAVE_GCC_GET_CPUID[[:space:]]*$|/* #define HAVE_GCC_GET_CPUID */ /* disabled for ARM64 */|' \
+            -e 's|^#define HAVE_CPUID_H[[:space:]]*$|/* #define HAVE_CPUID_H */ /* disabled for ARM64 CI */|' \
+            -e 's|^#define HAVE_GCC_GET_CPUID[[:space:]]*$|/* #define HAVE_GCC_GET_CPUID */ /* disabled for ARM64 CI */|' \
             "$CFG"
-          ! grep -En '^#define (HAVE_CPUID_H|HAVE_GCC_GET_CPUID)' "$CFG"
-
-      - name: Install GCC 10 with C++20 library support
-        run: |
-          set -euxo pipefail
-          # GCC 9's libstdc++ has no <span>. GCC 10.1 is the first release
-          # with the C++20 std::span library implementation.
-          # Install only the compiler/toolchain from Ubuntu 20.04; keep the
-          # Ubuntu 19.10 userspace as the link/runtime baseline for the target.
-          # ARM64 packages are published on ports.ubuntu.com, not old-releases.
-          cat > /etc/apt/sources.list.d/focal-gcc10.list <<'EOF'
-          deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports focal main universe
-          deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports focal-updates main universe
-          deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports focal-security main universe
-          EOF
-          apt-get -o Acquire::Check-Valid-Until=false update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            -t focal-updates gcc-10 g++-10
-          GXX10="$(command -v g++-10)"
-          test -x "$GXX10"
-          "$GXX10" --version
-          printf '#include <span>\nint main() { std::span<int> values; return (int)values.size(); }\n' \
-            | "$GXX10" -std=c++2a -x c++ -fsyntax-only -
-          echo "GCC 10 std::span compile probe passed."
+          if grep -En '^#define (HAVE_CPUID_H|HAVE_GCC_GET_CPUID)' "$CFG"; then
+            echo "::error::OpenAL cpuid defines still enabled"
+            exit 1
+          fi
+          diff -u /tmp/ci-logs/openal-linux-config.h.orig "$CFG" \
+            | tee /tmp/ci-logs/openal-linux-config.patch || true
 
       - name: Build Lime native library for ARM64
         working-directory: upstream
-        timeout-minutes: 25
+        timeout-minutes: 30
         run: |
           set -euxo pipefail
-          # Use GCC 10's libstdc++ for OpenAL's std::span dependency.
-          # GCC 10 supports the C++20 draft flag and emits GLIBCXX symbols
-          # no newer than the target check below permits.
-          REAL_GXX="$(readlink -f "$(command -v g++-10)")"
-          mkdir -p "$RUNNER_TEMP/gcc-compat"
-          cat > "$RUNNER_TEMP/gcc-compat/g++" <<EOF
-          #!/bin/bash
-          args=()
-          for arg in "\$@"; do
-            if [ "\$arg" = "-std=c++20" ]; then
-              arg="-std=c++2a"
-            fi
-            args+=("\$arg")
-          done
-          exec "$REAL_GXX" "\${args[@]}"
-          EOF
-          chmod +x "$RUNNER_TEMP/gcc-compat/g++"
-          "$REAL_GXX" --version
-          printf '#include <span>\nint main() { std::span<int> values; return (int)values.size(); }\n' \
-            | "$REAL_GXX" -std=c++2a -x c++ -fsyntax-only -
-          PATH="$RUNNER_TEMP/gcc-compat:$PATH" timeout 1200 haxelib run lime rebuild cpp
-          NDLL=".haxelib/lime/8,3,2/ndll/LinuxArm64/lime-debug.ndll"
-          if [ ! -f "$NDLL" ]; then
-            NDLL="$(find .haxelib/lime -type f -path '*/LinuxArm64/*' -name 'lime*.ndll' -print -quit)"
-          fi
+          timeout 1500 haxelib run lime rebuild cpp 2>&1 | tee /tmp/ci-logs/lime-rebuild.log
+          NDLL="$(find .haxelib/lime/git/ndll -type f -name lime.ndll -print -quit)"
           test -n "$NDLL"
-          test -f "$NDLL"
-          file "$NDLL" | tee "$RUNNER_TEMP/lime-native-info.txt"
-          grep -q 'ARM aarch64' "$RUNNER_TEMP/lime-native-info.txt"
+          file "$NDLL" | grep -q 'ARM aarch64'
           readelf -h "$NDLL" | grep -q 'Machine:.*AArch64'
-          echo "Validated Linux ARM64 Lime library: $NDLL"
+          echo "Validated AArch64 Lime library: $NDLL"
 
       - name: Compile the complete FNF game for Linux ARM64
         working-directory: upstream
-        timeout-minutes: 35
+        timeout-minutes: 90
         run: |
           set -euxo pipefail
-          haxelib run lime build linux -release
-          test -d export
-          find export -maxdepth 6 -type f -print
-          BIN="$(find export -type f -name Funkin -perm /111 -print -quit)"
-          if [ -z "$BIN" ]; then
-            BIN="$(find export -type f -perm /111 -print -quit)"
-          fi
-          test -n "$BIN"
-          file "$BIN" | tee "$RUNNER_TEMP/fnf-binary-info.txt"
-          readelf -h "$BIN" | grep -q 'Machine:.*AArch64'
+          timeout 5100 haxelib run lime build linux -release 2>&1 | tee /tmp/ci-logs/fnf-build.log
+          BIN_DIR="export/release/linux/bin"
+          test -d "$BIN_DIR"
+          test -f "$BIN_DIR/Funkin"
+          test -f "$BIN_DIR/lime.ndll"
+          ls -la "$BIN_DIR" | tee /tmp/ci-logs/bin-listing.txt
 
-          # Check the runtime symbol-version ceiling against the handheld:
-          # GLIBC 2.30 and GLIBCXX 3.4.28.
-          LIME_BIN="$(find export -type f -name lime.ndll -print -quit)"
-          test -n "$LIME_BIN"
-          for ELF in "$BIN" "$LIME_BIN"; do
-            readelf --version-info "$ELF" | python3 -c '
-          import re, sys
-          text = sys.stdin.read()
-          limits = {"GLIBC": (2, 30), "GLIBCXX": (3, 4, 28)}
-          for family, limit in limits.items():
-              found = [tuple(map(int, x.split("."))) for x in re.findall(rf"{family}_([0-9]+(?:\.[0-9]+)+)", text)]
-              actual = max(found, default=(0,))
-              print(f"{family}: {actual} (limit {limit})")
-              assert actual <= limit, f"{family} requirement {actual} exceeds target {limit}"
-          '
+      - name: Verify binaries (architecture, glibc ceiling, needed libraries)
+        working-directory: upstream/export/release/linux/bin
+        run: |
+          set -euxo pipefail
+          for ELF in Funkin lime.ndll; do
+            file "$ELF" | grep -q 'ARM aarch64'
+            readelf -h "$ELF" | grep -q 'Machine:.*AArch64'
           done
+          {
+            for ELF in Funkin lime.ndll; do
+              echo "=== $ELF ==="
+              file "$ELF"
+              echo "-- highest GLIBC / GLIBCXX required (informational):"
+              objdump -T "$ELF" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 1 || true
+              objdump -T "$ELF" | grep -o 'GLIBCXX_[0-9.]*' | sort -uV | tail -n 1 || true
+              echo "-- NEEDED libraries:"
+              readelf -d "$ELF" | grep NEEDED
+            done
+          } 2>&1 | tee /tmp/ci-logs/binary-verification.log
 
-          mkdir -p "$RUNNER_TEMP/fnf-arm64-artifact"
-          cp -a export/. "$RUNNER_TEMP/fnf-arm64-artifact/"
-          cp "$RUNNER_TEMP/fnf-binary-info.txt" "$RUNNER_TEMP/fnf-arm64-artifact/"
+      - name: Assemble package (game binaries + bundled glibc runtime, no assets)
+        run: |
+          set -euxo pipefail
+          SRC="$PWD/upstream/export/release/linux/bin"
+          PKG="$RUNNER_TEMP/pkg/fnf"
+          mkdir -p "$PKG/glibc"
+          # Everything except the (proprietary) assets directory.
+          cp -a "$SRC/." "$PKG/"
+          rm -rf "$PKG/assets"
+          strip --strip-unneeded "$PKG/Funkin" "$PKG/lime.ndll"
 
-      - name: Upload Linux ARM64 build artifact
+          L=/lib/aarch64-linux-gnu
+          for f in libc.so.6 libm.so.6 libdl.so.2 libpthread.so.0 librt.so.1 \
+                   libutil.so.1 libresolv.so.2 libanl.so.1 libgcc_s.so.1 \
+                   libstdc++.so.6 ld-linux-aarch64.so.1; do
+            if [ -e "$L/$f" ]; then cp -L "$L/$f" "$PKG/glibc/"; else echo "missing $f (skipped)"; fi
+          done
+          test -f "$PKG/glibc/libc.so.6"
+          # The loader sits next to Funkin so /proc/self/exe (used for the
+          # application directory) resolves to the game folder.
+          cp -L "$L/ld-linux-aarch64.so.1" "$PKG/ld-aarch64.so"
+
+          cat > "$PKG/run_fnf.sh" <<'EOS'
+          #!/bin/sh
+          D="$(cd "$(dirname "$0")" && pwd)"
+          cd "$D"
+          exec "$D/ld-aarch64.so" \
+            --library-path "$D/glibc:/usr/lib/aarch64-linux-gnu:/lib/aarch64-linux-gnu:/usr/lib" \
+            "$D/Funkin" "$@"
+          EOS
+          cat > "$PKG/README_ASSETS.txt" <<'EOS'
+          This package intentionally contains NO game assets.
+          Copy the "assets" folder from the official Friday Night Funkin' 0.8.6 release
+          (itch.io, Linux build) into this folder, next to "Funkin".
+          Then: chmod +x Funkin ld-aarch64.so run_fnf.sh glibc/ld-linux-aarch64.so.1
+                ./run_fnf.sh
+          glibc/ holds unmodified GNU C Library / GCC runtime libraries from
+          Ubuntu 24.04 (LGPL); source: https://packages.ubuntu.com
+          EOS
+          chmod +x "$PKG/run_fnf.sh" "$PKG/Funkin" "$PKG/ld-aarch64.so" "$PKG/glibc/ld-linux-aarch64.so.1"
+          du -sh "$PKG"
+          tar -C "$RUNNER_TEMP/pkg" -czf fnf-0.8.6-linux-arm64-bundled.tar.gz fnf
+          ls -la fnf-0.8.6-linux-arm64-bundled.tar.gz
+
+      - name: Upload package (without assets)
         uses: actions/upload-artifact@v4
         with:
-          name: fnf-0.8.6-linux-arm64
-          path: ${{ runner.temp }}/fnf-arm64-artifact/
+          name: fnf-0.8.6-linux-arm64-bundled
+          path: fnf-0.8.6-linux-arm64-bundled.tar.gz
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
+
+      - name: Publish diagnostic logs to ci-logs-build branch
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_NUMBER: ${{ github.run_number }}
+          SHA: ${{ github.sha }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          set -eu
+          mkdir -p /tmp/ci-logs
+          cd /tmp/ci-logs
+          {
+            echo "run_number=$RUN_NUMBER"
+            echo "commit=$SHA"
+            echo "job_status=$JOB_STATUS"
+          } > RUN_INFO.txt
+          # keep only the tail of the very large build logs
+          for f in lime-rebuild.log fnf-build.log; do
+            [ -f "$f" ] && tail -n 3000 "$f" > "$f.tail" && rm -f "$f"
+          done
+          git init -q
+          git checkout -q -b ci-logs-build
+          git config user.name "ci-logs"
+          git config user.email "ci-logs@users.noreply.github.com"
+          git add -A
+          git commit -q -m "build logs: run $RUN_NUMBER status=$JOB_STATUS"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" ci-logs-build
