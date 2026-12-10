@@ -31,6 +31,50 @@ patches = (
         '    addAssetLibrary("shared", shouldEmbed, true); // PortMaster: InitState.initialCache requires shared.',
     ),
     (
+        "    FEATURE_DEBUG_FUNCTIONS.apply(this, isDebug() || GITHUB_BUILD.isEnabled(this));",
+        "    FEATURE_DEBUG_FUNCTIONS.apply(this, false); // PortMaster: release handheld build.",
+    ),
+    (
+        "    FEATURE_RESULTS_DEBUG.apply(this, isDebug() || GITHUB_BUILD.isEnabled(this));",
+        "    FEATURE_RESULTS_DEBUG.apply(this, false); // PortMaster: no result debug overlay.",
+    ),
+    (
+        "    FEATURE_DISCORD_RPC.apply(this, isDesktop() && !FEATURE_DEBUG_FUNCTIONS.isEnabled(this));",
+        "    FEATURE_DISCORD_RPC.apply(this, false); // PortMaster: no desktop Discord client.",
+    ),
+    (
+        "    FEATURE_NEWGROUNDS.apply(this, true);",
+        "    FEATURE_NEWGROUNDS.apply(this, false); // PortMaster: offline handheld build.",
+    ),
+    (
+        "    FEATURE_DEBUG_MENU.apply(this, !(isWeb() || isMobile()));",
+        "    FEATURE_DEBUG_MENU.apply(this, false); // PortMaster: no debug menu.",
+    ),
+    (
+        "    FEATURE_ANIMATION_EDITOR.apply(this, !(isWeb() || isMobile()));",
+        "    FEATURE_ANIMATION_EDITOR.apply(this, false); // PortMaster: no editor UI.",
+    ),
+    (
+        "    FEATURE_CHART_EDITOR.apply(this, !(isWeb() || isMobile()));",
+        "    FEATURE_CHART_EDITOR.apply(this, false); // PortMaster: no editor UI.",
+    ),
+    (
+        "    FEATURE_STAGE_EDITOR.apply(this, !(isWeb() || isMobile()));",
+        "    FEATURE_STAGE_EDITOR.apply(this, false); // PortMaster: no editor UI.",
+    ),
+    (
+        "    FEATURE_SCREENSHOTS.apply(this, isDesktop());",
+        "    FEATURE_SCREENSHOTS.apply(this, false); // PortMaster: desktop screenshot API unavailable.",
+    ),
+    (
+        "    FEATURE_FILE_DROP.apply(this, !isMobile());",
+        "    FEATURE_FILE_DROP.apply(this, false); // PortMaster: no desktop drag/drop.",
+    ),
+    (
+        "    FEATURE_DEBUG_DISPLAY.apply(this, !isMobile() || FEATURE_DEBUG_FUNCTIONS.isEnabled(this));",
+        "    FEATURE_DEBUG_DISPLAY.apply(this, false); // PortMaster: no debug overlay.",
+    ),
+    (
         """    if (isDesktop())
     {
       this.window.orientation = Orientation.LANDSCAPE;
