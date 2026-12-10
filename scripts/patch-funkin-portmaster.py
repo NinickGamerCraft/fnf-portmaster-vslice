@@ -26,6 +26,10 @@ patches = (
         "    FEATURE_DEBUG_FILE_LOGGING.apply(this, FEATURE_DEBUG_FUNCTIONS.isEnabled(this));",
         "    FEATURE_DEBUG_FILE_LOGGING.apply(this, false); // PortMaster: avoid file I/O overhead.",
     ),
+    (
+        '    addAssetLibrary("shared", shouldEmbed, shouldPreload);',
+        '    addAssetLibrary("shared", shouldEmbed, true); // PortMaster: InitState.initialCache requires shared.',
+    ),
 )
 
 for original, replacement in patches:
@@ -46,7 +50,59 @@ if "FEATURE_LOG_TRACE.apply(this, true);" in source:
     raise SystemExit("Verbose trace logging remains enabled.")
 if "FEATURE_DEBUG_FILE_LOGGING.apply(this, FEATURE_DEBUG_FUNCTIONS.isEnabled(this));" in source:
     raise SystemExit("Debug file logging policy was not replaced.")
+if '    addAssetLibrary("shared", shouldEmbed, true); // PortMaster: InitState.initialCache requires shared.' not in source:
+    raise SystemExit("The shared asset library must remain preloaded for InitState.initialCache.")
+if "PRELOAD_ALL.apply(this, !isWeb());" not in source:
+    raise SystemExit("Unexpected upstream PRELOAD_ALL policy; refusing async loading patch.")
 
 project.write_text(source)
-print("PortMaster low-overhead defaults applied: trace and debug file logging disabled.")
-print("Upstream asset preloading, LoadingState, timing, and input code left unchanged.")
+
+loading = root / "source/funkin/ui/transition/LoadingState.hx"
+if not loading.is_file():
+    raise SystemExit(f"Pinned FNF LoadingState.hx not found: {loading}")
+source = loading.read_text()
+
+# PortMaster disables native video playback, so project.hxp does not register
+# a videos library. The async loader must not request a library that is absent.
+old_videos = "      checkLibrary('videos');"
+new_videos = "      #if FEATURE_VIDEO_PLAYBACK\n      checkLibrary('videos');\n      #end"
+if new_videos not in source:
+    if source.count(old_videos) != 1:
+        raise SystemExit("Unexpected LoadingState.hx: videos library check is not unique.")
+    source = source.replace(old_videos, new_videos, 1)
+if source.count(new_videos) != 1:
+    raise SystemExit("Conditional videos-library patch verification failed.")
+
+# Pre-cache the selected note style while the loading screen is visible.
+anchor = """  function onLoad():Void
+  {
+    // Stop the instrumental."""
+injected = """  function onLoad():Void
+  {
+    #if NO_PRELOAD_ALL
+    if (playParams != null && !(playParams.minimalMode ?? false))
+    {
+      var chart = playParams.targetSong.getDifficulty(
+        playParams.targetDifficulty ?? Constants.DEFAULT_DIFFICULTY,
+        playParams.targetVariation ?? Constants.DEFAULT_VARIATION
+      );
+      if (chart != null)
+      {
+        var style = NoteStyleRegistry.instance.fetchEntry(chart.noteStyle ?? '');
+        if (style == null) style = NoteStyleRegistry.instance.fetchDefault();
+        funkin.FunkinMemory.cacheNoteStyle(style);
+      }
+    }
+    #end
+
+    // Stop the instrumental."""
+if injected not in source:
+    if source.count(anchor) != 1:
+        raise SystemExit("Unexpected LoadingState.hx: onLoad anchor is not unique.")
+    source = source.replace(anchor, injected, 1)
+if source.count(injected) != 1:
+    raise SystemExit("Async note-style preload patch verification failed.")
+
+loading.write_text(source)
+print("PortMaster runtime defaults applied.")
+print("default/shared preload at boot; songs/stages load asynchronously; video check guarded.")
