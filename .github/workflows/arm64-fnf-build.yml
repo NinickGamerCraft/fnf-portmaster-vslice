@@ -399,7 +399,7 @@ jobs:
                     "$GITHUB_WORKSPACE/portmaster/scripts/patch-openfl-gles2.py" \
                     "$GITHUB_WORKSPACE/portmaster/scripts/patch-funkin-portmaster.py" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
-          echo "runtime_tweaks=trace/debug logging disabled; shared preload retained; async song/stage loading" \
+          echo "runtime_tweaks=async song/stage loading; debug/editor/Newgrounds/desktop-only features disabled; mods retained" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
           echo "display_mode=native fullscreen; square logical canvas; stage camera crops the original 16:9 world view" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
