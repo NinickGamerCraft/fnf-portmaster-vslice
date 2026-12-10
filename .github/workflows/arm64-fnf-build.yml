@@ -20,12 +20,15 @@ on:
       - ".github/workflows/arm64-fnf-build.yml"
       - "scripts/patch-lime-gles2.py"
       - "scripts/patch-openfl-gles2.py"
+      - "scripts/patch-funkin-portmaster.py"
   pull_request:
     branches:
       - main
     paths:
       - ".github/workflows/arm64-fnf-build.yml"
       - "scripts/patch-lime-gles2.py"
+      - "scripts/patch-openfl-gles2.py"
+      - "scripts/patch-funkin-portmaster.py"
 
 permissions:
   contents: read
@@ -70,6 +73,14 @@ jobs:
           test -f art/readme.txt
           ls art/icons | head -n 5
 
+      - name: Apply PortMaster low-overhead build settings
+        working-directory: upstream
+        run: |
+          set -euxo pipefail
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/NinickGamerCraft/fnf-portmaster-vslice/perf/portmaster-runtime-tuning/scripts/patch-funkin-portmaster.py" \
+            -o "$RUNNER_TEMP/patch-funkin-portmaster.py"
+          python3 "$RUNNER_TEMP/patch-funkin-portmaster.py" "$PWD"
       - name: Install Linux build dependencies
         run: |
           set -euxo pipefail
