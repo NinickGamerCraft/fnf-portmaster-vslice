@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Apply only low-risk PortMaster runtime defaults to pinned FNF 0.8.6.
 
-Preserve upstream asset preloading and LoadingState behavior. Square displays use
+Keep shared assets preloaded and load song/stage libraries on demand. Square displays use
 an actual square logical UI canvas while the stage camera crops the original
 16:9 world view. Camera blend buffers are allocated only when a fallback blend
 shader is really needed; player note/hold pools are prewarmed and per-note HSV shaders are lazy-created to avoid first-hit spikes.
@@ -25,6 +25,10 @@ patches = (
     (
         "    FEATURE_DEBUG_FILE_LOGGING.apply(this, FEATURE_DEBUG_FUNCTIONS.isEnabled(this));",
         "    FEATURE_DEBUG_FILE_LOGGING.apply(this, false); // PortMaster: avoid file I/O overhead.",
+    ),
+    (
+        '    addAssetLibrary("shared", shouldEmbed, shouldPreload);',
+        '    addAssetLibrary("shared", shouldEmbed, true); // PortMaster: InitState.initialCache requires shared.',
     ),
     (
         """    if (isDesktop())
@@ -66,6 +70,10 @@ if "FEATURE_LOG_TRACE.apply(this, true);" in source:
     raise SystemExit("Verbose trace logging remains enabled.")
 if "FEATURE_DEBUG_FILE_LOGGING.apply(this, FEATURE_DEBUG_FUNCTIONS.isEnabled(this));" in source:
     raise SystemExit("Debug file logging policy was not replaced.")
+if '    addAssetLibrary("shared", shouldEmbed, true); // PortMaster: InitState.initialCache requires shared.' not in source:
+    raise SystemExit("The shared asset library must remain preloaded for InitState.initialCache.")
+if "PRELOAD_ALL.apply(this, !isWeb());" not in source:
+    raise SystemExit("Unexpected upstream PRELOAD_ALL policy; refusing async loading patch.")
 if "this.window.fullscreen = false;" in source:
     raise SystemExit("PortMaster desktop fullscreen override was not applied.")
 if source.index("this.window.width = 0;") < source.index("this.window.width = 1280;"):
@@ -76,6 +84,52 @@ if "this.window.fullscreen = true;" not in source:
     raise SystemExit("PortMaster fullscreen configuration was not applied.")
 
 project.write_text(source)
+
+# Keep shared assets ready for InitState; load song/stage libraries on demand.
+# Cache the selected note style while the loading screen is visible.
+loading = root / "source/funkin/ui/transition/LoadingState.hx"
+if not loading.is_file():
+    raise SystemExit(f"Pinned LoadingState.hx not found: {loading}")
+source = loading.read_text()
+
+old_videos = "      checkLibrary('videos');"
+new_videos = "      #if FEATURE_VIDEO_PLAYBACK\\n      checkLibrary('videos');\\n      #end"
+if new_videos not in source:
+    if source.count(old_videos) != 1:
+        raise SystemExit("Unexpected LoadingState.hx: videos library check is not unique.")
+    source = source.replace(old_videos, new_videos, 1)
+if source.count(new_videos) != 1:
+    raise SystemExit("Conditional videos-library patch verification failed.")
+
+loading_anchor = """  function onLoad():Void
+  {
+    // Stop the instrumental."""
+loading_injected = """  function onLoad():Void
+  {
+    #if NO_PRELOAD_ALL
+    if (playParams != null && !(playParams.minimalMode ?? false))
+    {
+      var chart = playParams.targetSong.getDifficulty(
+        playParams.targetDifficulty ?? Constants.DEFAULT_DIFFICULTY,
+        playParams.targetVariation ?? Constants.DEFAULT_VARIATION
+      );
+      if (chart != null)
+      {
+        var style = NoteStyleRegistry.instance.fetchEntry(chart.noteStyle ?? '');
+        if (style == null) style = NoteStyleRegistry.instance.fetchDefault();
+        funkin.FunkinMemory.cacheNoteStyle(style);
+      }
+    }
+    #end
+
+    // Stop the instrumental."""
+if loading_injected not in source:
+    if source.count(loading_anchor) != 1:
+        raise SystemExit("Unexpected LoadingState.hx: onLoad anchor is not unique.")
+    source = source.replace(loading_anchor, loading_injected, 1)
+if source.count(loading_injected) != 1:
+    raise SystemExit("Async note-style preload patch verification failed.")
+loading.write_text(source)
 
 # Give square KMSDRM displays a square logical canvas. The stage camera is
 # zoomed separately in PlayState so this does not expand the visible world.
@@ -187,6 +241,7 @@ portmaster_helper_patch = """  #if PORTMASTER_SQUARE_VIEW
 
     playerStrumline.strumlineScale.set(playerStrumlineScale, playerStrumlineScale);
     playerStrumline.setNoteSpacing(playerNoteSpacing);
+    opponentStrumline.enterMiniMode(0.4 * amplification);
     playerStrumline.x = (FlxG.width - playerStrumline.width) / 2 + Constants.STRUMLINE_X_OFFSET;
     playerStrumline.y = (FlxG.height - playerStrumline.height) * 0.95 - Constants.STRUMLINE_Y_OFFSET;
   }
@@ -562,7 +617,7 @@ if source.count(title_logo_patch) != 1:
     raise SystemExit("Title artwork square-positioning patch verification failed.")
 title.write_text(source)
 
-print("PortMaster runtime defaults applied.")
+print("PortMaster runtime defaults and async preload safeguards applied.")
 print("Square displays: square logical UI canvas; stage camera zoom-crops the 16:9 world.")
 print("Camera blend buffers are lazy; player note/hold/effect pools are prewarmed; note HSV shaders are lazy.")
 print("Title, main menu, options, Freeplay transitions, and results receive square-screen positioning.")
