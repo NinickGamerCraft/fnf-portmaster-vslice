@@ -173,6 +173,86 @@ jobs:
           fi
           diff -u /tmp/ci-logs/openal-linux-config.h.orig "$CFG" \
             | tee /tmp/ci-logs/openal-linux-config.patch || true
+          # Enable the KMSDRM backend in the exact SDL fork pinned by Lime.
+          python3 - "$LIME_DIR" <<'PY'
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          lime = Path(sys.argv[1])
+          sdl = lime / "project/lib/sdl"
+          expected_sdl = "b462011c2ed1d8f806657fbf7558dced3af8ce30"
+          actual_sdl = subprocess.check_output(
+              ["git", "-C", str(sdl), "rev-parse", "HEAD"], text=True
+          ).strip()
+          if actual_sdl != expected_sdl:
+              raise SystemExit(f"Unexpected SDL submodule revision: {actual_sdl}")
+
+          required_sources = [
+              "SDL_kmsdrmdyn.c",
+              "SDL_kmsdrmevents.c",
+              "SDL_kmsdrmmouse.c",
+              "SDL_kmsdrmopengles.c",
+              "SDL_kmsdrmvideo.c",
+              "SDL_kmsdrmvulkan.c",
+          ]
+          for name in required_sources:
+              if not (sdl / "src/video/kmsdrm" / name).is_file():
+                  raise SystemExit(f"Missing pinned SDL KMSDRM source: {name}")
+
+          config = lime / "project/lib/custom/sdl/include/SDL_build_config.h"
+          cfg = config.read_text()
+          macro_anchor = "# define SDL_VIDEO_DRIVER_WAYLAND 1"
+          if cfg.count(macro_anchor) != 1:
+              raise SystemExit("Could not uniquely locate Linux SDL video-driver config")
+          kms_macros = (
+              '# define SDL_VIDEO_DRIVER_KMSDRM 1\\n'
+              '# define SDL_VIDEO_DRIVER_KMSDRM_DYNAMIC "libdrm.so.2"\\n'
+              '# define SDL_VIDEO_DRIVER_KMSDRM_DYNAMIC_GBM "libgbm.so.1"\\n'
+          )
+          if "SDL_VIDEO_DRIVER_KMSDRM 1" not in cfg:
+              cfg = cfg.replace(macro_anchor, kms_macros + macro_anchor, 1)
+          for macro in (
+              "SDL_VIDEO_DRIVER_KMSDRM 1",
+              'SDL_VIDEO_DRIVER_KMSDRM_DYNAMIC "libdrm.so.2"',
+              'SDL_VIDEO_DRIVER_KMSDRM_DYNAMIC_GBM "libgbm.so.1"',
+          ):
+              if macro not in cfg:
+                  raise SystemExit(f"Failed to enable SDL macro: {macro}")
+          config.write_text(cfg)
+
+          xml_path = lime / "project/lib/sdl-files.xml"
+          xml = xml_path.read_text()
+          linux_video_anchor = '            <section if="linux">\\n\\n                <section>\\n'
+          if xml.count(linux_video_anchor) != 1:
+              raise SystemExit("Could not uniquely locate Linux SDL video source section")
+          source_entries = "".join(
+              f'                    <file name="${{NATIVE_TOOLKIT_PATH}}/sdl/src/video/kmsdrm/{name}" />\\n'
+              for name in required_sources
+          )
+          kms_section = (
+              '            <section if="linux">\\n\\n'
+              '                <section>\\n'
+              + source_entries +
+              '                </section>\\n\\n'
+              '                <section>\\n'
+          )
+          xml = xml.replace(linux_video_anchor, kms_section, 1)
+          include_anchor = '            <compilerflag value="-I/usr/include/dbus-1.0" />'
+          if xml.count(include_anchor) != 1:
+              raise SystemExit("Could not uniquely locate Linux SDL compiler flags")
+          if '-I/usr/include/libdrm' not in xml:
+              xml = xml.replace(
+                  include_anchor,
+                  include_anchor + '\\n            <compilerflag value="-I/usr/include/libdrm" />',
+                  1,
+              )
+          for name in required_sources:
+              if f"/kmsdrm/{name}" not in xml:
+                  raise SystemExit(f"SDL KMSDRM source not registered: {name}")
+          xml_path.write_text(xml)
+          print("Enabled SDL KMSDRM sources, config macros, and libdrm headers.")
+          PY
 
       - name: Build Lime native library for ARM64
         working-directory: upstream
@@ -184,7 +264,12 @@ jobs:
           test -n "$NDLL"
           file "$NDLL" | grep -q 'ARM aarch64'
           readelf -h "$NDLL" | grep -q 'Machine:.*AArch64'
-          echo "Validated AArch64 Lime library: $NDLL"
+          # A successful ARM64 link is not enough: ensure the actual Lime binary
+          # contains the KMSDRM backend and its dynamically loaded system libraries.
+          grep -a -q 'KMSDRM' "$NDLL"
+          grep -a -q 'libdrm.so.2' "$NDLL"
+          grep -a -q 'libgbm.so.1' "$NDLL"
+          echo "Validated AArch64 Lime library with KMSDRM: $NDLL"
 
       - name: Compile the complete FNF game for Linux ARM64
         working-directory: upstream
