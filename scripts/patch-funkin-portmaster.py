@@ -2929,20 +2929,6 @@ portmaster_patch_file(
 )
 
 
-# Strumline completion and SustainTrail.kill() can both request the same end clip.
-# Make the release transition idempotent so the second callback cannot restart it.
-portmaster_patch_file(
-    "source/funkin/play/notes/NoteHoldCover.hx",
-    """  public function playEnd():Void
-  {
-    if (holdNote == null || glow == null) return;""",
-    """  public function playEnd():Void
-  {
-    if (isEnding || !exists || holdNote == null || glow == null) return;""",
-    "make hold-cover release idempotent"
-)
-
-
 # Results screen: reuse clipping rectangles instead of draining FlxRect's pool
 # every rendered frame. The previous draw() allocated one rectangle per frame
 # plus one per visible clear-percent digit, with no matching put().
@@ -3042,7 +3028,7 @@ portmaster_patch_file(
   }""",
     """  public function playEnd():Void
   {
-    if (holdNote == null || glow == null) return;
+    if (isEnding || !exists || holdNote == null || glow == null) return;
     isEnding = true;
     portmasterHoldEndActive = true;
     portmasterHoldEndElapsed = 0;
