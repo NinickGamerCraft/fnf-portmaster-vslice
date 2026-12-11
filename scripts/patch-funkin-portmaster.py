@@ -854,6 +854,136 @@ source = patch_once(source, """  static function resume(state:PauseSubState):Voi
     // Resume a paused video if it exists.""", "pause resume breadcrumb")
 pause.write_text(source)
 
+
+# PortMaster square gameplay controls: persist Middle Scroll and scale both
+# receptor/note lanes together. This is deliberately separate from mobile input.
+def portmaster_patch_file(relative_path, original, replacement, label):
+    path = root / relative_path
+    if not path.is_file():
+        raise SystemExit(f"Missing {relative_path} for {label}")
+    text = path.read_text()
+    if replacement not in text:
+        count = text.count(original)
+        if count != 1:
+            raise SystemExit(f"Unexpected {relative_path} ({label}): expected one anchor, found {count}")
+        text = text.replace(original, replacement, 1)
+    if text.count(replacement) != 1:
+        raise SystemExit(f"Verification failed for {relative_path} ({label})")
+    path.write_text(text)
+
+portmaster_patch_file(
+    "source/funkin/save/Save.hx",
+    "        downscroll: false,",
+    "        downscroll: false,\n        middleScroll: false,",
+    "Middle Scroll save default"
+)
+portmaster_patch_file(
+    "source/funkin/save/Save.hx",
+    "  var downscroll:Bool;",
+    "  var downscroll:Bool;\n\n  /** Whether the player strumline is centered and the opponent receptors are minimized. */\n  var middleScroll:Bool;",
+    "Middle Scroll save schema"
+)
+portmaster_patch_file(
+    "source/funkin/Preferences.hx",
+    """  static function set_downscroll(value:Bool):Bool
+  {
+    var save:Save = Save.instance;
+    save.options.downscroll = value;
+    Save.system.flush();
+    return value;
+  }""",
+    """  static function set_downscroll(value:Bool):Bool
+  {
+    var save:Save = Save.instance;
+    save.options.downscroll = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /** Whether the player strumline is centered on square PortMaster displays. */
+  public static var middleScroll(get, set):Bool;
+
+  static function get_middleScroll():Bool
+  {
+    return Save?.instance?.options?.middleScroll ?? false;
+  }
+
+  static function set_middleScroll(value:Bool):Bool
+  {
+    var save:Save = Save.instance;
+    save.options.middleScroll = value;
+    Save.system.flush();
+    return value;
+  }""",
+    "Middle Scroll preference accessors"
+)
+portmaster_patch_file(
+    "source/funkin/ui/options/PreferencesMenu.hx",
+    """    createPrefItemCheckbox('Downscroll', 'When enabled, notes move downwards toward the strumline at the bottom of the screen.', function(value:Bool):Void
+    {
+      Preferences.downscroll = value;
+    },
+      Preferences.downscroll, #if mobile ControlsHandler.hasExternalInputDevice
+      || Preferences.controlsScheme != FunkinHitboxControlSchemes.Arrows #end);""",
+    """    createPrefItemCheckbox('Downscroll', 'When enabled, notes move downwards toward the strumline at the bottom of the screen.', function(value:Bool):Void
+    {
+      Preferences.downscroll = value;
+    },
+      Preferences.downscroll, #if mobile ControlsHandler.hasExternalInputDevice
+      || Preferences.controlsScheme != FunkinHitboxControlSchemes.Arrows #end);
+    #if PORTMASTER_SQUARE_VIEW
+    createPrefItemCheckbox('Middle Scroll', 'Center the player notes and minimize the opponent receptors on square PortMaster screens.', function(value:Bool):Void
+    {
+      Preferences.middleScroll = value;
+    }, Preferences.middleScroll);
+    #end""",
+    "Middle Scroll in-game option"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    playerStrumline.y = Preferences.downscroll ? FlxG.height - playerStrumline.height - Constants.STRUMLINE_Y_OFFSET - noteStyle.getStrumlineOffsets()[1] : Constants.STRUMLINE_Y_OFFSET;
+
+    playerStrumline.zIndex = 1001;""",
+    """    playerStrumline.y = Preferences.downscroll ? FlxG.height - playerStrumline.height - Constants.STRUMLINE_Y_OFFSET - noteStyle.getStrumlineOffsets()[1] : Constants.STRUMLINE_Y_OFFSET;
+
+    #if PORTMASTER_SQUARE_VIEW
+    playerStrumline.strumlineScale.set(1.15, 1.15);
+    playerStrumline.setNoteSpacing(1.15);
+    playerStrumline.y += Preferences.downscroll ? -52 : 52;
+    if (Preferences.middleScroll)
+    {
+      playerStrumline.x = (FlxG.width - playerStrumline.width) * 0.5;
+    }
+    #end
+
+    playerStrumline.zIndex = 1001;""",
+    "square player strumline scale and vertical placement"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    opponentStrumline.y = Preferences.downscroll ? FlxG.height - opponentStrumline.height - Constants.STRUMLINE_Y_OFFSET - noteStyle.getStrumlineOffsets()[1] : Constants.STRUMLINE_Y_OFFSET;
+
+    opponentStrumline.zIndex = 1000;""",
+    """    opponentStrumline.y = Preferences.downscroll ? FlxG.height - opponentStrumline.height - Constants.STRUMLINE_Y_OFFSET - noteStyle.getStrumlineOffsets()[1] : Constants.STRUMLINE_Y_OFFSET;
+
+    #if PORTMASTER_SQUARE_VIEW
+    opponentStrumline.strumlineScale.set(1.15, 1.15);
+    opponentStrumline.setNoteSpacing(1.15);
+    opponentStrumline.y += Preferences.downscroll ? -52 : 52;
+    if (Preferences.middleScroll)
+    {
+      opponentStrumline.enterMiniMode(0.42);
+      opponentStrumline.x = Constants.STRUMLINE_X_OFFSET;
+    }
+    #end
+
+    opponentStrumline.zIndex = 1000;""",
+    "square opponent strumline scale and middle-scroll layout"
+)
+
+# The square lanes intentionally remain side-by-side in Classic mode; their
+# 15% scale increase is conservative enough to preserve separation.
+
 print("PortMaster runtime defaults and async preload safeguards applied.")
 print("Square displays: square logical UI canvas; native stage zoom reveals additional vertical scene space.")
 print("Camera blend buffers are lazy; player note/hold/effect pools are prewarmed; note HSV shaders are lazy.")
