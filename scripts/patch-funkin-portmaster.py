@@ -175,8 +175,8 @@ if source.count(loading_injected) != 1:
     raise SystemExit("Async note-style preload patch verification failed.")
 loading.write_text(source)
 
-# Give square KMSDRM displays a square logical canvas. The stage camera is
-# zoomed separately in PlayState so this does not expand the visible world.
+# Give square KMSDRM displays a square logical canvas. The gameplay camera
+# keeps its native zoom and naturally reveals more vertical stage space.
 scale_mode = root / "source/funkin/ui/FullScreenScaleMode.hx"
 if not scale_mode.is_file():
     raise SystemExit(f"Pinned FullScreenScaleMode.hx not found: {scale_mode}")
@@ -225,117 +225,8 @@ if cutout_patch not in source:
 if source.count(cutout_patch) != 1:
     raise SystemExit("Square cutout-camera patch verification failed.")
 
-zoom_anchor = """    currentCameraZoom = stageZoom;
-    FlxG.camera.zoom = currentCameraZoom;"""
-zoom_patch = """    currentCameraZoom = stageZoom;
-    #if PORTMASTER_SQUARE_VIEW
-    currentCameraZoom *= FlxG.height / FlxG.initialHeight;
-    #end
-    FlxG.camera.zoom = currentCameraZoom;"""
-if zoom_patch not in source:
-    if source.count(zoom_anchor) != 1:
-        raise SystemExit("Unexpected PlayState.hx: resetCameraZoom anchor is not unique.")
-    source = source.replace(zoom_anchor, zoom_patch, 1)
-if source.count(zoom_patch) != 1:
-    raise SystemExit("Square stage-camera zoom patch verification failed.")
-
-target_zoom_anchor = "    var targetZoom = zoom * (direct ? FlxCamera.defaultZoom : stageZoom);"
-target_zoom_patch = """    var targetZoom = zoom * (direct ? FlxCamera.defaultZoom : stageZoom);
-    #if PORTMASTER_SQUARE_VIEW
-    targetZoom *= FlxG.height / FlxG.initialHeight;
-    #end"""
-if target_zoom_patch not in source:
-    if source.count(target_zoom_anchor) != 1:
-        raise SystemExit("Unexpected PlayState.hx: camera zoom target anchor is not unique.")
-    source = source.replace(target_zoom_anchor, target_zoom_patch, 1)
-if source.count(target_zoom_patch) != 1:
-    raise SystemExit("Camera-event zoom multiplier patch verification failed.")
-playstate.write_text(source)
-
-# Reflow gameplay lanes to FNF's compact mobile arrangement on square handhelds.
-source = playstate.read_text()
-strum_anchor = """    #if mobile
-    if (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows && !ControlsHandler.hasExternalInputDevice)
-    {
-      initNoteHitbox();
-    }
-    #end"""
-strum_patch = """    #if mobile
-    if (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows && !ControlsHandler.hasExternalInputDevice)
-    {
-      initNoteHitbox();
-    }
-    #elseif PORTMASTER_SQUARE_VIEW
-    // Use only the mobile strumline geometry; do not compile touch-only pause/hitbox code.
-    initPortMasterStrumlineLayout();
-    #end"""
-if strum_patch not in source:
-    if source.count(strum_anchor) != 1:
-        raise SystemExit("Unexpected PlayState.hx: mobile strumline layout anchor is not unique.")
-    source = source.replace(strum_anchor, strum_patch, 1)
-helper_anchor = "  #if mobile\n  function initNoteHitbox()"
-portmaster_helper_patch = """  #if PORTMASTER_SQUARE_VIEW
-  function initPortMasterStrumlineLayout():Void
-  {
-    // Match the official mobile lane scale/spacing without importing its
-    // touch controls, pause button, or mobile-only hitbox state.
-    final amplification:Float = (FlxG.width / FlxG.height) / (FlxG.initialWidth / FlxG.initialHeight);
-    final playerStrumlineScale:Float = ((FlxG.height / FlxG.width) * 1.95) * amplification;
-    final playerNoteSpacing:Float = ((FlxG.height / FlxG.width) * 2.8) * amplification;
-
-    playerStrumline.strumlineScale.set(playerStrumlineScale, playerStrumlineScale);
-    playerStrumline.setNoteSpacing(playerNoteSpacing);
-    @:nullSafety(Off)
-    for (strum in playerStrumline)
-    {
-      strum.width *= 2;
-    }
-    opponentStrumline.enterMiniMode(0.4 * amplification);
-
-    playerStrumline.x = (FlxG.width - playerStrumline.width) / 2 + Constants.STRUMLINE_X_OFFSET;
-    playerStrumline.y = (FlxG.height - playerStrumline.height) * 0.95 - Constants.STRUMLINE_Y_OFFSET;
-    if (currentChart?.noteStyle == 'pixel') playerStrumline.y -= 10;
-
-    opponentStrumline.y = Constants.STRUMLINE_Y_OFFSET * 0.3;
-    opponentStrumline.x -= 30;
-  }
-  #end
-
-  #if mobile
-  function initNoteHitbox()"""
-if portmaster_helper_patch not in source:
-    if source.count(helper_anchor) != 1:
-        raise SystemExit("Unexpected PlayState.hx: mobile layout helper anchor is not unique.")
-    source = source.replace(helper_anchor, portmaster_helper_patch, 1)
-health_anchor_1 = """    final isDownscroll:Bool = #if mobile (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows
-      && !ControlsHandler.hasExternalInputDevice)
-      || #end Preferences.downscroll;"""
-health_anchor_2 = """      final isDownscroll:Bool = #if mobile (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows
-        && !ControlsHandler.hasExternalInputDevice)
-        || #end Preferences.downscroll;"""
-health_patch_1 = """    final isDownscroll:Bool =
-    #if PORTMASTER_SQUARE_VIEW
-      true;
-    #else
-      #if mobile (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows
-        && !ControlsHandler.hasExternalInputDevice)
-        || #end Preferences.downscroll;
-    #end"""
-health_patch_2 = """      final isDownscroll:Bool =
-      #if PORTMASTER_SQUARE_VIEW
-        true;
-      #else
-        #if mobile (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows
-          && !ControlsHandler.hasExternalInputDevice)
-          || #end Preferences.downscroll;
-      #end"""
-if health_patch_1 not in source or health_patch_2 not in source:
-    if source.count(health_anchor_1) != 1 or source.count(health_anchor_2) != 1:
-        raise SystemExit("Unexpected PlayState.hx: HUD downscroll expressions changed.")
-    source = source.replace(health_anchor_1, health_patch_1, 1)
-    source = source.replace(health_anchor_2, health_patch_2, 1)
-if source.count(strum_patch) != 1 or source.count(portmaster_helper_patch) != 1 or source.count(helper_anchor) != 1 or source.count(health_patch_1) != 1 or source.count(health_patch_2) != 1:
-    raise SystemExit("PortMaster mobile-style gameplay HUD patch verification failed.")
+# Keep the square logical canvas, but do not multiply the stage camera zoom.
+# The square viewport itself reveals more vertical stage space at native zoom.
 playstate.write_text(source)
 
 # Avoid allocating three full-size intermediate render targets for every camera.
