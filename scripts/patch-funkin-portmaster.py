@@ -644,6 +644,37 @@ if source.count(title_logo_patch) != 1:
 title.write_text(source)
 
 
+# Keep the Newgrounds attribution and its logo on separate rows on square screens.
+portmaster_patch_file(
+    "source/funkin/ui/title/TitleState.hx",
+    "    ngSpr = new FunkinSprite(0, FlxG.height * 0.52);",
+    """    var portmasterNewgroundsY:Float = FlxG.height * 0.52;
+    #if PORTMASTER_SQUARE_VIEW
+    portmasterNewgroundsY = FlxG.height * 0.63;
+    #end
+    ngSpr = new FunkinSprite(0, portmasterNewgroundsY);""",
+    "separate Newgrounds intro logo from attribution text"
+)
+portmaster_patch_file(
+    "source/funkin/ui/title/TitleState.hx",
+    "      money.y += (i * 60) + 200;",
+    """      money.y += (i * 60) + 200;
+      #if PORTMASTER_SQUARE_VIEW
+      money.y -= 32;
+      #end""",
+    "raise title attribution text on square screens"
+)
+portmaster_patch_file(
+    "source/funkin/ui/title/TitleState.hx",
+    "    coolText.y += (textGroup.length * 60) + 200;",
+    """    coolText.y += (textGroup.length * 60) + 200;
+    #if PORTMASTER_SQUARE_VIEW
+    coolText.y -= 32;
+    #end""",
+    "raise title intro text on square screens"
+)
+
+
 # Reflow the menu content into the vertical center of square handheld displays.
 # Keep the artwork dimensions and original layout proportions; only translate
 # the existing 16:9 compositions into the additional vertical space.
