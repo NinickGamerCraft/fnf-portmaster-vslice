@@ -2350,39 +2350,8 @@ portmaster_patch_file(
     "reuse results clipping rectangles"
 )
 
-# The results gradient is already a full-screen sprite on the default results
-# camera. A third full-size camera adds a render pass and framebuffer for no
-# visual benefit; retain only the rotated text camera and the main camera.
-portmaster_patch_file(
-    "source/funkin/play/ResultState.hx",
-    "  final cameraBG:FunkinCamera;\n  final cameraScroll:FunkinCamera;",
-    "  final cameraScroll:FunkinCamera;",
-    "remove redundant results background camera field"
-)
-portmaster_patch_file(
-    "source/funkin/play/ResultState.hx",
-    "    cameraBG = new FunkinCamera('resultsBG', 0, 0, FlxG.width, FlxG.height);\n",
-    "    // PortMaster: use cameraEverything for the results background.",
-    "remove redundant results background camera construction"
-)
-portmaster_patch_file(
-    "source/funkin/play/ResultState.hx",
-    "    cameraBG.bgColor = FlxColor.MAGENTA;\n",
-    "    // PortMaster: no separate background camera setup.",
-    "remove redundant results background camera setup"
-)
-portmaster_patch_file(
-    "source/funkin/play/ResultState.hx",
-    "    FlxG.cameras.add(cameraBG, false);\n",
-    "    // PortMaster: no separate background camera registration.",
-    "remove redundant results background camera registration"
-)
-portmaster_patch_file(
-    "source/funkin/play/ResultState.hx",
-    "    bg.cameras = [cameraBG];",
-    "    bg.cameras = [cameraEverything];",
-    "render results gradient on main camera"
-)
+# Preserve the upstream results cameras and their constructor initializers.
+# The allocation-free clipRect reuse above remains enabled.
 
 
 # A hold-cover's continuation animation is intentionally looping while the
