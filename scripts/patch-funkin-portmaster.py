@@ -2604,3 +2604,118 @@ portmaster_patch_file(
     portmasterHoldEndElapsed = 0;""",
     "reset hold-cover timer when pooled sprite revives"
 )
+
+
+# The GO-Super SDL mapping deliberately keeps the gameplay lane inputs as
+# reported by the device. Correct only menu-facing face-button actions once,
+# and persist that migration so later user rebinds are never overwritten.
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    "import flixel.math.FlxPoint;",
+    "import flixel.math.FlxPoint;\\nimport funkin.save.Save;",
+    "import save support for one-time PortMaster UI binding migration"
+)
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    """  public function addGamepadWithSaveData(id:Int, ?padData:Dynamic):Void
+  {
+    gamepadsAdded.push(id);
+
+    fromSaveData(padData, Gamepad(id));
+  }""",
+    """  function portmasterSwapDefaultSavedBinding(data:Dynamic, control:Control, from:FlxGamepadInputID, to:FlxGamepadInputID):Void
+  {
+    if (data == null) return;
+    var fieldName:String = control.getName();
+    var inputs:Array<Int> = Reflect.field(data, fieldName);
+    // Only migrate the untouched stock default. A custom user binding is sacred.
+    if (inputs != null && inputs.length == 1 && inputs[0] == from)
+    {
+      Reflect.setField(data, fieldName, [to]);
+    }
+  }
+
+  public function addGamepadWithSaveData(id:Int, ?padData:Dynamic):Void
+  {
+    gamepadsAdded.push(id);
+
+    #if PORTMASTER_SQUARE_VIEW
+    var portmasterOptions:Dynamic = Save.instance.getModOptions("portmaster");
+    if (Reflect.field(portmasterOptions, "uiFaceButtonMigrationV1") != true)
+    {
+      portmasterSwapDefaultSavedBinding(padData, Control.ACCEPT, A, B);
+      portmasterSwapDefaultSavedBinding(padData, Control.BACK, B, A);
+      portmasterSwapDefaultSavedBinding(padData, Control.CUTSCENE_ADVANCE, A, B);
+      portmasterSwapDefaultSavedBinding(padData, Control.FREEPLAY_FAVORITE, Y, X);
+      portmasterSwapDefaultSavedBinding(padData, Control.FREEPLAY_CHAR_SELECT, X, Y);
+
+      if (padData != null) Save.instance.setControls(0, Gamepad(id), cast padData);
+      Reflect.setField(portmasterOptions, "uiFaceButtonMigrationV1", true);
+      Save.instance.setModOptions("portmaster", portmasterOptions);
+    }
+    #end
+
+    fromSaveData(padData, Gamepad(id));
+  }""",
+    "apply one-time UI-only GO-Super face-button migration"
+)
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    """      case Control.ACCEPT:
+        [A];""",
+    """      case Control.ACCEPT:
+        #if PORTMASTER_SQUARE_VIEW
+        [B];
+        #else
+        [A];
+        #end""",
+    "PortMaster default UI accept button"
+)
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    """      case Control.BACK:
+        [B];""",
+    """      case Control.BACK:
+        #if PORTMASTER_SQUARE_VIEW
+        [A];
+        #else
+        [B];
+        #end""",
+    "PortMaster default UI back button"
+)
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    """      case Control.CUTSCENE_ADVANCE:
+        [A];""",
+    """      case Control.CUTSCENE_ADVANCE:
+        #if PORTMASTER_SQUARE_VIEW
+        [B];
+        #else
+        [A];
+        #end""",
+    "PortMaster default cutscene advance button"
+)
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    """      case Control.FREEPLAY_FAVORITE:
+        [Y]; // Back (i.e. Select)""",
+    """      case Control.FREEPLAY_FAVORITE:
+        #if PORTMASTER_SQUARE_VIEW
+        [X];
+        #else
+        [Y];
+        #end // Back (i.e. Select)""",
+    "PortMaster default Freeplay favorite button"
+)
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    """      case Control.FREEPLAY_CHAR_SELECT:
+        [X];""",
+    """      case Control.FREEPLAY_CHAR_SELECT:
+        #if PORTMASTER_SQUARE_VIEW
+        [Y];
+        #else
+        [X];
+        #end""",
+    "PortMaster default Freeplay character select button"
+)
