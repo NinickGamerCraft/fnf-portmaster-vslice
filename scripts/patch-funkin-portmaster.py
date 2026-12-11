@@ -2811,6 +2811,7 @@ class PortMasterLed
   static var mutex:Mutex = new Mutex();
   static var wake:Lock = new Lock();
   static var resetToken:Int = 0;
+  static var idleTimer:Null<haxe.Timer> = null;
 
   static function enqueue(request:PortMasterLedRequest):Void
   {
@@ -2832,15 +2833,16 @@ class PortMasterLed
     mutex.acquire();
     resetToken++;
     var token:Int = resetToken;
-    mutex.release();
+    if (idleTimer != null) idleTimer.stop();
 
-    haxe.Timer.delay(function()
+    idleTimer = haxe.Timer.delay(function()
     {
       mutex.acquire();
       var shouldWakeIdle:Bool = false;
       if (token == resetToken)
       {
         resetToken++;
+        idleTimer = null;
         shouldWakeIdle = pending == null;
         pending = {
           mode: 'Breathing_Cyan',
@@ -2852,12 +2854,18 @@ class PortMasterLed
       mutex.release();
       if (shouldWakeIdle) wake.release();
     }, Std.int(Math.max(100, durationMs)));
+    mutex.release();
   }
 
   static function cancelIdleTimer():Void
   {
     mutex.acquire();
     resetToken++;
+    if (idleTimer != null)
+    {
+      idleTimer.stop();
+      idleTimer = null;
+    }
     mutex.release();
   }
 
