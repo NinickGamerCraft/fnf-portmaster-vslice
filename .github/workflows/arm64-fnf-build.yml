@@ -466,7 +466,7 @@ jobs:
           # Only the bundled glibc is forced; every other library is resolved through the
           # system's /etc/ld.so.cache exactly like a native process (so the console's own
           # Mali driver in /usr/local/lib/aarch64-linux-gnu is picked, not the generic one).
-          LOG_DIR="\${XDG_CONFIG_HOME:-$D/conf}"
+          LOG_DIR="${XDG_CONFIG_HOME:-$D/conf}"
           mkdir -p "$LOG_DIR"
           LOG_FILE="$LOG_DIR/fnf-runtime.log"
           exec >> "$LOG_FILE" 2>&1
