@@ -1413,7 +1413,7 @@ portmaster_patch_file(
       // Preload only the textures referenced by this stage's props. This avoids
       // pulling unused Erect/cutscene art from the entire week library into RAM.
       var stagePreloadStart:Float = haxe.Timer.stamp();
-      var stageEntry = funkin.data.stage.StageRegistry.instance.fetchEntry(chart.stage ?? Constants.DEFAULT_STAGE);
+      var stageEntry = funkin.data.stage.StageRegistry.instance.fetchEntry(chart?.stage ?? Constants.DEFAULT_STAGE);
       var stageData = stageEntry?._data;
       if (stageData != null)
       {
