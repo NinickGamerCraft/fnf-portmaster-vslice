@@ -2512,3 +2512,95 @@ portmaster_patch_file(
     "    bg.cameras = [cameraEverything];",
     "render results gradient on main camera"
 )
+
+
+# A hold-cover's continuation animation is intentionally looping while the
+# sustain is held. On release, however, some atlases omit a valid end clip or
+# report a looping end clip. Bound that release animation and always recycle it.
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    "  var isEnding:Bool = false;",
+    """  var isEnding:Bool = false;
+  var portmasterHoldEndActive:Bool = false;
+  var portmasterHoldEndElapsed:Float = 0;
+  var portmasterHoldEndLifetime:Float = 0;""",
+    "track finite hold-cover release animation"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """  override public function update(elapsed):Void
+  {
+    super.update(elapsed);
+  }""",
+    """  override public function update(elapsed):Void
+  {
+    super.update(elapsed);
+
+    if (portmasterHoldEndActive && exists)
+    {
+      portmasterHoldEndElapsed += elapsed;
+      if (glow == null || glow.animation.curAnim == null || portmasterHoldEndElapsed >= portmasterHoldEndLifetime)
+      {
+        portmasterHoldEndActive = false;
+        this.kill();
+      }
+    }
+  }""",
+    "guarantee finite hold-cover release"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """    isEnding = false;
+    glow.setPosition(this.x, this.y);""",
+    """    isEnding = false;
+    portmasterHoldEndActive = false;
+    portmasterHoldEndElapsed = 0;
+    glow.setPosition(this.x, this.y);""",
+    "reset finite hold-cover release on reuse"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """  public function playEnd():Void
+  {
+    if (holdNote == null || glow == null) return;
+    isEnding = true;
+    var direction:NoteDirection = holdNote.noteDirection;
+    glow.animation.play('holdCoverEnd${direction.colorName.toTitleCase()}', true);
+    if (glow.animation.curAnim != null) glow.animation.curAnim.looped = false;
+  }""",
+    """  public function playEnd():Void
+  {
+    if (holdNote == null || glow == null) return;
+    isEnding = true;
+    portmasterHoldEndActive = true;
+    portmasterHoldEndElapsed = 0;
+
+    var direction:NoteDirection = holdNote.noteDirection;
+    var endAnimationName:String = 'holdCoverEnd${direction.colorName.toTitleCase()}';
+    glow.animation.play(endAnimationName, true);
+
+    if (glow.animation.curAnim == null || glow.animation.curAnim.name != endAnimationName)
+    {
+      portmasterHoldEndActive = false;
+      this.kill();
+      return;
+    }
+
+    glow.animation.curAnim.looped = false;
+    portmasterHoldEndLifetime = (glow.animation.curAnim.numFrames / Math.max(glow.animation.curAnim.frameRate, 1)) + 0.25;
+  }""",
+    "bound hold-cover end animation and kill missing clips"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """  override public function revive():Void
+  {
+    super.revive();""",
+    """  override public function revive():Void
+  {
+    super.revive();
+    isEnding = false;
+    portmasterHoldEndActive = false;
+    portmasterHoldEndElapsed = 0;""",
+    "reset hold-cover timer when pooled sprite revives"
+)
