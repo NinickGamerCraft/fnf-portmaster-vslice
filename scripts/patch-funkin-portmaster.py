@@ -3805,3 +3805,445 @@ portmaster_patch_file(
       });""",
     "preserve warmed PortMaster textures at PlayState transition"
 )
+
+
+# Follow-up polish based on R36T Max on-device feedback.
+# Keep all face-button remapping in gameplay lanes; menus retain stock labels.
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    """    var portmasterOptions:Dynamic = Save.instance.getModOptions("portmaster");
+    if (Reflect.field(portmasterOptions, "uiFaceButtonMigrationV1") != true)""",
+    """    var portmasterOptions:Dynamic = Save.instance.getModOptions("portmaster");
+    // Remember whether an older build already swapped these two UI bindings.
+    var portmasterHadLegacyUiSwap:Bool = Reflect.field(portmasterOptions, "uiFaceButtonMigrationV1") == true;
+    if (Reflect.field(portmasterOptions, "uiFaceButtonMigrationV1") != true)""",
+    "detect legacy UI face-button migration before repairing it"
+)
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    """      // The launcher normalizes the device's X/Y SDL labels. Compensate only
+      // Freeplay's face-button actions so the menus retain their stock behavior.
+      portmasterSwapDefaultSavedBinding(padData, Control.FREEPLAY_FAVORITE, Y, X);
+      portmasterSwapDefaultSavedBinding(padData, Control.FREEPLAY_CHAR_SELECT, X, Y);""",
+    """      // UI buttons now remain at their stock X/Y labels. Only note lanes are swapped.
+      // Existing saves from the older migration are repaired in V5 below.""",
+    "stop swapping X/Y in Freeplay UI actions"
+)
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    """      Reflect.setField(portmasterOptions, "noteFaceButtonMigrationV4", true);
+      Save.instance.setModOptions("portmaster", portmasterOptions);
+    }
+    #end
+
+    fromSaveData(padData, Gamepad(id));""",
+    """      Reflect.setField(portmasterOptions, "noteFaceButtonMigrationV4", true);
+      Save.instance.setModOptions("portmaster", portmasterOptions);
+    }
+
+    // V5 restores stock X/Y menu actions for saves touched by the legacy V1
+    // migration, while leaving custom bindings and all four note-lane swaps intact.
+    if (Reflect.field(portmasterOptions, "noteFaceButtonMigrationV5") != true)
+    {
+      if (portmasterHadLegacyUiSwap)
+      {
+        portmasterSwapDefaultSavedBinding(padData, Control.FREEPLAY_FAVORITE, X, Y);
+        portmasterSwapDefaultSavedBinding(padData, Control.FREEPLAY_CHAR_SELECT, Y, X);
+      }
+
+      if (padData != null) Save.instance.setControls(0, Gamepad(id), cast padData);
+      Reflect.setField(portmasterOptions, "noteFaceButtonMigrationV5", true);
+      Save.instance.setModOptions("portmaster", portmasterOptions);
+    }
+    #end
+
+    fromSaveData(padData, Gamepad(id));""",
+    "repair legacy X/Y UI bindings without touching note-only remap"
+)
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    """      case Control.FREEPLAY_FAVORITE:
+        #if PORTMASTER_SQUARE_VIEW
+        [X];
+        #else
+        [Y];
+        #end // Back (i.e. Select)""",
+    """      case Control.FREEPLAY_FAVORITE:
+        [Y]; // Back (i.e. Select)""",
+    "restore stock Y binding for Freeplay favorite"
+)
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    """      case Control.FREEPLAY_CHAR_SELECT:
+        #if PORTMASTER_SQUARE_VIEW
+        [Y];
+        #else
+        [X];
+        #end""",
+    """      case Control.FREEPLAY_CHAR_SELECT:
+        [X];""",
+    "restore stock X binding for Freeplay character selection"
+)
+
+# Connect the already-defined LED beat presets to actual music-driven states.
+portmaster_patch_file(
+    "source/funkin/ui/title/TitleState.hx",
+    """    if (!super.beatHit()) return false;
+
+    if (!skippedIntro)""",
+    """    if (!super.beatHit()) return false;
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterLed.titleBeat();
+    #end
+
+    if (!skippedIntro)""",
+    "sync title RGB sequence to every beat"
+)
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """    if (!super.beatHit()) return false;
+
+    danceLeft = !danceLeft;""",
+    """    if (!super.beatHit()) return false;
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterLed.loadingBeat();
+    #end
+
+    danceLeft = !danceLeft;""",
+    "sync white loading LED pulses to beats"
+)
+portmaster_patch_file(
+    "source/funkin/ui/mainmenu/MainMenuState.hx",
+    """  override function update(elapsed:Float):Void
+  {
+    super.update(elapsed);
+
+    Conductor.instance.update();""",
+    """  override function beatHit():Bool
+  {
+    if (!super.beatHit()) return false;
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterLed.menuBeat();
+    #end
+    return true;
+  }
+
+  override function update(elapsed:Float):Void
+  {
+    super.update(elapsed);
+
+    Conductor.instance.update();""",
+    "sync Main Menu yellow LED pulses to beats"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    """  override function update(elapsed:Float):Void
+  {
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterPerf.logSlowFrame('freeplay', elapsed);
+    #end
+    super.update(elapsed);
+
+    Conductor.instance.update(FlxG.sound?.music?.time ?? 0.0);""",
+    """  override function beatHit():Bool
+  {
+    if (!super.beatHit()) return false;
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterLed.menuBeat();
+    #end
+    return true;
+  }
+
+  override function update(elapsed:Float):Void
+  {
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterPerf.logSlowFrame('freeplay', elapsed);
+    #end
+    super.update(elapsed);
+
+    Conductor.instance.update(FlxG.sound?.music?.time ?? 0.0);""",
+    "sync Freeplay yellow LED pulses to beats"
+)
+portmaster_patch_file(
+    "source/funkin/ui/story/StoryMenuState.hx",
+    """  override function update(elapsed:Float):Void
+  {
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterPerf.logSlowFrame('story', elapsed);
+    #end
+    Conductor.instance.update();""",
+    """  override function beatHit():Bool
+  {
+    if (!super.beatHit()) return false;
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterLed.menuBeat();
+    #end
+    return true;
+  }
+
+  override function update(elapsed:Float):Void
+  {
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterPerf.logSlowFrame('story', elapsed);
+    #end
+    Conductor.instance.update();""",
+    "sync Story Mode yellow LED pulses to beats"
+)
+portmaster_patch_file(
+    "source/funkin/ui/charSelect/CharSelectSubState.hx",
+    """  override public function update(elapsed:Float):Void
+  {
+    super.update(elapsed);
+
+    Conductor.instance.update();""",
+    """  override public function beatHit():Bool
+  {
+    if (!super.beatHit()) return false;
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterLed.menuBeat();
+    #end
+    return true;
+  }
+
+  override public function update(elapsed:Float):Void
+  {
+    super.update(elapsed);
+
+    Conductor.instance.update();""",
+    "sync character selection yellow LED pulses to beats"
+)
+portmaster_patch_file(
+    "source/funkin/ui/mainmenu/MainMenuState.hx",
+    """    menuItems.onAcceptPress.add(_ ->
+    {
+      FlxFlicker.flicker(magenta, 1.1, 0.15, false, true);""",
+    """    menuItems.onAcceptPress.add(_ ->
+    {
+      #if PORTMASTER_GLES2
+      funkin.util.PortMasterLed.confirm();
+      #end
+      FlxFlicker.flicker(magenta, 1.1, 0.15, false, true);""",
+    "flash console LED on Main Menu selection"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    """    if (controls.ACCEPT_P && uiStateMachine.canInteract())
+    {
+      currentCapsule.onConfirm();""",
+    """    if (controls.ACCEPT_P && uiStateMachine.canInteract())
+    {
+      #if PORTMASTER_GLES2
+      funkin.util.PortMasterLed.confirm();
+      #end
+      currentCapsule.onConfirm();""",
+    "flash console LED on Freeplay selection"
+)
+portmaster_patch_file(
+    "source/funkin/ui/story/StoryMenuState.hx",
+    """    if (selectedLevel) return;
+
+    selectedLevel = true;""",
+    """    if (selectedLevel) return;
+
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterLed.confirm();
+    #end
+    selectedLevel = true;""",
+    "flash console LED on Story week selection"
+)
+portmaster_patch_file(
+    "source/funkin/ui/charSelect/CharSelectSubState.hx",
+    """      if (allowInput && !pressedSelect && (controls.ACCEPT_P || mobileAccept))
+      {
+        mobileDeny = false;""",
+    """      if (allowInput && !pressedSelect && (controls.ACCEPT_P || mobileAccept))
+      {
+        #if PORTMASTER_GLES2
+        funkin.util.PortMasterLed.confirm();
+        #end
+        mobileDeny = false;""",
+    "flash console LED on character selection"
+)
+
+# The square character selector needs the same 16:9 content framing as gameplay.
+# Shift the camera by the square padding and keep its cursor centered in that
+# original content area so visual previews and hit targets remain aligned.
+portmaster_patch_file(
+    "source/funkin/ui/charSelect/CharSelectSubState.hx",
+    """    Conductor.stepHit.add(spamOnStep);
+    // FlxG.debugger.track(temp, "tempBG");""",
+    """    Conductor.stepHit.add(spamOnStep);
+    // FlxG.debugger.track(temp, "tempBG");""",
+    "preserve character selector step hook"
+)
+portmaster_patch_file(
+    "source/funkin/ui/charSelect/CharSelectSubState.hx",
+    """    camFollow.screenCenter();
+    camFollow.y -= 150;""",
+    """    camFollow.screenCenter();
+    #if PORTMASTER_SQUARE_VIEW
+    camFollow.y -= (FlxG.height - FlxG.initialHeight) * 0.5;
+    #end
+    camFollow.y -= 150;""",
+    "center character selector 16:9 composition in square viewport"
+)
+portmaster_patch_file(
+    "source/funkin/ui/charSelect/CharSelectSubState.hx",
+    """      cursorLocIntended.y = (cursorFactor * cursorY) + (FlxG.height / 2) - cursors.main.height / 2;""",
+    """      cursorLocIntended.y = (cursorFactor * cursorY) +
+        #if PORTMASTER_SQUARE_VIEW (FlxG.initialHeight * 0.5) #else (FlxG.height * 0.5) #end
+        - cursors.main.height / 2;""",
+    "align character selector cursor with square camera frame"
+)
+portmaster_patch_file(
+    "source/funkin/ui/charSelect/CharSelectSubState.hx",
+    """    transitionGradient.scale.set(1280, 1);
+    transitionGradient.flipY = true;
+    transitionGradient.updateHitbox();
+    FlxTween.tween(transitionGradient, {y: -720}, 1, {ease: FlxEase.expoOut});""",
+    """    transitionGradient.scale.set(FlxG.width, 1);
+    transitionGradient.flipY = true;
+    transitionGradient.updateHitbox();
+    FlxTween.tween(transitionGradient, {y: -FlxG.height}, 1, {ease: FlxEase.expoOut});""",
+    "fit character selector transition to full square viewport"
+)
+
+# Rebalance Freeplay: larger capsules with a tighter vertical pitch.
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/SongMenuItem.hx",
+    """    var intendedY:Float = (index * ((capsule.height * realScaled * scale.y * 0.92) + 8)) + 120;""",
+    """    var intendedY:Float = (index * ((capsule.height * realScaled * scale.y * 0.78) + 6)) + 120;""",
+    "compress Freeplay vertical spacing while enlarging capsules"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/SongMenuItem.hx",
+    """    this.scale.set(1.15, 1.15);""",
+    """    this.scale.set(1.20, 1.20);""",
+    "increase Freeplay capsule scale"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/SongMenuItem.hx",
+    """  public var realScaled:Float = 0.9;""",
+    """  public var realScaled:Float = 1.0;""",
+    "increase Freeplay capsule artwork scale"
+)
+
+# Put Story titles above the yellow preview props, then enlarge text just enough
+# to read comfortably without pushing the week list outside the viewport.
+portmaster_patch_file(
+    "source/funkin/ui/story/StoryMenuState.hx",
+    """    levelTitles.zIndex = 15;""",
+    """    #if PORTMASTER_SQUARE_VIEW
+    levelTitles.zIndex = 1200;
+    #else
+    levelTitles.zIndex = 15;
+    #end""",
+    "draw Story week titles above preview props"
+)
+portmaster_patch_file(
+    "source/funkin/ui/story/LevelTitle.hx",
+    """    title.scale.set(1.30, 1.30);""",
+    """    title.scale.set(1.45, 1.45);""",
+    "enlarge Story week title artwork"
+)
+portmaster_patch_file(
+    "source/funkin/ui/story/LevelTitle.hx",
+    """    lock.scale.set(1.30, 1.30);""",
+    """    lock.scale.set(1.45, 1.45);""",
+    "enlarge Story week lock icon"
+)
+portmaster_patch_file(
+    "source/funkin/ui/story/StoryMenuState.hx",
+    """    tracklistText.setFormat('VCR OSD Mono', 32);""",
+    """    tracklistText.setFormat('VCR OSD Mono', 36);""",
+    "increase Story tracklist readability"
+)
+portmaster_patch_file(
+    "source/funkin/ui/story/StoryMenuState.hx",
+    """    scoreText.setFormat('VCR OSD Mono', 32);""",
+    """    scoreText.setFormat('VCR OSD Mono', 36);""",
+    "increase Story score label readability"
+)
+portmaster_patch_file(
+    "source/funkin/ui/story/StoryMenuState.hx",
+    """    levelTitleText.setFormat('VCR OSD Mono', 32, FlxColor.WHITE, RIGHT);""",
+    """    levelTitleText.setFormat('VCR OSD Mono', 36, FlxColor.WHITE, RIGHT);""",
+    "increase Story level label readability"
+)
+
+# Keep the HUD inside the square panel. Scale it responsively to the available
+# width and explicitly center the scaled background before positioning its fill.
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    portmasterHudScale = 1.40;""",
+    """    portmasterHudScale = Math.min(1.20, (FlxG.width - 48) / healthBarBG.width);""",
+    "fit health HUD within screen width"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    healthBarBG.screenCenter(X);
+    healthBarBG.scrollFactor.set(0, 0);""",
+    """    healthBarBG.screenCenter(X);
+    #if PORTMASTER_SQUARE_VIEW
+    healthBarBG.x = Math.max(24, (FlxG.width - healthBarBG.width) * 0.5);
+    #end
+    healthBarBG.scrollFactor.set(0, 0);""",
+    "center scaled health bar inside square viewport"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """      iconP2.scale.set(1.25, 1.25);""",
+    """      iconP2.scale.set(1.15, 1.15);""",
+    "match opponent health icon to responsive HUD scale"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """      iconP1.scale.set(1.25, 1.25);""",
+    """      iconP1.scale.set(1.15, 1.15);""",
+    "match player health icon to responsive HUD scale"
+)
+
+# Ratings and combo digits should use the HUD camera's actual square height,
+# original scale and original spacing; the old 16:9 offset made them drift.
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    """    #if PORTMASTER_SQUARE_VIEW
+    rating.y = (FlxG.initialHeight * 0.45 - 60) + ((FlxG.height - FlxG.initialHeight) * 0.5);
+    #else
+    rating.y = (FlxG.camera.height * 0.45 - 60);
+    #end""",
+    """    rating.y = (FlxG.camera.height * 0.45 - 60);""",
+    "restore camera-relative judgement popup placement"
+)
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    """      #if PORTMASTER_SQUARE_VIEW
+      numScore.y = (FlxG.initialHeight * 0.44) + ((FlxG.height - FlxG.initialHeight) * 0.5);
+      #else
+      numScore.y = (FlxG.camera.height * 0.44);
+      #end""",
+    """      numScore.y = (FlxG.camera.height * 0.44);""",
+    "restore camera-relative combo digit placement"
+)
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    """      sprite.scale.set(sprite.scale.x * 1.25, sprite.scale.y * 1.25);
+      sprite.updateHitbox();""",
+    """      // Preserve upstream judgement scale; only the square HUD camera changes.""",
+    "remove extra judgement popup scaling"
+)
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    """      sprite.scale.set(sprite.scale.x * 1.25, sprite.scale.y * 1.25);
+      sprite.updateHitbox();""",
+    """      // Preserve upstream combo digit scale; only the square HUD camera changes.""",
+    "remove extra combo digit scaling"
+)
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    """      numScore.x = (FlxG.width * 0.507) - (42 * daLoop) - 65;""",
+    """      numScore.x = (FlxG.width * 0.507) - (36 * daLoop) - 65;""",
+    "restore upstream combo digit spacing"
+)
+
+print("Applied follow-up fixes: note-only face-button mapping, beat-synced LED scenes, square character selector, and aligned menus/HUD/popups.")
