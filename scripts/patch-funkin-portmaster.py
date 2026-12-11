@@ -1997,7 +1997,16 @@ class PortMasterExitSubState extends MusicBeatSubState
     if (controls.ACCEPT_P)
     {
       FunkinSound.playOnce(Paths.sound('confirmMenu'), 0.7);
-      if (selected == 0) Sys.exit(0);
+      if (selected == 0)
+      {
+        var ledBinary:String = Sys.getEnv('FNF_MCU_LED_BIN') ?? '';
+        if (ledBinary != '')
+        {
+          if (Sys.getEnv('FNF_MCU_LED_ROOT') == '1') Sys.command(ledBinary, ['OFF']);
+          else if (Sys.getEnv('FNF_MCU_LED_SUDO') == '1') Sys.command('sudo', ['-n', ledBinary, 'OFF']);
+        }
+        Sys.exit(0);
+      }
       else close();
     }
     else if (controls.BACK_P) close();
