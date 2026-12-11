@@ -1612,25 +1612,25 @@ portmaster_patch_file(
 )
 portmaster_patch_file(
     "source/funkin/ui/freeplay/FreeplayState.hx",
-    "    var fnfHighscoreSpr:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 420), 70 + getPortMasterSquareYOffset());
+    "    var fnfHighscoreSpr:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 420), 70);",
+    """    var fnfHighscoreSpr:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 420), 70 + getPortMasterSquareYOffset());
     #if PORTMASTER_SQUARE_VIEW
     fnfHighscoreSpr.scale.set(1.10, 1.10);
     fnfHighscoreSpr.updateHitbox();
     fnfHighscoreSpr.x -= 32;
-    #end",
-    "    var fnfHighscoreSpr:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 420), 70 + getPortMasterSquareYOffset());",
-    "center Freeplay high score graphic"
+    #end""",
+    "center and enlarge Freeplay high score graphic"
 )
 portmaster_patch_file(
     "source/funkin/ui/freeplay/FreeplayState.hx",
-    "    var clearBoxSprite:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 115), 65 + getPortMasterSquareYOffset()).loadGraphic(Paths.image('freeplay/clearBox'));
+    "    var clearBoxSprite:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 115), 65).loadGraphic(Paths.image('freeplay/clearBox'));",
+    """    var clearBoxSprite:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 115), 65 + getPortMasterSquareYOffset()).loadGraphic(Paths.image('freeplay/clearBox'));
     #if PORTMASTER_SQUARE_VIEW
     clearBoxSprite.scale.set(1.10, 1.10);
     clearBoxSprite.updateHitbox();
     clearBoxSprite.x -= 10;
-    #end",
-    "    var clearBoxSprite:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 115), 65 + getPortMasterSquareYOffset()).loadGraphic(Paths.image('freeplay/clearBox'));",
-    "center Freeplay clear box"
+    #end""",
+    "center and enlarge Freeplay clear box"
 )
 portmaster_patch_file(
     "source/funkin/ui/freeplay/AlbumRoll.hx",
