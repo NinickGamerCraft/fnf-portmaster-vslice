@@ -1863,9 +1863,41 @@ portmaster_patch_file(
     "source/funkin/ui/transition/LoadingState.hx",
     """  function onLoad():Void
   {
+    #if NO_PRELOAD_ALL
+    if (playParams != null && !(playParams.minimalMode ?? false))
+    {
+      var chart = playParams.targetSong.getDifficulty(
+        playParams.targetDifficulty ?? Constants.DEFAULT_DIFFICULTY,
+        playParams.targetVariation ?? Constants.DEFAULT_VARIATION
+      );
+      if (chart != null)
+      {
+        var style = NoteStyleRegistry.instance.fetchEntry(chart.noteStyle ?? '');
+        if (style == null) style = NoteStyleRegistry.instance.fetchDefault();
+        funkin.FunkinMemory.cacheNoteStyle(style);
+      }
+    }
+    #end
+
     // Stop the instrumental.""",
     """  function onLoad():Void
   {
+    #if NO_PRELOAD_ALL
+    if (playParams != null && !(playParams.minimalMode ?? false))
+    {
+      var chart = playParams.targetSong.getDifficulty(
+        playParams.targetDifficulty ?? Constants.DEFAULT_DIFFICULTY,
+        playParams.targetVariation ?? Constants.DEFAULT_VARIATION
+      );
+      if (chart != null)
+      {
+        var style = NoteStyleRegistry.instance.fetchEntry(chart.noteStyle ?? '');
+        if (style == null) style = NoteStyleRegistry.instance.fetchDefault();
+        funkin.FunkinMemory.cacheNoteStyle(style);
+      }
+    }
+    #end
+
     #if PORTMASTER_GLES2
     preloadPortMasterAssets();
     #end
