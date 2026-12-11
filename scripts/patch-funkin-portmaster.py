@@ -1532,18 +1532,6 @@ for original, replacement, label in (
 # SongMenuItem.intendedY is already centered by the earlier square hitbox patch.
 portmaster_patch_file(
     "source/funkin/ui/freeplay/FreeplayState.hx",
-    "        diff.y = 80;",
-    "        diff.y = 80 + getPortMasterSquareYOffset();",
-    "center Freeplay difficulty labels"
-)
-portmaster_patch_file(
-    "source/funkin/ui/freeplay/FreeplayState.hx",
-    "        difficultyDots.group.members[i].y = DEFAULT_DOTS_GROUP_POS[1] + distance * curRow;",
-    "        difficultyDots.group.members[i].y = DEFAULT_DOTS_GROUP_POS[1] + getPortMasterSquareYOffset() + distance * curRow;",
-    "center Freeplay difficulty dots"
-)
-portmaster_patch_file(
-    "source/funkin/ui/freeplay/FreeplayState.hx",
     "    var topLeftCornerText:FlxText = new FlxText(Math.max(FullScreenScaleMode.gameNotchSize.x, 8), 8, 0, 'FREEPLAY', 48);",
     "    var topLeftCornerText:FlxText = new FlxText(Math.max(FullScreenScaleMode.gameNotchSize.x, 8), 8 + getPortMasterSquareYOffset(), 0, 'FREEPLAY', 48);",
     "center Freeplay title header"
@@ -2196,8 +2184,8 @@ portmaster_patch_file(
 
     #if PORTMASTER_SQUARE_VIEW
     var portmasterFreeplayYOffset:Float = getPortMasterSquareYOffset();
-    grpDifficulties.y += portmasterFreeplayYOffset;
-    difficultyDots.y += portmasterFreeplayYOffset;
+    // The difficulty and dot groups were already shifted at construction.
+    // Only these standalone selectors need the square offset here.
     diffSelLeft.y += portmasterFreeplayYOffset;
     diffSelRight.y += portmasterFreeplayYOffset;
     #end
