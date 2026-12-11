@@ -1622,7 +1622,7 @@ portmaster_patch_file(
     #if PORTMASTER_GLES2
     if (elapsed >= 0.080)
     {
-      trace('[PortMaster][Frame] slow frame ${Math.round(elapsed * 1000)}ms | ' + currentChart.songName);
+      trace('[PortMaster][Frame] slow frame ${Math.round(elapsed * 1000)}ms | ' + currentSong.id);
     }
     #end
 
