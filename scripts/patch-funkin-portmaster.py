@@ -3100,10 +3100,10 @@ class PortMasterLed
     var pulseDuration:Float = Math.max(240, durationMs + 120);
     switch (direction)
     {
-      case LEFT: pulse('Purple', pulseDuration);
-      case DOWN: pulse('Cyan', pulseDuration);
-      case UP: pulse('Green', pulseDuration);
-      case RIGHT: pulse('Red', pulseDuration);
+      case LEFT: pulse('Breathing_Purple', pulseDuration);
+      case DOWN: pulse('Breathing_Cyan', pulseDuration);
+      case UP: pulse('Breathing_Green', pulseDuration);
+      case RIGHT: pulse('Breathing_Red', pulseDuration);
     }
     #end
   }
@@ -3111,14 +3111,14 @@ class PortMasterLed
   public static function miss():Void
   {
     #if PORTMASTER_GLES2
-    pulse('Purple', 260);
+    pulse('Breathing_Purple', 260);
     #end
   }
 
   public static function menuBeat():Void
   {
     #if PORTMASTER_GLES2
-    pulse('Orange', 140);
+    pulse('Breathing_Orange', 140);
     #end
   }
 
@@ -3126,7 +3126,7 @@ class PortMasterLed
   {
     #if PORTMASTER_GLES2
     if (!isEnabled()) return;
-    var colors:Array<String> = ['Purple', 'Blue', 'White'];
+    var colors:Array<String> = ['Breathing_Purple', 'Breathing_Blue', 'Breathing_White'];
     var color:String = colors[titleBeatIndex % colors.length];
     titleBeatIndex++;
     pulse(color, 160);
@@ -3136,14 +3136,14 @@ class PortMasterLed
   public static function loadingBeat():Void
   {
     #if PORTMASTER_GLES2
-    pulse('White', 150);
+    pulse('Breathing_White', 150);
     #end
   }
 
   public static function confirm():Void
   {
     #if PORTMASTER_GLES2
-    pulse('White', 180);
+    pulse('Breathing_White', 180);
     #end
   }
 
@@ -4227,16 +4227,36 @@ portmaster_patch_file(
 )
 portmaster_patch_file(
     "source/funkin/play/components/PopUpStuff.hx",
-    """      sprite.scale.set(sprite.scale.x * 1.25, sprite.scale.y * 1.25);
-      sprite.updateHitbox();""",
-    """      // Preserve upstream judgement scale; only the square HUD camera changes.""",
+    """    var sprite = noteStyle.buildJudgementSprite(rating);
+    if (sprite != null)
+    {
+      #if PORTMASTER_SQUARE_VIEW
+      sprite.scale.set(sprite.scale.x * 1.25, sprite.scale.y * 1.25);
+      sprite.updateHitbox();
+      #end
+      pool.push(sprite);""",
+    """    var sprite = noteStyle.buildJudgementSprite(rating);
+    if (sprite != null)
+    {
+      // Preserve upstream judgement scale; only the square HUD camera changes.
+      pool.push(sprite);""",
     "remove extra judgement popup scaling"
 )
 portmaster_patch_file(
     "source/funkin/play/components/PopUpStuff.hx",
-    """      sprite.scale.set(sprite.scale.x * 1.25, sprite.scale.y * 1.25);
-      sprite.updateHitbox();""",
-    """      // Preserve upstream combo digit scale; only the square HUD camera changes.""",
+    """    var sprite = noteStyle.buildComboNumSprite(digit);
+    if (sprite != null)
+    {
+      #if PORTMASTER_SQUARE_VIEW
+      sprite.scale.set(sprite.scale.x * 1.25, sprite.scale.y * 1.25);
+      sprite.updateHitbox();
+      #end
+      pool.push(sprite);""",
+    """    var sprite = noteStyle.buildComboNumSprite(digit);
+    if (sprite != null)
+    {
+      // Preserve upstream combo digit scale; only the square HUD camera changes.
+      pool.push(sprite);""",
     "remove extra combo digit scaling"
 )
 portmaster_patch_file(
