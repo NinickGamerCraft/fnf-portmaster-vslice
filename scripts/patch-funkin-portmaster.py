@@ -753,8 +753,8 @@ story.write_text(source)
 
 portmaster_patch_file(
     "source/funkin/ui/story/LevelProp.hx",
-    "import flixel.FlxSprite;",
-    "import flixel.FlxG;\nimport flixel.FlxSprite;",
+    "import funkin.play.stage.Bopper;",
+    "import flixel.FlxG;\nimport funkin.play.stage.Bopper;",
     "import FlxG for stable Story prop placement"
 )
 portmaster_patch_file(
