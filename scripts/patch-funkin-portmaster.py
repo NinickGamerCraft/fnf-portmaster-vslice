@@ -1427,9 +1427,9 @@ portmaster_patch_file(
           if (prop.animType == 'animateatlas')
           {
             var atlasPath = Paths.animateAtlas(assetPath, assetLibrary);
-            var animationJson = '\${atlasPath}/Animation.json';
-            var spriteMapJson = '\${atlasPath}/spritemap1.json';
-            var spriteMapPng = '\${atlasPath}/spritemap1.png';
+            var animationJson = '${atlasPath}/Animation.json';
+            var spriteMapJson = '${atlasPath}/spritemap1.json';
+            var spriteMapPng = '${atlasPath}/spritemap1.png';
             if (OpenFLAssets.exists(animationJson)) OpenFLAssets.getText(animationJson);
             if (OpenFLAssets.exists(spriteMapJson)) OpenFLAssets.getText(spriteMapJson);
             if (OpenFLAssets.exists(spriteMapPng))
@@ -1448,11 +1448,11 @@ portmaster_patch_file(
           }
           stageAssetCount++;
         }
-        trace('[PortMaster][Preload] warmed \${stageAssetCount} stage props from \${stageDirectory} in \${Math.round((haxe.Timer.stamp() - stagePreloadStart) * 1000)}ms');
+        trace('[PortMaster][Preload] warmed ${stageAssetCount} stage props from ${stageDirectory} in ${Math.round((haxe.Timer.stamp() - stagePreloadStart) * 1000)}ms');
       }
       else
       {
-        trace('[PortMaster][Preload] stage data unavailable: \${chart.stage}');
+        trace('[PortMaster][Preload] stage data unavailable: ${chart.stage}');
       }
       #end
     }
@@ -1961,13 +1961,13 @@ portmaster_patch_file(
                 {
                   var stageAtlasPath = Paths.animateAtlas(assetPath, stageDirectory);
                   var sharedAtlasPath = Paths.animateAtlas(assetPath, 'shared');
-                  if (OpenFLAssets.exists('\\${stageAtlasPath}/Animation.json')) atlasPath = stageAtlasPath;
-                  else if (OpenFLAssets.exists('\\${sharedAtlasPath}/Animation.json')) atlasPath = sharedAtlasPath;
+                  if (OpenFLAssets.exists('${stageAtlasPath}/Animation.json')) atlasPath = stageAtlasPath;
+                  else if (OpenFLAssets.exists('${sharedAtlasPath}/Animation.json')) atlasPath = sharedAtlasPath;
                   else atlasPath = Paths.animateAtlas(assetPath);
                 }
-                var animationJson = '\${atlasPath}/Animation.json';
-                var spriteMapJson = '\${atlasPath}/spritemap1.json';
-                var spriteMapPng = '\${atlasPath}/spritemap1.png';
+                var animationJson = '${atlasPath}/Animation.json';
+                var spriteMapJson = '${atlasPath}/spritemap1.json';
+                var spriteMapPng = '${atlasPath}/spritemap1.png';
                 if (OpenFLAssets.exists(animationJson)) OpenFLAssets.getText(animationJson);
                 if (OpenFLAssets.exists(spriteMapJson)) OpenFLAssets.getText(spriteMapJson);
                 if (OpenFLAssets.exists(spriteMapPng))
@@ -1978,13 +1978,13 @@ portmaster_patch_file(
                     characterAtlasBitmap.getTexture(FlxG.stage.context3D);
                   }
                 }
-                trace('[PortMaster][Preload] warmed character atlas \${spriteMapPng}');
+                trace('[PortMaster][Preload] warmed character atlas ${spriteMapPng}');
               }
               else
               {
                 var imageKey = hasExplicitLibrary ? Paths.image(assetPath, assetLibrary) : Paths.image(assetPath);
                 funkin.FunkinMemory.cacheTexture(imageKey);
-                trace('[PortMaster][Preload] warmed character texture \${imageKey}');
+                trace('[PortMaster][Preload] warmed character texture ${imageKey}');
               }
             }
           }
