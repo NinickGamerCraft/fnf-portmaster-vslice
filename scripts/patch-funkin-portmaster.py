@@ -1907,7 +1907,8 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/ui/transition/LoadingState.hx",
     """      #if PORTMASTER_GLES2
-      if (stageDirectory != 'shared')""",
+      // Preload only the textures referenced by this stage's props. This avoids
+      // pulling unused Erect/cutscene art from the entire week library into RAM.""",
     """      #if PORTMASTER_GLES2
       // Warm character sheets/atlases as well as stage props. Character assets
       // are not guaranteed to be stored in the current stage library.
@@ -1991,7 +1992,8 @@ portmaster_patch_file(
         }
       }
 
-      if (stageDirectory != 'shared')""",
+      // Preload only the textures referenced by this stage's props. This avoids
+      // pulling unused Erect/cutscene art from the entire week library into RAM.""",
     "prewarm selected character spritesheets and atlases"
 )
 
