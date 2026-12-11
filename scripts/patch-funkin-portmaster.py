@@ -1529,25 +1529,7 @@ for original, replacement, label in (
 ):
     portmaster_patch_file("source/funkin/ui/freeplay/FreeplayState.hx", original, replacement, label)
 
-# Complete the Freeplay square layout: song rows, difficulty labels, headers,
-# album art, and transitions must all move with the added vertical canvas area.
-portmaster_patch_file(
-    "source/funkin/ui/freeplay/SongMenuItem.hx",
-    """  public function intendedY(index:Float):Float
-  {
-    return (index * ((capsule.height * realScaled) + 10)) + 120;
-  }""",
-    """  public function intendedY(index:Float):Float
-  {
-    #if PORTMASTER_SQUARE_VIEW
-    var portmasterYOffset:Float = (FlxG.height - FlxG.initialHeight) * 0.5;
-    #else
-    var portmasterYOffset:Float = 0;
-    #end
-    return (index * ((capsule.height * realScaled) + 10)) + 120 + portmasterYOffset;
-  }""",
-    "center Freeplay song capsule rows"
-)
+# SongMenuItem.intendedY is already centered by the earlier square hitbox patch.
 portmaster_patch_file(
     "source/funkin/ui/freeplay/FreeplayState.hx",
     "        diff.y = 80;",
