@@ -595,8 +595,12 @@ for original, replacement, label in (
      "leftDifficultyArrow = new FlxSprite(FlxG.width - (useNotch ? (FullScreenScaleMode.gameNotchSize.x) + 410 : 410), 480 + getPortMasterSquareYOffset());", "story difficulty arrows"),
     ("levelBackground.y = 56;", "levelBackground.y = 56 + getPortMasterSquareYOffset();", "story background y"),
     ("levelTitles.members[currentIndex].targetY = 480;", "levelTitles.members[currentIndex].targetY = 480 + getPortMasterSquareYOffset();", "story selected title"),
-    ("prop.x += (FullScreenScaleMode.gameCutoutSize.x / 4);",
-     "prop.x += (FullScreenScaleMode.gameCutoutSize.x / 4);\n      prop.y += getPortMasterSquareYOffset();", "story level props"),
+    ("      if (levelProps.members[ind] != prop) levelProps.replace(levelProps.members[ind], prop) ?? levelProps.add(prop);",
+     """      if (levelProps.members[ind] != prop)
+      {
+        prop.y += getPortMasterSquareYOffset();
+        levelProps.replace(levelProps.members[ind], prop) ?? levelProps.add(prop);
+      }""", "story level props"),
 ):
     if replacement not in source:
         count = source.count(original)
