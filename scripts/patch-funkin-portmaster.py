@@ -1227,6 +1227,71 @@ portmaster_patch_file(
     "retain combo sprites for reuse"
 )
 
+# Enlarge Freeplay capsules and Story level titles independently from the stage camera.
+# Keep the separate Freeplay hit target aligned with the transformed visual group.
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/SongMenuItem.hx",
+    """  public function new(x:Float, y:Float)
+  {
+    super(x, y);
+
+    capsule = new FlxSprite();""",
+    """  public function new(x:Float, y:Float)
+  {
+    super(x, y);
+
+    #if PORTMASTER_SQUARE_VIEW
+    this.scale.set(1.15, 1.15);
+    #end
+
+    capsule = new FlxSprite();""",
+    "square Freeplay capsule group scale"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/SongMenuItem.hx",
+    """    theActualHitbox.x = x + 100;
+    theActualHitbox.y = y + 20;
+
+    super.update(elapsed);""",
+    """    theActualHitbox.x = x + (100 * scale.x);
+    theActualHitbox.y = y + (20 * scale.y);
+    theActualHitbox.width = Math.round((capsule.width / 1.4) * scale.x);
+    theActualHitbox.height = Math.round((capsule.height / 1.4) * scale.y);
+
+    super.update(elapsed);""",
+    "align Freeplay hitbox with scaled capsule group"
+)
+portmaster_patch_file(
+    "source/funkin/ui/story/LevelTitle.hx",
+    """  function buildLevelTitle():Void
+  {
+    title = level.buildTitleGraphic();
+    add(title);
+  }""",
+    """  function buildLevelTitle():Void
+  {
+    title = level.buildTitleGraphic();
+    #if PORTMASTER_SQUARE_VIEW
+    title.scale.set(1.15, 1.15);
+    title.updateHitbox();
+    #end
+    add(title);
+  }""",
+    "square Story level title scale"
+)
+portmaster_patch_file(
+    "source/funkin/ui/story/LevelTitle.hx",
+    """    lock = new FlxSprite(0, 0).loadGraphic(Paths.image('storymenu/ui/lock'));
+    lock.x = title.x + title.width + LOCK_PAD;""",
+    """    lock = new FlxSprite(0, 0).loadGraphic(Paths.image('storymenu/ui/lock'));
+    #if PORTMASTER_SQUARE_VIEW
+    lock.scale.set(1.15, 1.15);
+    lock.updateHitbox();
+    #end
+    lock.x = title.x + title.width + LOCK_PAD;""",
+    "square Story lock scale"
+)
+
 print("PortMaster runtime defaults and async preload safeguards applied.")
 print("Square displays: square logical UI canvas; native stage zoom reveals additional vertical scene space.")
 print("Camera blend buffers are lazy; player note/hold/effect pools are prewarmed; note HSV shaders are lazy.")
