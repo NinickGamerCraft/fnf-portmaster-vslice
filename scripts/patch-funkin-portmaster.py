@@ -2483,9 +2483,8 @@ portmaster_patch_file(
     var portmasterOptions:Dynamic = Save.instance.getModOptions("portmaster");
     if (Reflect.field(portmasterOptions, "uiFaceButtonMigrationV1") != true)
     {
-      portmasterSwapDefaultSavedBinding(padData, Control.ACCEPT, A, B);
-      portmasterSwapDefaultSavedBinding(padData, Control.BACK, B, A);
-      portmasterSwapDefaultSavedBinding(padData, Control.CUTSCENE_ADVANCE, A, B);
+      // The launcher normalizes the device's X/Y SDL labels. Compensate only
+      // Freeplay's face-button actions so the menus retain their stock behavior.
       portmasterSwapDefaultSavedBinding(padData, Control.FREEPLAY_FAVORITE, Y, X);
       portmasterSwapDefaultSavedBinding(padData, Control.FREEPLAY_CHAR_SELECT, X, Y);
 
@@ -2493,47 +2492,31 @@ portmaster_patch_file(
       Reflect.setField(portmasterOptions, "uiFaceButtonMigrationV1", true);
       Save.instance.setModOptions("portmaster", portmasterOptions);
     }
+
+    // V2 corrects the earlier migration that accidentally changed menu
+    // confirm/back to B/A. It also swaps A/B for note lanes only. Migrate
+    // untouched stock bindings once; never overwrite a custom binding.
+    if (Reflect.field(portmasterOptions, "noteFaceButtonMigrationV2") != true)
+    {
+      if (Reflect.field(portmasterOptions, "uiFaceButtonMigrationV1") == true)
+      {
+        portmasterSwapDefaultSavedBinding(padData, Control.ACCEPT, B, A);
+        portmasterSwapDefaultSavedBinding(padData, Control.BACK, A, B);
+        portmasterSwapDefaultSavedBinding(padData, Control.CUTSCENE_ADVANCE, B, A);
+      }
+
+      portmasterSwapDefaultSavedBinding(padData, Control.NOTE_DOWN, A, B);
+      portmasterSwapDefaultSavedBinding(padData, Control.NOTE_RIGHT, B, A);
+
+      if (padData != null) Save.instance.setControls(0, Gamepad(id), cast padData);
+      Reflect.setField(portmasterOptions, "noteFaceButtonMigrationV2", true);
+      Save.instance.setModOptions("portmaster", portmasterOptions);
+    }
     #end
 
     fromSaveData(padData, Gamepad(id));
   }""",
     "apply one-time UI-only GO-Super face-button migration"
-)
-portmaster_patch_file(
-    "source/funkin/input/Controls.hx",
-    """      case Control.ACCEPT:
-        [A];""",
-    """      case Control.ACCEPT:
-        #if PORTMASTER_SQUARE_VIEW
-        [B];
-        #else
-        [A];
-        #end""",
-    "PortMaster default UI accept button"
-)
-portmaster_patch_file(
-    "source/funkin/input/Controls.hx",
-    """      case Control.BACK:
-        [B];""",
-    """      case Control.BACK:
-        #if PORTMASTER_SQUARE_VIEW
-        [A];
-        #else
-        [B];
-        #end""",
-    "PortMaster default UI back button"
-)
-portmaster_patch_file(
-    "source/funkin/input/Controls.hx",
-    """      case Control.CUTSCENE_ADVANCE:
-        [A];""",
-    """      case Control.CUTSCENE_ADVANCE:
-        #if PORTMASTER_SQUARE_VIEW
-        [B];
-        #else
-        [A];
-        #end""",
-    "PortMaster default cutscene advance button"
 )
 portmaster_patch_file(
     "source/funkin/input/Controls.hx",
@@ -2558,6 +2541,30 @@ portmaster_patch_file(
         [X];
         #end""",
     "PortMaster default Freeplay character select button"
+)
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    """      case Control.NOTE_DOWN:
+        [DPAD_DOWN, A, LEFT_STICK_DIGITAL_DOWN, RIGHT_STICK_DIGITAL_DOWN];""",
+    """      case Control.NOTE_DOWN:
+        #if PORTMASTER_SQUARE_VIEW
+        [DPAD_DOWN, B, LEFT_STICK_DIGITAL_DOWN, RIGHT_STICK_DIGITAL_DOWN];
+        #else
+        [DPAD_DOWN, A, LEFT_STICK_DIGITAL_DOWN, RIGHT_STICK_DIGITAL_DOWN];
+        #end""",
+    "swap A/B only for square PortMaster note input"
+)
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    """      case Control.NOTE_RIGHT:
+        [DPAD_RIGHT, B, LEFT_STICK_DIGITAL_RIGHT, RIGHT_STICK_DIGITAL_RIGHT];""",
+    """      case Control.NOTE_RIGHT:
+        #if PORTMASTER_SQUARE_VIEW
+        [DPAD_RIGHT, A, LEFT_STICK_DIGITAL_RIGHT, RIGHT_STICK_DIGITAL_RIGHT];
+        #else
+        [DPAD_RIGHT, B, LEFT_STICK_DIGITAL_RIGHT, RIGHT_STICK_DIGITAL_RIGHT];
+        #end""",
+    "swap A/B only for square PortMaster note input"
 )
 
 
