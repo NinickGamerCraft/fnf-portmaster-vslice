@@ -984,6 +984,37 @@ portmaster_patch_file(
 # The square lanes intentionally remain side-by-side in Classic mode; their
 # 15% scale increase is conservative enough to preserve separation.
 
+
+# Some custom note-style assets mark splash/hold-cover clips as looping.
+# These effects are transient gameplay feedback, so force their active clips
+# to finish and let the existing onFinish handlers recycle the sprites.
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteSplash.hx",
+    """    if (animation.curAnim == null) return;
+
+    // Vary the speed of the animation a bit.""",
+    """    if (animation.curAnim == null) return;
+    animation.curAnim.looped = false;
+
+    // Vary the speed of the animation a bit.""",
+    "force note splash animations to finish"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """  public function playEnd():Void
+  {
+    var direction:NoteDirection = holdNote.noteDirection;
+    glow.animation.play('holdCoverEnd${direction.colorName.toTitleCase()}');
+  }""",
+    """  public function playEnd():Void
+  {
+    var direction:NoteDirection = holdNote.noteDirection;
+    glow.animation.play('holdCoverEnd${direction.colorName.toTitleCase()}', true);
+    if (glow.animation.curAnim != null) glow.animation.curAnim.looped = false;
+  }""",
+    "force hold cover end animation to finish"
+)
+
 print("PortMaster runtime defaults and async preload safeguards applied.")
 print("Square displays: square logical UI canvas; native stage zoom reveals additional vertical scene space.")
 print("Camera blend buffers are lazy; player note/hold/effect pools are prewarmed; note HSV shaders are lazy.")
