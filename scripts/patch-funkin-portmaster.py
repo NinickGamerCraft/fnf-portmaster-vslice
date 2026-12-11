@@ -3557,3 +3557,40 @@ portmaster_patch_file(
       });""",
     "preserve warmed PortMaster textures at PlayState transition"
 )
+
+
+# A recycled cover may be reused before the safety timeout expires. Invalidate
+# any previous release timer whenever it starts/continues or is killed.
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """  public function playStart():Void
+  {
+    if (holdNote == null || glow == null) return;""",
+    """  public function playStart():Void
+  {
+    if (holdNote == null || glow == null) return;
+    portmasterEndToken++;""",
+    "cancel stale end timer when hold starts"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """  public function playContinue():Void
+  {
+    if (holdNote == null || glow == null) return;""",
+    """  public function playContinue():Void
+  {
+    if (holdNote == null || glow == null) return;
+    portmasterEndToken++;""",
+    "cancel stale end timer when hold continues"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """  override public function kill():Void
+  {
+    super.kill();""",
+    """  override public function kill():Void
+  {
+    super.kill();
+    portmasterEndToken++;""",
+    "invalidate hold-cover timer on recycle"
+)
