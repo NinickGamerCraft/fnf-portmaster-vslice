@@ -1980,7 +1980,19 @@ portmaster_patch_file(
     #end
 
     #if PORTMASTER_GLES2
-    preloadPortMasterAssets();
+    var portmasterPreloadStarted:Float = haxe.Timer.stamp();
+    Sys.println('[PortMaster][Preload] begin ' + (playParams?.targetSong?.id ?? 'unknown'));
+    try
+    {
+      preloadPortMasterAssets();
+      Sys.println('[PortMaster][Preload] completed in ' + Math.round((haxe.Timer.stamp() - portmasterPreloadStarted) * 1000) + 'ms');
+    }
+    catch (preloadError:Dynamic)
+    {
+      // Prewarming is an optimization only. A missing optional stage/character
+      // texture must never prevent the selected song from starting.
+      Sys.println('[PortMaster][Preload] skipped after error: ' + Std.string(preloadError));
+    }
     #end
 
     // Stop the instrumental.""",
