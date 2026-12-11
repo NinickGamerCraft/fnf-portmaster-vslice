@@ -274,8 +274,28 @@ if cutout_patch not in source:
 if source.count(cutout_patch) != 1:
     raise SystemExit("Square cutout-camera patch verification failed.")
 
-# Keep the square logical canvas, but do not multiply the stage camera zoom.
-# The square viewport itself reveals more vertical stage space at native zoom.
+# Keep the square logical canvas and apply the requested moderate gameplay
+# zoom only on square PortMaster displays. Stage zoom remains untouched elsewhere.
+camera_zoom_anchor = """  public function resetCameraZoom():Void
+  {
+    if (isMinimalMode) return;
+    // Apply camera zoom level from stage data.
+    currentCameraZoom = stageZoom;"""
+camera_zoom_patch = """  public function resetCameraZoom():Void
+  {
+    if (isMinimalMode) return;
+    // Apply camera zoom level from stage data.
+    #if PORTMASTER_SQUARE_VIEW
+    currentCameraZoom = stageZoom * 1.30;
+    #else
+    currentCameraZoom = stageZoom;
+    #end"""
+if camera_zoom_patch not in source:
+    if source.count(camera_zoom_anchor) != 1:
+        raise SystemExit("Unexpected PlayState.hx: resetCameraZoom anchor is not unique.")
+    source = source.replace(camera_zoom_anchor, camera_zoom_patch, 1)
+if source.count(camera_zoom_patch) != 1:
+    raise SystemExit("Square gameplay camera zoom patch verification failed.")
 playstate.write_text(source)
 
 # Avoid allocating three full-size intermediate render targets for every camera.
