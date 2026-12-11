@@ -1603,18 +1603,7 @@ portmaster_patch_file(
     "    albumTitle = FunkinSprite.createSparrow((FlxG.width - 355) - FullScreenScaleMode.gameNotchSize.x, 500 + getPortMasterSquareYOffset(), assetKey);",
     "center Freeplay album title"
 )
-portmaster_patch_file(
-    "source/funkin/ui/freeplay/FreeplayState.hx",
-    "    var transitionGradient:FlxSprite = new FlxSprite(0, 720).loadGraphic(Paths.image('freeplay/transitionGradient'));",
-    "    var transitionGradient:FlxSprite = new FlxSprite(0, 720 + (FlxG.height - FlxG.initialHeight)).loadGraphic(Paths.image('freeplay/transitionGradient'));",
-    "square Freeplay transition gradient"
-)
-portmaster_patch_file(
-    "source/funkin/ui/freeplay/FreeplayState.hx",
-    "    var transitionGradient = new FlxSprite(0, 720).loadGraphic(Paths.image('freeplay/transitionGradient'));",
-    "    var transitionGradient = new FlxSprite(0, 720 + (FlxG.height - FlxG.initialHeight)).loadGraphic(Paths.image('freeplay/transitionGradient'));",
-    "square Freeplay transition gradient alternate"
-)
+# Transition gradients are already positioned from FlxG.height by the earlier Freeplay layout patch.
 
 # Story header labels follow the same centered content band.
 portmaster_patch_file(
