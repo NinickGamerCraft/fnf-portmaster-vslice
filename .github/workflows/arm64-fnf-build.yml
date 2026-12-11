@@ -466,9 +466,24 @@ jobs:
           # Only the bundled glibc is forced; every other library is resolved through the
           # system's /etc/ld.so.cache exactly like a native process (so the console's own
           # Mali driver in /usr/local/lib/aarch64-linux-gnu is picked, not the generic one).
-          exec "$D/ld-aarch64.so" \
+          LOG_DIR="\${XDG_CONFIG_HOME:-$D/conf}"
+          mkdir -p "$LOG_DIR"
+          LOG_FILE="$LOG_DIR/fnf-runtime.log"
+          exec >> "$LOG_FILE" 2>&1
+          printf '[FNF] Runtime log: %s\n' "$LOG_FILE"
+          printf '[FNF] Started: %s\n' "$(date -Iseconds 2>/dev/null || date)"
+          printf '[FNF] Core dump limit: '
+          ulimit -c 2>/dev/null || true
+          if [ -r /proc/meminfo ]; then
+            grep -E '^(MemAvailable|SwapFree):' /proc/meminfo || true
+          fi
+          "$D/ld-aarch64.so" \
             --library-path "$D/glibc" \
             "$D/Funkin" "$@"
+          status=$?
+          printf '[FNF] Process exit status: %s\n' "$status"
+          printf '[FNF] Ended: %s\n' "$(date -Iseconds 2>/dev/null || date)"
+          exit "$status"
           EOS
           cat > "$PKG/README_ASSETS.txt" <<'EOS'
           This package intentionally contains NO game assets.
