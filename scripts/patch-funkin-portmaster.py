@@ -769,13 +769,13 @@ source = patch_once(source, """  override public function create():Void
   {
     if (instance != null)""", """  override public function create():Void
   {
-    trace('[PortMaster][GameOver] create begin');
+    Sys.println('[PortMaster][GameOver] create begin');
     if (instance != null)""", "game-over create breadcrumb")
 source = patch_once(source, """    parentPlayState = cast _parentState;
 
     //
     // Set up the visuals""", """    parentPlayState = cast _parentState;
-    trace('[PortMaster][GameOver] parent state attached');
+    Sys.println('[PortMaster][GameOver] parent state attached');
 
     //
     // Set up the visuals""", "game-over parent breadcrumb")
@@ -785,26 +785,26 @@ source = patch_once(source, """    new FlxTimer().start(1, function(tmr:FlxTimer
     });""", """    new FlxTimer().start(1, function(tmr:FlxTimer)
     {
       canInput = true;
-      trace('[PortMaster][GameOver] input enabled');
+      Sys.println('[PortMaster][GameOver] input enabled');
     });""", "game-over input timer breadcrumb")
 source = patch_once(source, """    if (!hasStartedAnimation)
     {
       hasStartedAnimation = true;""", """    if (!hasStartedAnimation)
     {
       hasStartedAnimation = true;
-      trace('[PortMaster][GameOver] first death animation start');""", "game-over animation breadcrumb")
+      Sys.println('[PortMaster][GameOver] first death animation start');""", "game-over animation breadcrumb")
 source = patch_once(source, """        var resetPlaying = function(pixel:Bool = false)
         {
           // ...close the GameOverSubState.""", """        var resetPlaying = function(pixel:Bool = false)
         {
-          trace('[PortMaster][GameOver] reset callback pixel=' + pixel);
+          Sys.println('[PortMaster][GameOver] reset callback pixel=' + pixel);
           // ...close the GameOverSubState.""", "game-over reset breadcrumb")
 source = patch_once(source, """  override public function destroy():Void
   {
     super.destroy();
     if (gameOverMusic != null)""", """  override public function destroy():Void
   {
-    trace('[PortMaster][GameOver] destroy');
+    Sys.println('[PortMaster][GameOver] destroy');
     super.destroy();
     if (gameOverMusic != null)""", "game-over destroy breadcrumb")
 game_over.write_text(source)
@@ -815,13 +815,13 @@ source = patch_once(source, """  function moveToGameOver():Void
   {
     // Reset and update a bunch of values in advance for the transition back from the game over substate.""", """  function moveToGameOver():Void
   {
-    trace('[PortMaster][GameOver] PlayState moveToGameOver begin');
+    Sys.println('[PortMaster][GameOver] PlayState moveToGameOver begin');
     // Reset and update a bunch of values in advance for the transition back from the game over substate.""", "playstate game-over entry breadcrumb")
 source = patch_once(source, """    openSubState(gameOverSubState);
   }
 
   function processSongEvents():Void""", """    openSubState(gameOverSubState);
-    trace('[PortMaster][GameOver] substate opened');
+    Sys.println('[PortMaster][GameOver] substate opened');
   }
 
   function processSongEvents():Void""", "playstate game-over opened breadcrumb")
@@ -836,25 +836,25 @@ source = patch_once(source, """  override public function destroy():Void
   {
     performCleanup();""", """  override public function destroy():Void
   {
-    trace('[PortMaster][PlayState] destroy begin');
+    Sys.println('[PortMaster][PlayState] destroy begin');
     performCleanup();""", "playstate destroy breadcrumb")
 source = patch_once(source, """  override public function close():Void
   {
     criticalFailure = true; // Stop game updates.""", """  override public function close():Void
   {
-    trace('[PortMaster][PlayState] close begin');
+    Sys.println('[PortMaster][PlayState] close begin');
     criticalFailure = true; // Stop game updates.""", "playstate close breadcrumb")
 source = patch_once(source, """  function performCleanup():Void
   {
     // If the camera is being tweened, stop it.""", """  function performCleanup():Void
   {
-    trace('[PortMaster][PlayState] cleanup begin');
+    Sys.println('[PortMaster][PlayState] cleanup begin');
     // If the camera is being tweened, stop it.""", "playstate cleanup begin breadcrumb")
 source = patch_once(source, """    // Clear the static reference to this state.
     instance = null;
   }""", """    // Clear the static reference to this state.
     instance = null;
-    trace('[PortMaster][PlayState] cleanup end');
+    Sys.println('[PortMaster][PlayState] cleanup end');
   }""", "playstate cleanup end breadcrumb")
 playstate.write_text(source)
 
@@ -864,13 +864,13 @@ source = patch_once(source, """  static function quitToMenu(state:PauseSubState)
   {
     state.allowInput = false;""", """  static function quitToMenu(state:PauseSubState):Void
   {
-    trace('[PortMaster][Pause] quitToMenu begin');
+    Sys.println('[PortMaster][Pause] quitToMenu begin');
     state.allowInput = false;""", "pause exit breadcrumb")
 source = patch_once(source, """  static function resume(state:PauseSubState):Void
   {
     // Resume a paused video if it exists.""", """  static function resume(state:PauseSubState):Void
   {
-    trace('[PortMaster][Pause] resume');
+    Sys.println('[PortMaster][Pause] resume');
     // Resume a paused video if it exists.""", "pause resume breadcrumb")
 pause.write_text(source)
 
@@ -1584,7 +1584,7 @@ portmaster_patch_file(
     #if PORTMASTER_GLES2
     if (elapsed >= 0.080)
     {
-      trace('[PortMaster][Frame] slow frame ${Math.round(elapsed * 1000)}ms | ' + currentSong.id);
+      Sys.println('[PortMaster][Frame] slow frame ${Math.round(elapsed * 1000)}ms | ' + (currentSong == null ? 'unknown' : currentSong.id));
     }
     #end
 
@@ -1925,7 +1925,7 @@ portmaster_patch_file(
         var characterData = CharacterDataParser.fetchCharacterData(characterId);
         if (characterData == null)
         {
-          trace('[PortMaster][Preload] character data missing: ' + characterId);
+          Sys.println('[PortMaster][Preload] character data missing: ' + characterId);
           continue;
         }
 
@@ -1979,19 +1979,19 @@ portmaster_patch_file(
               }
               else
               {
-                trace('[PortMaster][Preload] atlas bitmap loaded without active GLES context: ' + spriteMapPng);
+                Sys.println('[PortMaster][Preload] atlas bitmap loaded without active GLES context: ' + spriteMapPng);
               }
             }
             else
             {
-              trace('[PortMaster][Preload] character atlas missing after library load: ' + spriteMapPng);
+              Sys.println('[PortMaster][Preload] character atlas missing after library load: ' + spriteMapPng);
             }
           }
           else
           {
             var imageKey = hasExplicitLibrary ? Paths.image(assetPath, assetLibrary) : Paths.image(assetPath);
             funkin.FunkinMemory.cacheTexture(imageKey);
-            trace('[PortMaster][Preload] warmed character texture ' + imageKey);
+            Sys.println('[PortMaster][Preload] warmed character texture ' + imageKey);
           }
         }
       }
@@ -2039,7 +2039,7 @@ portmaster_patch_file(
     }
     else
     {
-      trace('[PortMaster][Preload] stage data unavailable: ' + chart.stage);
+      Sys.println('[PortMaster][Preload] stage data unavailable: ' + chart.stage);
     }
 
     // Scripted stages may declare dynamic textures and one-shot sounds.
@@ -2050,7 +2050,7 @@ portmaster_patch_file(
         if (stageAssetPath == null || stageAssetPath == '') continue;
         if (!OpenFLAssets.exists(stageAssetPath))
         {
-          trace('[PortMaster][Preload] declared stage asset missing after library load: ' + stageAssetPath);
+          Sys.println('[PortMaster][Preload] declared stage asset missing after library load: ' + stageAssetPath);
           continue;
         }
         if (stageAssetPath.endsWith('.ogg') || stageAssetPath.endsWith('.mp3') || stageAssetPath.endsWith('.wav'))
@@ -2066,7 +2066,7 @@ portmaster_patch_file(
       }
     }
 
-    trace('[PortMaster][Preload] completed after library loads: '
+    Sys.println('[PortMaster][Preload] completed after library loads: '
       + warmedCharacterAssets.length + ' character assets, ' + stageAssetCount
       + ' stage assets in ' + Math.round((haxe.Timer.stamp() - preloadStart) * 1000) + 'ms');
   }
@@ -2240,7 +2240,7 @@ portmaster_patch_file(
     {
       if (!missingTankRollingLogged)
       {
-        trace('[PortMaster][Guns] Missing tankRolling stage prop; tank movement skipped to prevent a crash.');
+        Sys.println('[PortMaster][Guns] Missing tankRolling stage prop; tank movement skipped to prevent a crash.');
         missingTankRollingLogged = true;
       }
       return;
