@@ -2697,16 +2697,22 @@ class PortMasterLed
       if (request.mode != lastMode)
       {
         var ledBinary:String = Sys.getEnv('FNF_MCU_LED_BIN') ?? '';
-        if (ledBinary == '' || !FileSystem.exists(ledBinary))
-        {
-          if (FileSystem.exists('/usr/bin/mcu_led')) ledBinary = '/usr/bin/mcu_led';
-          else if (FileSystem.exists('/usr/local/bin/mcu_led')) ledBinary = '/usr/local/bin/mcu_led';
-          else ledBinary = '';
-        }
 
-        // This process runs off the render thread; unsupported devices simply skip it.
-        if (ledBinary != '') Sys.command(ledBinary, [request.mode]);
-        lastMode = request.mode;
+        // The launcher sets this only after console_detect reports LED_TYPE=mcu_led
+        // and GPIO 65 has been enabled. Keep unsupported handhelds on a no-op path.
+        if (ledBinary != '' && FileSystem.exists(ledBinary))
+        {
+          var ledStatus:Int = 1;
+          if (Sys.getEnv('FNF_MCU_LED_ROOT') == '1')
+          {
+            ledStatus = Sys.command(ledBinary, [request.mode]);
+          }
+          else if (Sys.getEnv('FNF_MCU_LED_SUDO') == '1')
+          {
+            ledStatus = Sys.command('sudo', ['-n', ledBinary, request.mode]);
+          }
+          if (ledStatus == 0) lastMode = request.mode;
+        }
       }
 
       if (request.red != lastRed || request.green != lastGreen || request.blue != lastBlue)
