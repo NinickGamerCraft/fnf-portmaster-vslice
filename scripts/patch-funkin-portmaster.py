@@ -1357,6 +1357,27 @@ portmaster_patch_file(
     "square HUD player icon scale"
 )
 
+# Upstream enables pointer validation and stack-trace metadata unconditionally.
+# Keep these diagnostics in debug builds, but omit their documented runtime cost in release.
+portmaster_patch_file(
+    "project.hxp",
+    """    // Enable stack trace tracking. Good for debugging but has a (minor) performance impact.
+    setHaxedef("HXCPP_CHECK_POINTER");
+    setHaxedef("HXCPP_STACK_LINE");
+    setHaxedef("HXCPP_STACK_TRACE");
+    setHaxedef("hscriptPos");""",
+    """    // Keep detailed runtime diagnostics in debug builds only. PortMaster release builds
+    // prioritize frame consistency and memory headroom; the Game Over lifecycle is guarded.
+    if (isDebug())
+    {
+      setHaxedef("HXCPP_CHECK_POINTER");
+      setHaxedef("HXCPP_STACK_LINE");
+      setHaxedef("HXCPP_STACK_TRACE");
+      setHaxedef("hscriptPos");
+    }""",
+    "release runtime diagnostics overhead"
+)
+
 print("PortMaster runtime defaults and async preload safeguards applied.")
 print("Square displays: square logical UI canvas; native stage zoom reveals additional vertical scene space.")
 print("Camera blend buffers are lazy; player note/hold/effect pools are prewarmed; note HSV shaders are lazy.")
