@@ -2176,7 +2176,7 @@ portmaster_patch_file(
 portmaster_patch_file(
     "assets/preload/scripts/stages/tankmanBattlefield.hxc",
     "  var tankX:Float = 400;",
-    "  var tankX:Float = 400;\\n  var missingTankRollingLogged:Bool = false;",
+    "  var tankX:Float = 400;\n  var missingTankRollingLogged:Bool = false;",
     "track missing tank prop diagnostic"
 )
 portmaster_patch_file(
