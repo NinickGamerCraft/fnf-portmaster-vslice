@@ -1101,13 +1101,6 @@ portmaster_patch_file(
 )
 portmaster_patch_file(
     "source/funkin/play/notes/NoteHoldCover.hx",
-    "  public var holdNote:SustainTrail;",
-    """  public var holdNote:SustainTrail;
-  var portmasterEndToken:Int = 0;""",
-    "hold cover bounded end-animation token"
-)
-portmaster_patch_file(
-    "source/funkin/play/notes/NoteHoldCover.hx",
     """  public function playEnd():Void
   {
     var direction:NoteDirection = holdNote.noteDirection;
@@ -1119,16 +1112,8 @@ portmaster_patch_file(
     var direction:NoteDirection = holdNote.noteDirection;
     glow.animation.play('holdCoverEnd${direction.colorName.toTitleCase()}', true);
     if (glow.animation.curAnim != null) glow.animation.curAnim.looped = false;
-
-    // Some custom note styles omit an end animation or fail to dispatch its
-    // completion callback. Never leave a released hold-cover alive forever.
-    var endToken:Int = ++portmasterEndToken;
-    haxe.Timer.delay(function()
-    {
-      if (endToken == portmasterEndToken && this.alive && holdNote != null) this.kill();
-    }, 1200);
   }""",
-    "bound hold cover end-animation lifetime"
+    "guard hold cover end animation and finish it"
 )
 portmaster_patch_file(
     "source/funkin/play/notes/NoteHoldCover.hx",
@@ -3557,41 +3542,4 @@ portmaster_patch_file(
         #end
       });""",
     "preserve warmed PortMaster textures at PlayState transition"
-)
-
-
-# A recycled cover may be reused before the safety timeout expires. Invalidate
-# any previous release timer whenever it starts/continues or is killed.
-portmaster_patch_file(
-    "source/funkin/play/notes/NoteHoldCover.hx",
-    """  public function playStart():Void
-  {
-    if (holdNote == null || glow == null) return;""",
-    """  public function playStart():Void
-  {
-    if (holdNote == null || glow == null) return;
-    portmasterEndToken++;""",
-    "cancel stale end timer when hold starts"
-)
-portmaster_patch_file(
-    "source/funkin/play/notes/NoteHoldCover.hx",
-    """  public function playContinue():Void
-  {
-    if (holdNote == null || glow == null) return;""",
-    """  public function playContinue():Void
-  {
-    if (holdNote == null || glow == null) return;
-    portmasterEndToken++;""",
-    "cancel stale end timer when hold continues"
-)
-portmaster_patch_file(
-    "source/funkin/play/notes/NoteHoldCover.hx",
-    """  override public function kill():Void
-  {
-    super.kill();""",
-    """  override public function kill():Void
-  {
-    super.kill();
-    portmasterEndToken++;""",
-    "invalidate hold-cover timer on recycle"
 )
