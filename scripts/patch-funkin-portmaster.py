@@ -2466,6 +2466,111 @@ portmaster_patch_file(
 )
 
 
+# Reuse FNF's existing note-vibration handler through Lime's SDL gamepad rumble API.
+# This avoids the Android/iOS-only extension-haptics library on Linux handhelds.
+portmaster_patch_file(
+    "source/funkin/util/HapticUtil.hx",
+    """    #if FEATURE_HAPTICS
+    if (!HapticUtil.hapticsAvailable) return;
+
+    final hapticsModes:Array<HapticsMode> = targetHapticsModes ?? [HapticsMode.ALL];
+    if (!hapticsModes.contains(Preferences.hapticsMode)) return;
+
+    final amplitudeValue = (amplitude * Preferences.hapticsIntensityMultiplier).clamp(0, Constants.MAX_VIBRATION_AMPLITUDE);
+
+    if (period > 0)
+    {
+      final durations:Array<Float> = [];
+      final amplitudes:Array<Float> = [];
+      final sharpnesses:Array<Float> = [];
+
+      final durationPeriod:Float = period / 2;
+
+      for (i in 0...Math.ceil(duration / durationPeriod))
+      {
+        durations[i] = durationPeriod;
+        amplitudes[i] = amplitudeValue;
+        sharpnesses[i] = sharpness;
+      }
+
+      Haptic.vibratePattern(durations, amplitudes, sharpnesses);
+    }
+    else
+    {
+      Haptic.vibrateOneShot(duration, amplitudeValue, sharpness);
+    }
+    #end""",
+    """    #if FEATURE_HAPTICS
+    if (!HapticUtil.hapticsAvailable) return;
+
+    final hapticsModes:Array<HapticsMode> = targetHapticsModes ?? [HapticsMode.ALL];
+    if (!hapticsModes.contains(Preferences.hapticsMode)) return;
+
+    final amplitudeValue = (amplitude * Preferences.hapticsIntensityMultiplier).clamp(0, Constants.MAX_VIBRATION_AMPLITUDE);
+
+    if (period > 0)
+    {
+      final durations:Array<Float> = [];
+      final amplitudes:Array<Float> = [];
+      final sharpnesses:Array<Float> = [];
+      final durationPeriod:Float = period / 2;
+      for (i in 0...Math.ceil(duration / durationPeriod))
+      {
+        durations[i] = durationPeriod;
+        amplitudes[i] = amplitudeValue;
+        sharpnesses[i] = sharpness;
+      }
+      Haptic.vibratePattern(durations, amplitudes, sharpnesses);
+    }
+    else
+    {
+      Haptic.vibrateOneShot(duration, amplitudeValue, sharpness);
+    }
+    #elseif PORTMASTER_GLES2
+    if (!HapticUtil.hapticsAvailable) return;
+
+    final hapticsModes:Array<HapticsMode> = targetHapticsModes ?? [HapticsMode.ALL];
+    if (!hapticsModes.contains(Preferences.hapticsMode)) return;
+
+    final amplitudeValue:Float = (amplitude * Preferences.hapticsIntensityMultiplier).clamp(0, Constants.MAX_VIBRATION_AMPLITUDE);
+    for (pad in lime.ui.Gamepad.devices)
+    {
+      // SDL rumble is asynchronous and does not block the render/audio thread.
+      // A 25ms floor makes short mobile-style note pulses perceptible on ERM motors.
+      final durationMs:Int = Std.int(Math.max(25, duration * 1000));
+      pad.rumble(amplitudeValue, amplitudeValue, durationMs);
+      break;
+    }
+    #end""",
+    "route PortMaster haptics through Lime SDL rumble"
+)
+portmaster_patch_file(
+    "source/funkin/util/HapticUtil.hx",
+    """    #if FEATURE_HAPTICS
+    if (Preferences.hapticsMode != HapticsMode.NONE) return true;
+    #end
+
+    return false;""",
+    """    #if FEATURE_HAPTICS
+    if (Preferences.hapticsMode != HapticsMode.NONE) return true;
+    #elseif PORTMASTER_GLES2
+    if (Preferences.hapticsMode != HapticsMode.NONE)
+    {
+      for (pad in lime.ui.Gamepad.devices) return true;
+    }
+    #end
+
+    return false;""",
+    "detect connected PortMaster rumble gamepad"
+)
+portmaster_patch_file(
+    "source/funkin/ui/options/PreferencesMenu.hx",
+    "#if FEATURE_HAPTICS\n    createPrefItemEnum('Haptics'",
+    "#if (FEATURE_HAPTICS || PORTMASTER_GLES2)\n    createPrefItemEnum('Haptics'",
+    "expose PortMaster haptics preference"
+)
+
+
 # Strumline completion and SustainTrail.kill() can both request the same end clip.
 # Make the release transition idempotent so the second callback cannot restart it.
 portmaster_patch_file(
