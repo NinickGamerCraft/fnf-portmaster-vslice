@@ -2547,16 +2547,16 @@ class PortMasterLed
 
       if (request.mode != lastMode)
       {
-        var ledBinary:Null<String> = Sys.getEnv('FNF_MCU_LED_BIN');
-        if (ledBinary == null || ledBinary == '' || !FileSystem.exists(ledBinary))
+        var ledBinary:String = Sys.getEnv('FNF_MCU_LED_BIN') ?? '';
+        if (ledBinary == '' || !FileSystem.exists(ledBinary))
         {
           if (FileSystem.exists('/usr/bin/mcu_led')) ledBinary = '/usr/bin/mcu_led';
           else if (FileSystem.exists('/usr/local/bin/mcu_led')) ledBinary = '/usr/local/bin/mcu_led';
-          else ledBinary = null;
+          else ledBinary = '';
         }
 
         // This process runs off the render thread; unsupported devices simply skip it.
-        if (ledBinary != null) Sys.command(ledBinary, [request.mode]);
+        if (ledBinary != '') Sys.command(ledBinary, [request.mode]);
         lastMode = request.mode;
       }
 
