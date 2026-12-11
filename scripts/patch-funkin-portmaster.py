@@ -707,7 +707,7 @@ story_create_anchor = "  override function create():Void\n  {\n    super.create(
 story_create_patch = """  inline function getPortMasterSquareYOffset():Float
   {
     #if PORTMASTER_SQUARE_VIEW
-    return (FlxG.height - FlxG.initialHeight) * 0.5;
+    return Math.max(0, (FlxG.height - FlxG.initialHeight) * 0.5);
     #else
     return 0;
     #end
@@ -751,6 +751,22 @@ if source.count("levelTitles.members[currentIndex].targetY = FlxG.height * 0.5;"
     raise SystemExit("Story title square-offset verification failed.")
 story.write_text(source)
 
+portmaster_patch_file(
+    "source/funkin/ui/story/LevelProp.hx",
+    "import flixel.FlxSprite;",
+    "import flixel.FlxG;\nimport flixel.FlxSprite;",
+    "import FlxG for stable Story prop placement"
+)
+portmaster_patch_file(
+    "source/funkin/ui/story/LevelProp.hx",
+    "    this.y = propData.offsets[1];",
+    """    this.y = propData.offsets[1];
+    #if PORTMASTER_SQUARE_VIEW
+    this.y += Math.max(0, (FlxG.height - FlxG.initialHeight) * 0.5);
+    #end""",
+    "preserve square vertical offset when LevelProp reapplies data"
+)
+
 # Freeplay's song capsules, difficulty selector and difficulty dots use fixed
 # 16:9 Y coordinates. Translate their groups together so hitboxes and animations
 # move with the visible UI rather than changing each sprite's scale.
@@ -764,12 +780,14 @@ freeplay_groups_patch = """    grpCapsules = new SongItemGroup();
     grpDifficulties = new FlxTypedSpriteGroup<DifficultySprite>(-300, 80);
 
     #if PORTMASTER_SQUARE_VIEW
-    grpDifficulties.y += (FlxG.height - FlxG.initialHeight) * 0.5;
+    grpDifficulties.y += Math.max(0, (FlxG.height - FlxG.initialHeight) * 0.5);
+    grpDifficulties.scale.set(1.10, 1.10);
     #end
 
     difficultyDots = new FlxTypedSpriteGroup<DifficultyDot>(DEFAULT_DOTS_GROUP_POS[0], DEFAULT_DOTS_GROUP_POS[1]);
     #if PORTMASTER_SQUARE_VIEW
-    difficultyDots.y += (FlxG.height - FlxG.initialHeight) * 0.5;
+    difficultyDots.y += Math.max(0, (FlxG.height - FlxG.initialHeight) * 0.5);
+    difficultyDots.scale.set(1.10, 1.10);
     #end"""
 if freeplay_groups_patch not in source:
     if source.count(freeplay_groups_anchor) != 1:
@@ -796,9 +814,9 @@ song_y_anchor = """  public function intendedY(index:Float):Float
   }"""
 song_y_patch = """  public function intendedY(index:Float):Float
   {
-    var intendedY:Float = (index * ((capsule.height * realScaled) + 10)) + 120;
+    var intendedY:Float = (index * ((capsule.height * realScaled * scale.y * 0.92) + 8)) + 120;
     #if PORTMASTER_SQUARE_VIEW
-    intendedY += (FlxG.height - FlxG.initialHeight) * 0.5;
+    intendedY += Math.max(0, (FlxG.height - FlxG.initialHeight) * 0.5);
     #end
     return intendedY;
   }"""
@@ -1308,7 +1326,7 @@ portmaster_patch_file(
     super(x, y);
 
     #if PORTMASTER_SQUARE_VIEW
-    this.scale.set(1.0, 1.0);
+    this.scale.set(1.15, 1.15);
     #end
 
     capsule = new FlxSprite();""",
@@ -1369,7 +1387,7 @@ portmaster_patch_file(
 
     var portmasterHudScale:Float = 1.0;
     #if PORTMASTER_SQUARE_VIEW
-    portmasterHudScale = 1.15;
+    portmasterHudScale = 1.25;
     healthBarBG.scale.set(portmasterHudScale, portmasterHudScale);
     healthBarBG.updateHitbox();
     healthBar.scale.set(portmasterHudScale, portmasterHudScale);
@@ -1528,7 +1546,7 @@ portmaster_patch_file(
     """  inline function getPortMasterSquareYOffset():Float
   {
     #if PORTMASTER_SQUARE_VIEW
-    return (FlxG.height - FlxG.initialHeight) * 0.5;
+    return Math.max(0, (FlxG.height - FlxG.initialHeight) * 0.5);
     #else
     return 0;
     #end
@@ -1541,15 +1559,32 @@ portmaster_patch_file(
 )
 for original, replacement, label in (
     ("fpScoreDisplay = new FreeplayScore(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 353), 60, 7, 100, styleData);",
-     "fpScoreDisplay = new FreeplayScore(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 353), 60 + getPortMasterSquareYOffset(), 7, 100, styleData);", "Freeplay score display"),
+     """fpScoreDisplay = new FreeplayScore(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 353), 60 + getPortMasterSquareYOffset(), 7, 100, styleData);
+     #if PORTMASTER_SQUARE_VIEW
+     fpScoreDisplay.scale.set(1.10, 1.10);
+     fpScoreDisplay.x -= 35;
+     #end""", "Freeplay score display"),
     ("letterSort = new LetterSort((CUTOUT_WIDTH * SONGS_POS_MULTI) + 400, 75);",
-     "letterSort = new LetterSort((CUTOUT_WIDTH * SONGS_POS_MULTI) + 400, 75 + getPortMasterSquareYOffset());", "Freeplay letter sort"),
+     """letterSort = new LetterSort((CUTOUT_WIDTH * SONGS_POS_MULTI) + 400, 75 + getPortMasterSquareYOffset());
+     #if PORTMASTER_SQUARE_VIEW
+     letterSort.scale.set(1.10, 1.10);
+     #end""", "Freeplay letter sort"),
     ("txtCompletion = new AtlasText(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 95), 87, '69', AtlasFont.FREEPLAY_CLEAR);",
-     "txtCompletion = new AtlasText(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 95), 87 + getPortMasterSquareYOffset(), '69', AtlasFont.FREEPLAY_CLEAR);", "Freeplay completion label"),
+     """txtCompletion = new AtlasText(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 95), 87 + getPortMasterSquareYOffset(), '69', AtlasFont.FREEPLAY_CLEAR);
+     #if PORTMASTER_SQUARE_VIEW
+     txtCompletion.scale.set(1.10, 1.10);
+     txtCompletion.x -= 8;
+     #end""", "Freeplay completion label"),
     ("ostName = new FlxText(8 - FullScreenScaleMode.gameNotchSize.x, 8, FlxG.width - 8 - 8, Constants.DEFAULT_OST_NAME, 48);",
-     "ostName = new FlxText(8 - FullScreenScaleMode.gameNotchSize.x, 8 + getPortMasterSquareYOffset(), FlxG.width - 8 - 8, Constants.DEFAULT_OST_NAME, 48);", "Freeplay OST label"),
+     """ostName = new FlxText(8 - FullScreenScaleMode.gameNotchSize.x, 8 + getPortMasterSquareYOffset(), FlxG.width - 8 - 8, Constants.DEFAULT_OST_NAME, 48);
+     #if PORTMASTER_SQUARE_VIEW
+     ostName.scale.set(1.10, 1.10);
+     #end""", "Freeplay OST label"),
     ("charSelectHint = new FlxText(-40, 18, FlxG.width - 8 - 8, 'Press [ LOL ] to change characters', 32);",
-     "charSelectHint = new FlxText(-40, 18 + getPortMasterSquareYOffset(), FlxG.width - 8 - 8, 'Press [ LOL ] to change characters', 32);", "Freeplay character hint"),
+     """charSelectHint = new FlxText(-40, 18 + getPortMasterSquareYOffset(), FlxG.width - 8 - 8, 'Press [ LOL ] to change characters', 32);
+     #if PORTMASTER_SQUARE_VIEW
+     charSelectHint.scale.set(1.10, 1.10);
+     #end""", "Freeplay character hint"),
     ("createFreeplayDJ((CUTOUT_WIDTH * DJ_POS_MULTI) + 640, 366, currentCharacterId);",
      "createFreeplayDJ((CUTOUT_WIDTH * DJ_POS_MULTI) + 640, 366 + getPortMasterSquareYOffset(), currentCharacterId);", "Freeplay DJ position"),
 ):
@@ -1577,13 +1612,23 @@ portmaster_patch_file(
 )
 portmaster_patch_file(
     "source/funkin/ui/freeplay/FreeplayState.hx",
-    "    var fnfHighscoreSpr:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 420), 70);",
+    "    var fnfHighscoreSpr:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 420), 70 + getPortMasterSquareYOffset());
+    #if PORTMASTER_SQUARE_VIEW
+    fnfHighscoreSpr.scale.set(1.10, 1.10);
+    fnfHighscoreSpr.updateHitbox();
+    fnfHighscoreSpr.x -= 32;
+    #end",
     "    var fnfHighscoreSpr:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 420), 70 + getPortMasterSquareYOffset());",
     "center Freeplay high score graphic"
 )
 portmaster_patch_file(
     "source/funkin/ui/freeplay/FreeplayState.hx",
-    "    var clearBoxSprite:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 115), 65).loadGraphic(Paths.image('freeplay/clearBox'));",
+    "    var clearBoxSprite:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 115), 65 + getPortMasterSquareYOffset()).loadGraphic(Paths.image('freeplay/clearBox'));
+    #if PORTMASTER_SQUARE_VIEW
+    clearBoxSprite.scale.set(1.10, 1.10);
+    clearBoxSprite.updateHitbox();
+    clearBoxSprite.x -= 10;
+    #end",
     "    var clearBoxSprite:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 115), 65 + getPortMasterSquareYOffset()).loadGraphic(Paths.image('freeplay/clearBox'));",
     "center Freeplay clear box"
 )
@@ -1604,7 +1649,7 @@ portmaster_patch_file(
     """  inline function getPortMasterSquareYOffset():Float
   {
     #if PORTMASTER_SQUARE_VIEW
-    return (FlxG.height - FlxG.initialHeight) * 0.5;
+    return Math.max(0, (FlxG.height - FlxG.initialHeight) * 0.5);
     #else
     return 0;
     #end
@@ -1665,6 +1710,23 @@ portmaster_patch_file(
     coolText.y += (textGroup.length * 60) + 200;
     #end""",
     "center title intro additional text"
+)
+portmaster_patch_file(
+    "source/funkin/ui/title/TitleState.hx",
+    "    ngSpr.screenCenter(X);",
+    """    ngSpr.screenCenter(X);
+    #if PORTMASTER_SQUARE_VIEW
+    var portmasterMaxLogoHeight:Float = FlxG.height * 0.30;
+    if (ngSpr.height > portmasterMaxLogoHeight)
+    {
+      var portmasterLogoScale:Float = portmasterMaxLogoHeight / ngSpr.height;
+      ngSpr.scale.set(ngSpr.scale.x * portmasterLogoScale, ngSpr.scale.y * portmasterLogoScale);
+      ngSpr.updateHitbox();
+    }
+    ngSpr.screenCenter(X);
+    ngSpr.y = Math.max(0, FlxG.height - ngSpr.height - 24);
+    #end""",
+    "separate Newgrounds logo from attribution text on square screens"
 )
 
 # Shift the preferences list into the square canvas instead of leaving it at y=30.
@@ -2031,7 +2093,7 @@ portmaster_patch_file(
             if (library != 'preload' && library != 'shared' && library != stageDirectory && !requestedLibraries.contains(library))
             {
               requestedLibraries.push(library);
-              checkLibrary(library);
+              checkLibrary(library, true);
             }
             for (animation in characterData.animations)
             {
@@ -2041,7 +2103,7 @@ portmaster_patch_file(
                 && !requestedLibraries.contains(animationLibrary))
               {
                 requestedLibraries.push(animationLibrary);
-                checkLibrary(animationLibrary);
+                checkLibrary(animationLibrary, true);
               }
             }
           }
@@ -2049,6 +2111,68 @@ portmaster_patch_file(
       }
       checkLibrary('tutorial');""",
     "load selected character asset libraries"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """      var callback = callbacks?.add('song:' + path);
+      Assets.loadSound(path).onComplete(function(_)
+      {
+        if (callback != null) callback();
+      });""",
+    """      var callback = callbacks?.add('song:' + path);
+      var songLoadFuture = Assets.loadSound(path);
+      songLoadFuture.onComplete(function(_)
+      {
+        if (callback != null) callback();
+      });
+      songLoadFuture.onError(function(error)
+      {
+        Sys.println('[PortMaster][Loading][ERROR] failed song audio asset ' + path + ': ' + Std.string(error));
+        if (callback != null) callback();
+      });""",
+    "log failed song audio loads and release the loading callback"
+)
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    "  function checkLibrary(library:String):Void",
+    "  function checkLibrary(library:String, optional:Bool = false):Void",
+    "allow optional character libraries to fail without aborting song load"
+)
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """      if (!LimeAssets.libraryPaths.exists(library)) throw 'Missing library: ' + library;""",
+    """      if (!LimeAssets.libraryPaths.exists(library))
+      {
+        if (optional)
+        {
+          Sys.println('[PortMaster][Loading][WARN] optional character library missing: ' + library);
+          return;
+        }
+        Sys.println('[PortMaster][Loading][ERROR] required library missing: ' + library);
+        throw 'Missing library: ' + library;
+      }""",
+    "distinguish optional character libraries from required stage libraries"
+)
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """      var callback = callbacks?.add('library:' + library);
+      Assets.loadLibrary(library).onComplete(function(_)
+      {
+        if (callback != null) callback();
+      });""",
+    """      var callback = callbacks?.add('library:' + library);
+      var libraryLoadFuture = Assets.loadLibrary(library);
+      libraryLoadFuture.onComplete(function(_)
+      {
+        if (callback != null) callback();
+      });
+      libraryLoadFuture.onError(function(error)
+      {
+        Sys.println('[PortMaster][Loading][ERROR] failed library ' + library + ': ' + Std.string(error));
+        if (callback != null) callback();
+      });""",
+    "log failed library loads and release the loading callback"
 )
 
 
@@ -2315,6 +2439,8 @@ portmaster_patch_file(
     """    diffSelRight = new DifficultySelector((CUTOUT_WIDTH * DJ_POS_MULTI) + 325, grpDifficulties.y - 10, true, controls, styleData, uiStateMachine);
 
     #if PORTMASTER_SQUARE_VIEW
+    diffSelLeft.scale.set(1.10, 1.10);
+    diffSelRight.scale.set(1.10, 1.10);
     var portmasterFreeplayYOffset:Float = getPortMasterSquareYOffset();
     // The difficulty and dot groups were already shifted at construction.
     // Only these standalone selectors need the square offset here.
@@ -2641,7 +2767,7 @@ class PortMasterPerf
   public static function logSlowFrame(scene:String, elapsed:Float, ?detail:String):Void
   {
     #if PORTMASTER_GLES2
-    if (elapsed < 0.080) return;
+    if (elapsed < 0.025) return;
 
     var now:Float = haxe.Timer.stamp();
     var previous:Null<Float> = lastLogByScene.get(scene);
