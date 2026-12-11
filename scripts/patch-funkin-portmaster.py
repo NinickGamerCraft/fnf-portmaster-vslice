@@ -2175,6 +2175,19 @@ portmaster_patch_file(
 )
 portmaster_patch_file(
     "assets/preload/scripts/stages/tankmanBattlefield.hxc",
+    "  var clouds:FlxTiledSprite;",
+    """  var clouds:FlxTiledSprite;
+
+  override function fetchAssetPaths():Array<String>
+  {
+    var results:Array<String> = super.fetchAssetPaths();
+    results.push(Paths.image('tankClouds', 'week7'));
+    return results;
+  }""",
+    "preload dynamically created Tankman clouds"
+)
+portmaster_patch_file(
+    "assets/preload/scripts/stages/tankmanBattlefield.hxc",
     "  var tankX:Float = 400;",
     "  var tankX:Float = 400;\n  var missingTankRollingLogged:Bool = false;",
     "track missing tank prop diagnostic"
