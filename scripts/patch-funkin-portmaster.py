@@ -734,6 +734,10 @@ song_item = root / "source/funkin/ui/freeplay/SongMenuItem.hx"
 if not song_item.is_file():
     raise SystemExit(f"Pinned SongMenuItem.hx not found: {song_item}")
 source = song_item.read_text()
+if "import flixel.FlxG;" not in source:
+    if source.count("import flixel.FlxSprite;") != 1:
+        raise SystemExit("Unexpected SongMenuItem.hx: FlxSprite import anchor is not unique.")
+    source = source.replace("import flixel.FlxSprite;", "import flixel.FlxSprite;\nimport flixel.FlxG;", 1)
 song_y_anchor = """  public function intendedY(index:Float):Float
   {
     return (index * ((capsule.height * realScaled) + 10)) + 120;
