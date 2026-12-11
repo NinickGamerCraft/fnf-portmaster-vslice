@@ -1015,11 +1015,78 @@ portmaster_patch_file(
   }""",
     """  public function playEnd():Void
   {
+    if (holdNote == null || glow == null) return;
     var direction:NoteDirection = holdNote.noteDirection;
     glow.animation.play('holdCoverEnd${direction.colorName.toTitleCase()}', true);
     if (glow.animation.curAnim != null) glow.animation.curAnim.looped = false;
   }""",
-    "force hold cover end animation to finish"
+    "guard hold cover end animation and finish it"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """  override public function kill():Void
+  {
+    super.kill();
+
+    this.visible = false;
+
+    holdNote.cover = null;
+
+    if (glow != null) glow.visible = false;
+    if (sparks != null) sparks.visible = false;
+  }""",
+    """  override public function kill():Void
+  {
+    super.kill();
+
+    this.visible = false;
+
+    var previousHoldNote:SustainTrail = holdNote;
+    holdNote = null;
+    if (previousHoldNote != null && previousHoldNote.cover == this)
+    {
+      previousHoldNote.cover = null;
+    }
+
+    if (glow != null) glow.visible = false;
+    if (sparks != null) sparks.visible = false;
+  }""",
+    "make hold cover cleanup idempotent"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """  public function playStart():Void
+  {
+    glow.setPosition(this.x, this.y);
+    var direction:NoteDirection = holdNote.noteDirection;""",
+    """  public function playStart():Void
+  {
+    if (holdNote == null || glow == null) return;
+    glow.setPosition(this.x, this.y);
+    var direction:NoteDirection = holdNote.noteDirection;""",
+    "guard detached hold cover start"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """  public function playContinue():Void
+  {
+    var direction:NoteDirection = holdNote.noteDirection;""",
+    """  public function playContinue():Void
+  {
+    if (holdNote == null || glow == null) return;
+    var direction:NoteDirection = holdNote.noteDirection;""",
+    "guard detached hold cover loop"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """  public function onAnimationFinished(animationName:String):Void
+  {
+    if (animationName.startsWith('holdCoverStart'))""",
+    """  public function onAnimationFinished(animationName:String):Void
+  {
+    if (holdNote == null) return;
+    if (animationName.startsWith('holdCoverStart'))""",
+    "ignore callbacks after hold cover release"
 )
 
 print("PortMaster runtime defaults and async preload safeguards applied.")
