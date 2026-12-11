@@ -2673,7 +2673,6 @@ private typedef PortMasterLedRequest =
   var red:Int;
   var green:Int;
   var blue:Int;
-  var resetAfter:Bool;
 }
 
 class PortMasterLed
@@ -2683,6 +2682,7 @@ class PortMasterLed
   static var pending:Null<PortMasterLedRequest> = null;
   static var mutex:Mutex = new Mutex();
   static var wake:Lock = new Lock();
+  static var resetToken:Int = 0;
 
   static function enqueue(request:PortMasterLedRequest):Void
   {
@@ -2697,6 +2697,40 @@ class PortMasterLed
     pending = request;
     mutex.release();
     if (shouldWake) wake.release();
+  }
+
+  static function scheduleIdle(durationMs:Float):Void
+  {
+    mutex.acquire();
+    resetToken++;
+    var token:Int = resetToken;
+    mutex.release();
+
+    haxe.Timer.delay(function()
+    {
+      mutex.acquire();
+      var shouldWakeIdle:Bool = false;
+      if (token == resetToken)
+      {
+        resetToken++;
+        shouldWakeIdle = pending == null;
+        pending = {
+          mode: 'Breathing_Cyan',
+          red: 39,
+          green: 191,
+          blue: 168
+        };
+      }
+      mutex.release();
+      if (shouldWakeIdle) wake.release();
+    }, Math.max(100, durationMs));
+  }
+
+  static function cancelIdleTimer():Void
+  {
+    mutex.acquire();
+    resetToken++;
+    mutex.release();
   }
 
   static function workerLoop():Void
@@ -2754,37 +2788,20 @@ class PortMasterLed
         lastBlue = request.blue;
       }
 
-      if (request.resetAfter)
-      {
-        Sys.sleep(0.10);
-        mutex.acquire();
-        var shouldWakeIdle:Bool = pending == null;
-        if (shouldWakeIdle)
-        {
-          pending = {
-            mode: 'Breathing_Cyan',
-            red: 39,
-            green: 191,
-            blue: 168,
-            resetAfter: false
-          };
-        }
-        mutex.release();
-        if (shouldWakeIdle) wake.release();
-      }
     }
   }
   #end
 
-  public static function note(direction:NoteDirection):Void
+  public static function note(direction:NoteDirection, durationMs:Float = 0):Void
   {
     #if PORTMASTER_GLES2
+    scheduleIdle(durationMs > 0 ? durationMs + 80 : 140);
     switch (direction)
     {
-      case LEFT: enqueue({mode: 'Purple', red: 145, green: 71, blue: 216, resetAfter: true});
-      case DOWN: enqueue({mode: 'Blue', red: 85, green: 213, blue: 242, resetAfter: true});
-      case UP: enqueue({mode: 'Cyan', red: 39, green: 191, blue: 168, resetAfter: true});
-      case RIGHT: enqueue({mode: 'Red', red: 239, green: 102, blue: 140, resetAfter: true});
+      case LEFT: enqueue({mode: 'Purple', red: 145, green: 71, blue: 216});
+      case DOWN: enqueue({mode: 'Blue', red: 85, green: 213, blue: 242});
+      case UP: enqueue({mode: 'Cyan', red: 39, green: 191, blue: 168});
+      case RIGHT: enqueue({mode: 'Red', red: 239, green: 102, blue: 140});
     }
     #end
   }
@@ -2792,14 +2809,16 @@ class PortMasterLed
   public static function miss():Void
   {
     #if PORTMASTER_GLES2
-    enqueue({mode: 'Breathing_Purple', red: 73, green: 32, blue: 95, resetAfter: true});
+    scheduleIdle(180);
+    enqueue({mode: 'Breathing_Purple', red: 73, green: 32, blue: 95});
     #end
   }
 
   public static function idle():Void
   {
     #if PORTMASTER_GLES2
-    enqueue({mode: 'Breathing_Cyan', red: 39, green: 191, blue: 168, resetAfter: false});
+    cancelIdleTimer();
+    enqueue({mode: 'Breathing_Cyan', red: 39, green: 191, blue: 168});
     #end
   }
 }
@@ -2830,7 +2849,7 @@ portmaster_patch_file(
     if (event.doesNotesplash)""",
     """    playerStrumline.hitNote(note, !event.isComboBreak);
     #if PORTMASTER_GLES2
-    PortMasterLed.note(note.noteData.getDirection());
+    PortMasterLed.note(note.noteData.getDirection(), note.length);
     #end
     if (event.doesNotesplash)""",
     "reactive RGB LED on successful note hits"
@@ -2923,7 +2942,14 @@ portmaster_patch_file(
       // SDL rumble is asynchronous and does not block the render/audio thread.
       // A 25ms floor makes short mobile-style note pulses perceptible on ERM motors.
       final durationMs:Int = Std.int(Math.max(25, duration * 1000));
-      pad.rumble(amplitudeValue, amplitudeValue, durationMs);
+      try
+      {
+        pad.rumble(amplitudeValue, amplitudeValue, durationMs);
+      }
+      catch (error:Dynamic)
+      {
+        // Some handhelds expose a gamepad but no force-feedback endpoint.
+      }
       break;
     }
     #end""",
@@ -2939,6 +2965,7 @@ portmaster_patch_file(
     """    #if FEATURE_HAPTICS
     if (Preferences.hapticsMode != HapticsMode.NONE) return true;
     #elseif PORTMASTER_GLES2
+    if (Sys.getEnv('DEVICE_HAS_RUMBLE') == 'N') return false;
     if (Preferences.hapticsMode != HapticsMode.NONE)
     {
       for (pad in lime.ui.Gamepad.devices) return true;
@@ -3174,6 +3201,25 @@ portmaster_patch_file(
 
       if (padData != null) Save.instance.setControls(0, Gamepad(id), cast padData);
       Reflect.setField(portmasterOptions, "noteFaceButtonMigrationV3", true);
+      Save.instance.setModOptions("portmaster", portmasterOptions);
+    }
+
+    if (Reflect.field(portmasterOptions, "noteFaceButtonMigrationV4") != true)
+    {
+      // Repair legacy menu bindings even when the old V1 flag was never saved.
+      // Only the helper's single-value default bindings are changed.
+      portmasterSwapDefaultSavedBinding(padData, Control.ACCEPT, B, A);
+      portmasterSwapDefaultSavedBinding(padData, Control.BACK, A, B);
+      portmasterSwapDefaultSavedBinding(padData, Control.CUTSCENE_ADVANCE, B, A);
+
+      // Apply the hardware correction to all four note lanes, once.
+      portmasterSwapDefaultSavedBinding(padData, Control.NOTE_UP, Y, X);
+      portmasterSwapDefaultSavedBinding(padData, Control.NOTE_LEFT, X, Y);
+      portmasterSwapDefaultSavedBinding(padData, Control.NOTE_DOWN, A, B);
+      portmasterSwapDefaultSavedBinding(padData, Control.NOTE_RIGHT, B, A);
+
+      if (padData != null) Save.instance.setControls(0, Gamepad(id), cast padData);
+      Reflect.setField(portmasterOptions, "noteFaceButtonMigrationV4", true);
       Save.instance.setModOptions("portmaster", portmasterOptions);
     }
     #end
