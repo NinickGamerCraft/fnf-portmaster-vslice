@@ -2438,3 +2438,77 @@ portmaster_patch_file(
       #end""",
     "center combo digits in square playfield"
 )
+
+
+# Results screen: reuse clipping rectangles instead of draining FlxRect's pool
+# every rendered frame. The previous draw() allocated one rectangle per frame
+# plus one per visible clear-percent digit, with no matching put().
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """  override function draw():Void
+  {
+    super.draw();
+
+    songName.clipRect = FlxRect.get(Math.max(0, 520 - songName.x), 0, FlxG.width, songName.height);
+    clearPercentSmall.forEachAlive(spr -> spr.clipRect = FlxRect.get(Math.max(0, 520 - spr.x), 0, FlxG.width, spr.height));
+
+    // PROBABLY SHOULD FIX MEMORY FREE OR WHATEVER THE PUT() FUNCTION DOES !!!! FEELS LIKE IT STUTTERS!!!
+
+    // if (songName != null && songName.frame != null)
+    // maskShaderSongName.frameUV = songName.frame.uv;
+  }""",
+    """  override function draw():Void
+  {
+    super.draw();
+
+    // Keep one rectangle per sprite and mutate it in place. FlxSprite's
+    // clipRect setter rounds the supplied rectangle but retains that object.
+    var songClipRect:FlxRect = songName.clipRect;
+    if (songClipRect == null) songClipRect = new FlxRect();
+    songClipRect.set(Math.max(0, 520 - songName.x), 0, FlxG.width, songName.height);
+    songName.clipRect = songClipRect;
+
+    clearPercentSmall.forEachAlive(spr ->
+    {
+      var digitClipRect:FlxRect = spr.clipRect;
+      if (digitClipRect == null) digitClipRect = new FlxRect();
+      digitClipRect.set(Math.max(0, 520 - spr.x), 0, FlxG.width, spr.height);
+      spr.clipRect = digitClipRect;
+    });
+  }""",
+    "reuse results clipping rectangles"
+)
+
+# The results gradient is already a full-screen sprite on the default results
+# camera. A third full-size camera adds a render pass and framebuffer for no
+# visual benefit; retain only the rotated text camera and the main camera.
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    "  final cameraBG:FunkinCamera;\\n  final cameraScroll:FunkinCamera;",
+    "  final cameraScroll:FunkinCamera;",
+    "remove redundant results background camera field"
+)
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    "    cameraBG = new FunkinCamera('resultsBG', 0, 0, FlxG.width, FlxG.height);\\n",
+    "",
+    "remove redundant results background camera construction"
+)
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    "    cameraBG.bgColor = FlxColor.MAGENTA;\\n",
+    "",
+    "remove redundant results background camera setup"
+)
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    "    FlxG.cameras.add(cameraBG, false);\\n",
+    "",
+    "remove redundant results background camera registration"
+)
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    "    bg.cameras = [cameraBG];",
+    "    bg.cameras = [cameraEverything];",
+    "render results gradient on main camera"
+)
