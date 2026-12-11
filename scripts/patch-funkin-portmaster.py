@@ -2009,6 +2009,204 @@ portmaster_patch_file(
 )
 
 
+# Defer selected character and stage texture warming until LoadingState.onLoad().
+# checkLibrary() is asynchronous: the old create()-time cache ran before libraries
+# finished loading, so OpenFLAssets.exists/cacheTexture silently missed assets.
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """  function onLoad():Void
+  {
+    // Stop the instrumental.""",
+    """  function onLoad():Void
+  {
+    #if PORTMASTER_GLES2
+    preloadPortMasterAssets();
+    #end
+
+    // Stop the instrumental.""",
+    "defer gameplay prewarm until all asset libraries are ready"
+)
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """  static var stageDirectory:String = "shared";""",
+    """  #if PORTMASTER_GLES2
+  function preloadPortMasterAssets():Void
+  {
+    if (playParams == null || playParams.targetSong == null) return;
+
+    var chart = playParams.targetSong.getDifficulty(
+      playParams.targetDifficulty ?? Constants.DEFAULT_DIFFICULTY,
+      playParams.targetVariation ?? Constants.DEFAULT_VARIATION
+    );
+    if (chart == null) return;
+
+    var preloadStart:Float = haxe.Timer.stamp();
+    var warmedCharacterAssets:Array<String> = [];
+
+    if (chart.characters != null)
+    {
+      var characterIds = [
+        chart.characters.player,
+        chart.characters.girlfriend,
+        chart.characters.opponent
+      ];
+      for (characterId in characterIds)
+      {
+        if (characterId == null || characterId == '') continue;
+        var characterData = CharacterDataParser.fetchCharacterData(characterId);
+        if (characterData == null)
+        {
+          trace('[PortMaster][Preload] character data missing: ' + characterId);
+          continue;
+        }
+
+        var assetEntries:Array<Dynamic> = [{path: characterData.assetPath, renderType: characterData.renderType}];
+        for (animation in characterData.animations)
+        {
+          if (animation.assetPath != null && animation.assetPath != '')
+          {
+            var animationRenderType = animation.renderType;
+            if (animationRenderType == null || animationRenderType == '') animationRenderType = characterData.renderType;
+            assetEntries.push({path: animation.assetPath, renderType: animationRenderType});
+          }
+        }
+
+        for (entry in assetEntries)
+        {
+          var assetKey:String = entry.path;
+          if (assetKey == null || assetKey == '' || warmedCharacterAssets.contains(assetKey)) continue;
+          warmedCharacterAssets.push(assetKey);
+
+          var hasExplicitLibrary:Bool = assetKey.indexOf(':') >= 0;
+          var assetLibrary:Null<String> = hasExplicitLibrary ? Paths.getLibrary(assetKey) : null;
+          var assetPath:String = Paths.stripLibrary(assetKey);
+          if (entry.renderType == 'animateatlas' || entry.renderType == 'multianimateatlas')
+          {
+            var atlasPath:String = '';
+            if (hasExplicitLibrary)
+            {
+              atlasPath = Paths.animateAtlas(assetPath, assetLibrary);
+            }
+            else
+            {
+              var stageAtlasPath = Paths.animateAtlas(assetPath, stageDirectory);
+              var sharedAtlasPath = Paths.animateAtlas(assetPath, 'shared');
+              if (OpenFLAssets.exists(stageAtlasPath + '/Animation.json')) atlasPath = stageAtlasPath;
+              else if (OpenFLAssets.exists(sharedAtlasPath + '/Animation.json')) atlasPath = sharedAtlasPath;
+              else atlasPath = Paths.animateAtlas(assetPath);
+            }
+
+            var animationJson = atlasPath + '/Animation.json';
+            var spriteMapJson = atlasPath + '/spritemap1.json';
+            var spriteMapPng = atlasPath + '/spritemap1.png';
+            if (OpenFLAssets.exists(animationJson)) OpenFLAssets.getText(animationJson);
+            if (OpenFLAssets.exists(spriteMapJson)) OpenFLAssets.getText(spriteMapJson);
+            if (OpenFLAssets.exists(spriteMapPng))
+            {
+              var characterAtlasBitmap = OpenFLAssets.getBitmapData(spriteMapPng, true);
+              if (characterAtlasBitmap != null && FlxG.stage != null && FlxG.stage.context3D != null)
+              {
+                characterAtlasBitmap.getTexture(FlxG.stage.context3D);
+              }
+              else
+              {
+                trace('[PortMaster][Preload] atlas bitmap loaded without active GLES context: ' + spriteMapPng);
+              }
+            }
+            else
+            {
+              trace('[PortMaster][Preload] character atlas missing after library load: ' + spriteMapPng);
+            }
+          }
+          else
+          {
+            var imageKey = hasExplicitLibrary ? Paths.image(assetPath, assetLibrary) : Paths.image(assetPath);
+            funkin.FunkinMemory.cacheTexture(imageKey);
+            trace('[PortMaster][Preload] warmed character texture ' + imageKey);
+          }
+        }
+      }
+    }
+
+    var stageEntry = funkin.data.stage.StageRegistry.instance.fetchEntry(chart.stage ?? Constants.DEFAULT_STAGE);
+    var stageData = stageEntry?._data;
+    var stageAssetCount:Int = 0;
+    var warmedStageProps:Array<String> = [];
+    if (stageData != null)
+    {
+      for (prop in stageData.props)
+      {
+        if (prop.assetPath == null || prop.assetPath == '' || prop.assetPath.startsWith('#')) continue;
+        if (warmedStageProps.contains(prop.assetPath)) continue;
+        warmedStageProps.push(prop.assetPath);
+
+        var hasExplicitLibrary:Bool = prop.assetPath.indexOf(':') >= 0;
+        var assetLibrary:String = hasExplicitLibrary ? Paths.getLibrary(prop.assetPath) : stageDirectory;
+        var assetPath:String = Paths.stripLibrary(prop.assetPath);
+        if (prop.animType == 'animateatlas')
+        {
+          var atlasPath = Paths.animateAtlas(assetPath, assetLibrary);
+          var animationJson = atlasPath + '/Animation.json';
+          var spriteMapJson = atlasPath + '/spritemap1.json';
+          var spriteMapPng = atlasPath + '/spritemap1.png';
+          if (OpenFLAssets.exists(animationJson)) OpenFLAssets.getText(animationJson);
+          if (OpenFLAssets.exists(spriteMapJson)) OpenFLAssets.getText(spriteMapJson);
+          if (OpenFLAssets.exists(spriteMapPng))
+          {
+            var stageAtlasBitmap = OpenFLAssets.getBitmapData(spriteMapPng, true);
+            if (stageAtlasBitmap != null && FlxG.stage != null && FlxG.stage.context3D != null)
+            {
+              stageAtlasBitmap.getTexture(FlxG.stage.context3D);
+            }
+          }
+        }
+        else
+        {
+          var imageKey = Paths.image(assetPath, assetLibrary);
+          funkin.FunkinMemory.cacheTexture(imageKey);
+        }
+        stageAssetCount++;
+      }
+    }
+    else
+    {
+      trace('[PortMaster][Preload] stage data unavailable: ' + chart.stage);
+    }
+
+    // Scripted stages may declare dynamic textures and one-shot sounds.
+    if (stageEntry != null)
+    {
+      for (stageAssetPath in stageEntry.fetchAssetPaths())
+      {
+        if (stageAssetPath == null || stageAssetPath == '') continue;
+        if (!OpenFLAssets.exists(stageAssetPath))
+        {
+          trace('[PortMaster][Preload] declared stage asset missing after library load: ' + stageAssetPath);
+          continue;
+        }
+        if (stageAssetPath.endsWith('.ogg') || stageAssetPath.endsWith('.mp3') || stageAssetPath.endsWith('.wav'))
+        {
+          funkin.FunkinMemory.cacheSound(stageAssetPath);
+          stageAssetCount++;
+        }
+        else if (stageAssetPath.endsWith('.png') || stageAssetPath.endsWith('.jpg') || stageAssetPath.endsWith('.jpeg'))
+        {
+          funkin.FunkinMemory.cacheTexture(stageAssetPath);
+          stageAssetCount++;
+        }
+      }
+    }
+
+    trace('[PortMaster][Preload] completed after library loads: '
+      + warmedCharacterAssets.length + ' character assets, ' + stageAssetCount
+      + ' stage assets in ' + Math.round((haxe.Timer.stamp() - preloadStart) * 1000) + 'ms');
+  }
+  #end
+
+  static var stageDirectory:String = "shared";""",
+    "preload selected characters and scripted stage assets after asynchronous library completion"
+)
+
 # Freeplay's difficulty controls and hit target also need the square offset.
 portmaster_patch_file(
     "source/funkin/ui/freeplay/FreeplayState.hx",
