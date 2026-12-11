@@ -1818,3 +1818,133 @@ portmaster_patch_file(
     var item = items.createItem(0, itemY, name, BOLD, callback);""",
     "square options root menu placement"
 )
+
+
+# Character texture atlases are separate from the stage library. In particular,
+# the base GF Animate Atlas is in shared:characters/gf, so stage-only preloading
+# leaves it and similar character assets to upload during gameplay.
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    "import funkin.data.notestyle.NoteStyleRegistry;",
+    "import funkin.data.notestyle.NoteStyleRegistry;\nimport funkin.data.character.CharacterData.CharacterDataParser;",
+    "character data parser import"
+)
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """      checkLibrary(stageDirectory);
+      checkLibrary('tutorial');""",
+    """      checkLibrary(stageDirectory);
+
+      // Character libraries may differ from the stage library.
+      if (playParams != null)
+      {
+        var characterChart = playParams.targetSong.getDifficulty(
+          playParams.targetDifficulty ?? Constants.DEFAULT_DIFFICULTY,
+          playParams.targetVariation ?? Constants.DEFAULT_VARIATION
+        );
+        if (characterChart != null && characterChart.characters != null)
+        {
+          var characterIds = [
+            characterChart.characters.player,
+            characterChart.characters.girlfriend,
+            characterChart.characters.opponent
+          ];
+          var requestedLibraries:Array<String> = [];
+          for (characterId in characterIds)
+          {
+            if (characterId == null || characterId == '') continue;
+            var characterData = CharacterDataParser.fetchCharacterData(characterId);
+            if (characterData == null) continue;
+            var library = Paths.getLibrary(characterData.assetPath);
+            if (library != 'preload' && library != 'shared' && library != stageDirectory && !requestedLibraries.contains(library))
+            {
+              requestedLibraries.push(library);
+              checkLibrary(library);
+            }
+            for (animation in characterData.animations)
+            {
+              if (animation.assetPath == null || animation.assetPath == '') continue;
+              var animationLibrary = Paths.getLibrary(animation.assetPath);
+              if (animationLibrary != 'preload' && animationLibrary != 'shared' && animationLibrary != stageDirectory
+                && !requestedLibraries.contains(animationLibrary))
+              {
+                requestedLibraries.push(animationLibrary);
+                checkLibrary(animationLibrary);
+              }
+            }
+          }
+        }
+      }
+      checkLibrary('tutorial');""",
+    "load selected character asset libraries"
+)
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """      #if PORTMASTER_GLES2
+      if (stageDirectory != 'shared')""",
+    """      #if PORTMASTER_GLES2
+      // Warm character sheets/atlases as well as stage props. Character assets
+      // are not guaranteed to be stored in the current stage library.
+      if (playParams != null)
+      {
+        var characterChart = playParams.targetSong.getDifficulty(
+          playParams.targetDifficulty ?? Constants.DEFAULT_DIFFICULTY,
+          playParams.targetVariation ?? Constants.DEFAULT_VARIATION
+        );
+        if (characterChart != null && characterChart.characters != null)
+        {
+          var characterIds = [
+            characterChart.characters.player,
+            characterChart.characters.girlfriend,
+            characterChart.characters.opponent
+          ];
+          var warmedCharacterAssets:Array<String> = [];
+          for (characterId in characterIds)
+          {
+            if (characterId == null || characterId == '') continue;
+            var characterData = CharacterDataParser.fetchCharacterData(characterId);
+            if (characterData == null) continue;
+
+            var assetEntries:Array<Dynamic> = [{path: characterData.assetPath, renderType: characterData.renderType}];
+            for (animation in characterData.animations)
+            {
+              if (animation.assetPath != null && animation.assetPath != '')
+              {
+                var animationRenderType = animation.renderType;
+                if (animationRenderType == null || animationRenderType == '') animationRenderType = characterData.renderType;
+                assetEntries.push({path: animation.assetPath, renderType: animationRenderType});
+              }
+            }
+
+            for (entry in assetEntries)
+            {
+              var assetKey:String = entry.path;
+              if (assetKey == null || assetKey == '' || warmedCharacterAssets.contains(assetKey)) continue;
+              warmedCharacterAssets.push(assetKey);
+              var assetLibrary = Paths.getLibrary(assetKey);
+              var assetPath = Paths.stripLibrary(assetKey);
+              if (entry.renderType == 'animateatlas')
+              {
+                var atlasPath = Paths.animateAtlas(assetPath, assetLibrary);
+                var animationJson = '\${atlasPath}/Animation.json';
+                var spriteMapJson = '\${atlasPath}/spritemap1.json';
+                var spriteMapPng = '\${atlasPath}/spritemap1.png';
+                if (OpenFLAssets.exists(animationJson)) OpenFLAssets.getText(animationJson);
+                if (OpenFLAssets.exists(spriteMapJson)) OpenFLAssets.getText(spriteMapJson);
+                if (OpenFLAssets.exists(spriteMapPng)) OpenFLAssets.getBitmapData(spriteMapPng, true);
+                trace('[PortMaster][Preload] warmed character atlas \${spriteMapPng}');
+              }
+              else
+              {
+                var imageKey = Paths.image(assetPath, assetLibrary);
+                funkin.FunkinMemory.cacheTexture(imageKey);
+                trace('[PortMaster][Preload] warmed character texture \${imageKey}');
+              }
+            }
+          }
+        }
+      }
+
+      if (stageDirectory != 'shared')""",
+    "prewarm selected character spritesheets and atlases"
+)
