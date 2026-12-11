@@ -722,13 +722,13 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/ui/title/TitleState.hx",
     "      textGroup.add(money);",
-    "      textGroup.add(money);\\n      updatePortMasterNewgroundsLayout();",
+    "      textGroup.add(money);\n      updatePortMasterNewgroundsLayout();",
     "reflow Newgrounds logo after credit rows"
 )
 portmaster_patch_file(
     "source/funkin/ui/title/TitleState.hx",
     "    textGroup.add(coolText);",
-    "    textGroup.add(coolText);\\n    updatePortMasterNewgroundsLayout();",
+    "    textGroup.add(coolText);\n    updatePortMasterNewgroundsLayout();",
     "reflow Newgrounds logo after additional credit text"
 )
 
