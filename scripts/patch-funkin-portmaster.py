@@ -1103,6 +1103,130 @@ portmaster_patch_file(
     "ignore callbacks after hold cover release"
 )
 
+# Reuse judgement and combo sprites instead of rebuilding/destroying them on every hit.
+# This removes repeated sprite/texture setup from the gameplay hot path; fade tweens
+# remain unchanged so the original visual timing is preserved.
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    """  var offsets:Array<Int> = [0, 0];""",
+    """  var offsets:Array<Int> = [0, 0];
+  var judgementPools:Map<String, Array<FunkinSprite>> = new Map();
+  var comboPools:Map<Int, Array<FunkinSprite>> = new Map();""",
+    "popup sprite pools"
+)
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    """  override public function new(noteStyle:NoteStyle)
+  {
+    super();
+
+    this.noteStyle = noteStyle;
+  }""",
+    """  override public function new(noteStyle:NoteStyle)
+  {
+    super();
+
+    this.noteStyle = noteStyle;
+  }
+
+  function obtainJudgementSprite(rating:String):Null<FunkinSprite>
+  {
+    var pool = judgementPools.get(rating);
+    if (pool == null)
+    {
+      pool = [];
+      judgementPools.set(rating, pool);
+    }
+
+    for (sprite in pool)
+    {
+      if (!sprite.exists)
+      {
+        FlxTween.cancelTweensOf(sprite);
+        sprite.revive();
+        sprite.alpha = 1;
+        return sprite;
+      }
+    }
+
+    var sprite = noteStyle.buildJudgementSprite(rating);
+    if (sprite != null)
+    {
+      pool.push(sprite);
+      add(sprite);
+    }
+    return sprite;
+  }
+
+  function obtainComboSprite(digit:Int):Null<FunkinSprite>
+  {
+    var pool = comboPools.get(digit);
+    if (pool == null)
+    {
+      pool = [];
+      comboPools.set(digit, pool);
+    }
+
+    for (sprite in pool)
+    {
+      if (!sprite.exists)
+      {
+        FlxTween.cancelTweensOf(sprite);
+        sprite.revive();
+        sprite.alpha = 1;
+        return sprite;
+      }
+    }
+
+    var sprite = noteStyle.buildComboNumSprite(digit);
+    if (sprite != null)
+    {
+      pool.push(sprite);
+      add(sprite);
+    }
+    return sprite;
+  }""",
+    "popup sprite pool acquisition"
+)
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    "var rating:Null<FunkinSprite> = noteStyle.buildJudgementSprite(daRating);",
+    "var rating:Null<FunkinSprite> = obtainJudgementSprite(daRating);",
+    "reuse judgement sprites"
+)
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    "    add(rating);",
+    "    // Sprite is already attached to the group by obtainJudgementSprite().",
+    "avoid duplicate judgement group insertion"
+)
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    """        remove(rating, true);
+        rating.destroy();""",
+    """        rating.kill();""",
+    "retain judgement sprites for reuse"
+)
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    "var numScore:Null<FunkinSprite> = noteStyle.buildComboNumSprite(digit);",
+    "var numScore:Null<FunkinSprite> = obtainComboSprite(digit);",
+    "reuse combo digit sprites"
+)
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    "      add(numScore);",
+    "      // Sprite is already attached to the group by obtainComboSprite().",
+    "avoid duplicate combo group insertion"
+)
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    """          remove(numScore, true);
+          numScore.destroy();""",
+    """          numScore.kill();""",
+    "retain combo sprites for reuse"
+)
+
 print("PortMaster runtime defaults and async preload safeguards applied.")
 print("Square displays: square logical UI canvas; native stage zoom reveals additional vertical scene space.")
 print("Camera blend buffers are lazy; player note/hold/effect pools are prewarmed; note HSV shaders are lazy.")
