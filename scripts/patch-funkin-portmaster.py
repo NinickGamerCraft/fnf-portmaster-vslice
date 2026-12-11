@@ -681,11 +681,11 @@ levelTitles.members[currentIndex].targetY = FlxG.height * 0.5;
 levelTitles.members[currentIndex].targetY = 480;
 #end""", "story selected title"),
     ("      if (levelProps.members[ind] != prop) levelProps.replace(levelProps.members[ind], prop) ?? levelProps.add(prop);",
-     """      if (levelProps.members[ind] != prop)
-      {
-        prop.y += getPortMasterSquareYOffset();
-        levelProps.replace(levelProps.members[ind], prop) ?? levelProps.add(prop);
-      }""", "story level props"),
+     """      // buildProps reuses existing LevelProp objects and reapplies propData,
+      // which resets y to the source offset. Always derive the square position
+      // from propData instead of offsetting only newly-created props.
+      if (prop.propData != null) prop.y = prop.propData.offsets[1] + getPortMasterSquareYOffset();
+      if (levelProps.members[ind] != prop) levelProps.replace(levelProps.members[ind], prop) ?? levelProps.add(prop);""", "story level props"),
 ):
     if replacement not in source:
         count = source.count(original)
