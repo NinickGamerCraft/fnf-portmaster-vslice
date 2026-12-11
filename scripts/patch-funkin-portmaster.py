@@ -1409,17 +1409,17 @@ portmaster_patch_file(
           var stageImageCount:Int = 0;
           for (asset in stageImageAssets)
           {
-            var assetPath = '\${stageDirectory}:\${asset}';
+            var assetPath = '${stageDirectory}:${asset}';
             funkin.FunkinMemory.cacheTexture(assetPath);
             // FlxAnimate reads its sprite-map through OpenFL's BitmapData cache.
             if (assetPath.endsWith('spritemap1.png')) OpenFLAssets.getBitmapData(assetPath, true);
             stageImageCount++;
           }
-          trace('[PortMaster][Preload] cached \${stageImageCount} images from \${stageDirectory} in \${Math.round((haxe.Timer.stamp() - stagePreloadStart) * 1000)}ms');
+          trace('[PortMaster][Preload] cached ${stageImageCount} images from ${stageDirectory} in ${Math.round((haxe.Timer.stamp() - stagePreloadStart) * 1000)}ms');
         }
         else
         {
-          trace('[PortMaster][Preload] stage library unavailable: \${stageDirectory}');
+          trace('[PortMaster][Preload] stage library unavailable: ${stageDirectory}');
         }
       }
       #end
@@ -1460,8 +1460,8 @@ portmaster_patch_file(
 # Restart a pooled splash even when it is asked to play the same animation again.
 portmaster_patch_file(
     "source/funkin/play/notes/NoteSplash.hx",
-    "    this.playAnimation('splash\${direction.nameUpper}\${variant}');",
-    "    this.playAnimation('splash\${direction.nameUpper}\${variant}', true);",
+    "    this.playAnimation('splash${direction.nameUpper}${variant}');",
+    "    this.playAnimation('splash${direction.nameUpper}${variant}', true);",
     "restart reused note splash animation"
 )
 
@@ -1470,7 +1470,7 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/play/notes/NoteHoldCover.hx",
     "  var sparks:FlxSprite;",
-    "  var sparks:FlxSprite;\\n  var isEnding:Bool = false;",
+    "  var sparks:FlxSprite;\n  var isEnding:Bool = false;",
     "track hold-cover ending state"
 )
 portmaster_patch_file(
@@ -1486,21 +1486,21 @@ portmaster_patch_file(
     "source/funkin/play/notes/NoteHoldCover.hx",
     """    if (holdNote == null || glow == null) return;
     var direction:NoteDirection = holdNote.noteDirection;
-    glow.animation.play('holdCover\${direction.colorName.toTitleCase()}');""",
+    glow.animation.play('holdCover${direction.colorName.toTitleCase()}');""",
     """    if (isEnding || holdNote == null || glow == null) return;
     var direction:NoteDirection = holdNote.noteDirection;
-    glow.animation.play('holdCover\${direction.colorName.toTitleCase()}');""",
+    glow.animation.play('holdCover${direction.colorName.toTitleCase()}');""",
     "prevent hold loop after release"
 )
 portmaster_patch_file(
     "source/funkin/play/notes/NoteHoldCover.hx",
     """    if (holdNote == null || glow == null) return;
     var direction:NoteDirection = holdNote.noteDirection;
-    glow.animation.play('holdCoverEnd\${direction.colorName.toTitleCase()}', true);""",
+    glow.animation.play('holdCoverEnd${direction.colorName.toTitleCase()}', true);""",
     """    if (holdNote == null || glow == null) return;
     isEnding = true;
     var direction:NoteDirection = holdNote.noteDirection;
-    glow.animation.play('holdCoverEnd\${direction.colorName.toTitleCase()}', true);""",
+    glow.animation.play('holdCoverEnd${direction.colorName.toTitleCase()}', true);""",
     "mark hold-cover end before animation"
 )
 portmaster_patch_file(
@@ -1622,7 +1622,7 @@ portmaster_patch_file(
     #if PORTMASTER_GLES2
     if (elapsed >= 0.080)
     {
-      trace('[PortMaster][Frame] slow frame \${Math.round(elapsed * 1000)}ms | ' + currentChart.songName);
+      trace('[PortMaster][Frame] slow frame ${Math.round(elapsed * 1000)}ms | ' + currentChart.songName);
     }
     #end
 
