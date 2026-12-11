@@ -1401,8 +1401,8 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/ui/freeplay/SongMenuItem.hx",
     "  public var realScaled:Float = 0.8;",
-    "  public var realScaled:Float = 0.8;",
-    "Freeplay capsule child scale"
+    "  public var realScaled:Float = 0.9;",
+    "Freeplay capsule and song-title scale"
 )
 
 # Add a shared square offset to Freeplay's auxiliary labels and DJ.
