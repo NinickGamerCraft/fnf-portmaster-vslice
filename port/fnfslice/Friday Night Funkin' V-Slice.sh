@@ -39,6 +39,7 @@ export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
 # R36T Max ArkOS4Clone exposes the joystick RGB ring through mcu_led.
 # The utility accepts named Breathing_* modes; "Flow" and "OFF" are invalid.
 MCU_LED_BIN="$(command -v mcu_led 2>/dev/null || true)"
+export FNF_MCU_LED_BIN="$MCU_LED_BIN"
 if [ -z "$MCU_LED_BIN" ] && [ -x "/usr/local/bin/mcu_led" ]; then
   MCU_LED_BIN="/usr/local/bin/mcu_led"
 fi
