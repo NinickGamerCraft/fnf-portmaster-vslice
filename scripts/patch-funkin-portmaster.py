@@ -2812,12 +2812,14 @@ portmaster_patch_file(
     "source/funkin/play/PlayState.hx",
     """  override public function destroy():Void
   {
+    Sys.println('[PortMaster][PlayState] destroy begin');
     performCleanup();""",
     """  override public function destroy():Void
   {
     #if PORTMASTER_GLES2
     PortMasterLed.idle();
     #end
+    Sys.println('[PortMaster][PlayState] destroy begin');
     performCleanup();""",
     "restore idle RGB LED when leaving gameplay"
 )
