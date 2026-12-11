@@ -2563,20 +2563,18 @@ portmaster_patch_file(
 )
 portmaster_patch_file(
     "source/funkin/play/notes/Strumline.hx",
-    """      holdNoteSprite.setupHoldNoteGraphic(noteKindStyle);
-
-      holdNoteSprite.parentStrumline = this;""",
-    """      holdNoteSprite.setupHoldNoteGraphic(noteKindStyle);
-      // SustainTrail's custom vertices ignore FlxSprite.scale. Match both
-      // dimensions to the note-style receptor scale and PortMaster strumline.
+    """      holdNoteSprite.sustainLength = note.length;
+      holdNoteSprite.missedNote = false;""",
+    """      holdNoteSprite.sustainLength = note.length;
+      // Apply after sustainLength is assigned: SustainTrail builds custom
+      // vertices from graphicWidth/graphicHeight rather than FlxSprite.scale.
       var portmasterHoldStyleScale:Float = noteKindStyle.getStrumlineScale();
       holdNoteSprite.setPortMasterStrumlineScale(
         portmasterHoldStyleScale * strumlineScale.x,
         portmasterHoldStyleScale * strumlineScale.y
       );
-
-      holdNoteSprite.parentStrumline = this;""",
-    "scale sustain trail custom geometry with receptors"
+      holdNoteSprite.missedNote = false;""",
+    "scale sustain trail custom geometry after length initialization"
 )
 portmaster_patch_file(
     "source/funkin/play/notes/NoteSplash.hx",
@@ -2619,7 +2617,11 @@ portmaster_patch_file(
       splash.play(direction);""",
     """    if (splash != null)
     {
-      splash.setPortMasterStrumlineScale(strumlineScale.x, strumlineScale.y);
+      var portmasterSplashStyleScale:Float = noteStyle.getStrumlineScale();
+      splash.setPortMasterStrumlineScale(
+        portmasterSplashStyleScale * strumlineScale.x,
+        portmasterSplashStyleScale * strumlineScale.y
+      );
       splash.play(direction);""",
     "align note splash scale with receptors"
 )
@@ -3035,7 +3037,10 @@ portmaster_patch_file(
     """  var isEnding:Bool = false;
   var portmasterHoldEndActive:Bool = false;
   var portmasterHoldEndElapsed:Float = 0;
-  var portmasterHoldEndLifetime:Float = 0;""",
+  var portmasterHoldEndLifetime:Float = 0;
+  var portmasterHoldCoverActive:Bool = false;
+  var portmasterHoldCoverElapsed:Float = 0;
+  var portmasterHoldCoverLifetime:Float = 0;""",
     "track finite hold-cover release animation"
 )
 portmaster_patch_file(
@@ -3047,6 +3052,17 @@ portmaster_patch_file(
     """  override public function update(elapsed):Void
   {
     super.update(elapsed);
+
+    if (portmasterHoldCoverActive && !isEnding && exists)
+    {
+      portmasterHoldCoverElapsed += elapsed;
+      if (portmasterHoldCoverElapsed >= portmasterHoldCoverLifetime)
+      {
+        portmasterHoldCoverActive = false;
+        this.kill();
+        return;
+      }
+    }
 
     if (portmasterHoldEndActive && exists)
     {
@@ -3067,6 +3083,10 @@ portmaster_patch_file(
     """    isEnding = false;
     portmasterHoldEndActive = false;
     portmasterHoldEndElapsed = 0;
+    portmasterHoldCoverActive = true;
+    portmasterHoldCoverElapsed = 0;
+    var portmasterHoldDuration:Float = holdNote == null ? 0 : holdNote.fullSustainLength;
+    portmasterHoldCoverLifetime = Math.max(1.0, (portmasterHoldDuration / 1000) + 2.0);
     glow.setPosition(this.x, this.y);""",
     "reset finite hold-cover release on reuse"
 )
@@ -3084,6 +3104,7 @@ portmaster_patch_file(
   {
     if (isEnding || !exists || holdNote == null || glow == null) return;
     isEnding = true;
+    portmasterHoldCoverActive = false;
     portmasterHoldEndActive = true;
     portmasterHoldEndElapsed = 0;
 
@@ -3105,6 +3126,18 @@ portmaster_patch_file(
 )
 portmaster_patch_file(
     "source/funkin/play/notes/NoteHoldCover.hx",
+    """  override public function kill():Void
+  {
+    super.kill();""",
+    """  override public function kill():Void
+  {
+    portmasterHoldCoverActive = false;
+    portmasterHoldEndActive = false;
+    super.kill();""",
+    "cancel hold-cover fallback timers on kill"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
     """  override public function revive():Void
   {
     super.revive();""",
@@ -3113,8 +3146,11 @@ portmaster_patch_file(
     super.revive();
     isEnding = false;
     portmasterHoldEndActive = false;
-    portmasterHoldEndElapsed = 0;""",
-    "reset hold-cover timer when pooled sprite revives"
+    portmasterHoldEndElapsed = 0;
+    portmasterHoldCoverActive = false;
+    portmasterHoldCoverElapsed = 0;
+    portmasterHoldCoverLifetime = 0;""",
+    "reset hold-cover timers when pooled sprite revives"
 )
 
 
