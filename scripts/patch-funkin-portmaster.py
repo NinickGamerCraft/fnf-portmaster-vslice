@@ -2735,6 +2735,8 @@ portmaster_patch_file(
     """    initSongsManifest().onComplete(function(lib)
     {
       #if PORTMASTER_GLES2
+      // Clear the previous menu/song caches before loading the new song.
+      funkin.FunkinMemory.clearFreeplay();
       funkin.FunkinMemory.purgeCache(true);
       #end
 
@@ -2750,8 +2752,8 @@ portmaster_patch_file(
       });""",
     """      FlxG.signals.preStateSwitch.addOnce(function()
       {
-        funkin.FunkinMemory.clearFreeplay();
         #if !PORTMASTER_GLES2
+        funkin.FunkinMemory.clearFreeplay();
         funkin.FunkinMemory.purgeCache(true);
         #end
       });""",
