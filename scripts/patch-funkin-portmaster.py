@@ -2938,7 +2938,7 @@ class PortMasterLed
   {
     #if PORTMASTER_GLES2
     scheduleIdle(180);
-    enqueue({mode: 'Breathing_Purple', red: 73, green: 32, blue: 95});
+    enqueue({mode: 'Purple', red: 73, green: 32, blue: 95});
     #end
   }
 
