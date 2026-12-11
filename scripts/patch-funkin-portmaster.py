@@ -173,6 +173,55 @@ if loading_injected not in source:
     source = source.replace(loading_anchor, loading_injected, 1)
 if source.count(loading_injected) != 1:
     raise SystemExit("Async note-style preload patch verification failed.")
+
+# PortMaster's next release will provide its own loading presentation. For this
+# build, keep the asynchronous asset loading but suppress the upstream 16:9
+# loading artwork/bar, which overflows the square screen.
+loading_visual_anchor = """    var bg:FunkinSprite = new FunkinSprite().makeSolidColor(FlxG.width, FlxG.height, 0xFFcaff4d);
+    add(bg);
+
+    funkay.setGraphicSize(0, FlxG.height);"""
+loading_visual_patch = """    var bg:FunkinSprite = new FunkinSprite().makeSolidColor(FlxG.width, FlxG.height, 0xFFcaff4d);
+    add(bg);
+
+    #if PORTMASTER_SQUARE_VIEW
+    bg.visible = false;
+    #end
+
+    funkay.setGraphicSize(0, FlxG.height);"""
+if loading_visual_patch not in source:
+    if source.count(loading_visual_anchor) != 1:
+        raise SystemExit("Unexpected LoadingState.hx: loading background anchor is not unique.")
+    source = source.replace(loading_visual_anchor, loading_visual_patch, 1)
+
+loading_art_anchor = """    add(funkay);
+    funkay.scrollFactor.set();"""
+loading_art_patch = """    add(funkay);
+    #if PORTMASTER_SQUARE_VIEW
+    funkay.visible = false;
+    #end
+    funkay.scrollFactor.set();"""
+if loading_art_patch not in source:
+    if source.count(loading_art_anchor) != 1:
+        raise SystemExit("Unexpected LoadingState.hx: loading artwork anchor is not unique.")
+    source = source.replace(loading_art_anchor, loading_art_patch, 1)
+
+loading_bar_anchor = """    add(loadBar);
+
+    initSongsManifest()"""
+loading_bar_patch = """    add(loadBar);
+    #if PORTMASTER_SQUARE_VIEW
+    loadBar.visible = false;
+    #end
+
+    initSongsManifest()"""
+if loading_bar_patch not in source:
+    if source.count(loading_bar_anchor) != 1:
+        raise SystemExit("Unexpected LoadingState.hx: loading bar anchor is not unique.")
+    source = source.replace(loading_bar_anchor, loading_bar_patch, 1)
+
+if source.count(loading_visual_patch) != 1 or source.count(loading_art_patch) != 1 or source.count(loading_bar_patch) != 1:
+    raise SystemExit("Square loading-visual suppression patch verification failed.")
 loading.write_text(source)
 
 # Give square KMSDRM displays a square logical canvas. The gameplay camera
