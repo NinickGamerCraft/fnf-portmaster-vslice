@@ -2720,3 +2720,40 @@ portmaster_patch_file(
     "      numScore.x = (FlxG.width * 0.507) - (42 * daLoop) - 65;",
     "space enlarged combo digits"
 )
+
+
+# The upstream preStateSwitch hook purges all cached assets immediately before
+# PlayState starts. That ran AFTER preloadPortMasterAssets(), deleting the
+# textures we had just warmed and forcing a full GC at the worst possible time.
+# Move the purge to LoadingState's async manifest callback, before song/stage
+# libraries and audio are loaded, then preserve the new cache for gameplay.
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """    initSongsManifest().onComplete(function(lib)
+    {
+      callbacks = new MultiCallback(onLoad);""",
+    """    initSongsManifest().onComplete(function(lib)
+    {
+      #if PORTMASTER_GLES2
+      funkin.FunkinMemory.purgeCache(true);
+      #end
+
+      callbacks = new MultiCallback(onLoad);""",
+    "purge previous cache before loading the next song"
+)
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """      FlxG.signals.preStateSwitch.addOnce(function()
+      {
+        funkin.FunkinMemory.clearFreeplay();
+        funkin.FunkinMemory.purgeCache(true);
+      });""",
+    """      FlxG.signals.preStateSwitch.addOnce(function()
+      {
+        funkin.FunkinMemory.clearFreeplay();
+        #if !PORTMASTER_GLES2
+        funkin.FunkinMemory.purgeCache(true);
+        #end
+      });""",
+    "preserve warmed PortMaster textures at PlayState transition"
+)
