@@ -2673,19 +2673,34 @@ portmaster_patch_file(
 # retain the same thickness as their matching notes on the square handheld layout.
 portmaster_patch_file(
     "source/funkin/play/notes/SustainTrail.hx",
+    "  var zoom:Float = 1;",
+    "  var zoom:Float = 1;\\n  var portmasterBaseZoom:Float = 1.0;",
+    "store unscaled sustain-trail zoom"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/SustainTrail.hx",
+    "    zoom *= noteStyle.fetchHoldNoteScale();",
+    "    zoom *= noteStyle.fetchHoldNoteScale();\\n    portmasterBaseZoom = zoom;",
+    "capture base sustain-trail zoom after note-style setup"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/SustainTrail.hx",
     "  function getBaseScrollSpeed()",
     """  public function setPortMasterStrumlineScale(scaleX:Float, scaleY:Float):Void
   {
     if (graphic == null) return;
-    zoom *= scaleX;
+    // Hold sprites are pooled. Reapply from the original note-style zoom
+    // instead of multiplying the previous note's scale on every reuse.
+    zoom = portmasterBaseZoom * scaleX;
     graphicWidth = graphic.width / 8 * zoom;
+    // sustainLength is assigned before this call and rebuilds graphicHeight.
     graphicHeight *= scaleY;
     updateHitbox();
     updateClipping();
   }
 
   function getBaseScrollSpeed()""",
-    "scale sustain trail custom geometry with receptors"
+    "scale pooled sustain geometry without cumulative zoom"
 )
 portmaster_patch_file(
     "source/funkin/play/notes/Strumline.hx",
