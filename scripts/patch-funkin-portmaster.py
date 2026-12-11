@@ -968,8 +968,8 @@ portmaster_patch_file(
     """    playerStrumline.y = Preferences.downscroll ? FlxG.height - playerStrumline.height - Constants.STRUMLINE_Y_OFFSET - noteStyle.getStrumlineOffsets()[1] : Constants.STRUMLINE_Y_OFFSET;
 
     #if PORTMASTER_SQUARE_VIEW
-    playerStrumline.strumlineScale.set(1.15, 1.15);
-    playerStrumline.setNoteSpacing(1.15);
+    playerStrumline.strumlineScale.set(1.25, 1.25);
+    playerStrumline.setNoteSpacing(1.25);
     playerStrumline.y += Preferences.downscroll ? -52 : 52;
     if (Preferences.middleScroll)
     {
@@ -988,8 +988,8 @@ portmaster_patch_file(
     """    opponentStrumline.y = Preferences.downscroll ? FlxG.height - opponentStrumline.height - Constants.STRUMLINE_Y_OFFSET - noteStyle.getStrumlineOffsets()[1] : Constants.STRUMLINE_Y_OFFSET;
 
     #if PORTMASTER_SQUARE_VIEW
-    opponentStrumline.strumlineScale.set(1.15, 1.15);
-    opponentStrumline.setNoteSpacing(1.15);
+    opponentStrumline.strumlineScale.set(1.25, 1.25);
+    opponentStrumline.setNoteSpacing(1.25);
     opponentStrumline.y += Preferences.downscroll ? -52 : 52;
     if (Preferences.middleScroll)
     {
@@ -1003,7 +1003,7 @@ portmaster_patch_file(
 )
 
 # The square lanes intentionally remain side-by-side in Classic mode; their
-# 15% scale increase is conservative enough to preserve separation.
+# 25% scale increase is conservative enough to preserve separation.
 
 
 # Some custom note-style assets mark splash/hold-cover clips as looping.
