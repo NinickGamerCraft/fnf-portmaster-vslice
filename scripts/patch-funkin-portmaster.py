@@ -166,6 +166,11 @@ loading_injected = """  function onLoad():Void
     }
     #end
 
+    #if PORTMASTER_GLES2
+    // Decode the default pause track during loading rather than on the first pause.
+    funkin.FunkinMemory.cacheSound(Paths.music('breakfast/breakfast'));
+    #end
+
     // Stop the instrumental."""
 if loading_injected not in source:
     if source.count(loading_anchor) != 1:
