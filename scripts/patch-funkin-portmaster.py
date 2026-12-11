@@ -284,7 +284,7 @@ camera_zoom_anchor = """  public function resetCameraZoom():Void
 camera_zoom_patch = """  public function resetCameraZoom():Void
   {
     if (isMinimalMode) return;
-    // Apply square-canvas compensation and artistic zoom as independent factors.
+    // Apply only the requested 1.30x artistic zoom; do not multiply by the canvas ratio.
     #if PORTMASTER_SQUARE_VIEW
     currentCameraZoom = stageZoom * 1.30;
     #else
@@ -694,7 +694,7 @@ levelTitles.members[currentIndex].targetY = 480;
         source = source.replace(original, replacement)
 if source.count("levelBackground.y = 56 + getPortMasterSquareYOffset();") != 2:
     raise SystemExit("Story background square-offset verification failed.")
-if source.count("levelTitles.members[currentIndex].targetY = 480 + getPortMasterSquareYOffset();") != 1:
+if source.count("levelTitles.members[currentIndex].targetY = FlxG.height * 0.5;") != 1:
     raise SystemExit("Story title square-offset verification failed.")
 story.write_text(source)
 
@@ -1641,6 +1641,7 @@ import flixel.util.FlxColor;
 import funkin.Paths;
 import funkin.audio.FunkinSound;
 import funkin.graphics.FunkinSprite;
+import funkin.ui.AtlasText.AtlasFont;
 
 class PortMasterExitSubState extends MusicBeatSubState
 {
