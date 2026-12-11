@@ -975,10 +975,10 @@ portmaster_patch_file(
 
     #if PORTMASTER_SQUARE_VIEW
     playerStrumline.strumlineScale.set(1.5, 1.5);
-    playerStrumline.setNoteSpacing(0.92);
+    playerStrumline.setNoteSpacing(0.95);
     playerStrumline.y = Preferences.downscroll
-      ? FlxG.height * 0.78 - playerStrumline.height - noteStyle.getStrumlineOffsets()[1]
-      : FlxG.height * 0.18 + noteStyle.getStrumlineOffsets()[1];
+      ? FlxG.height * 0.80 - playerStrumline.height - noteStyle.getStrumlineOffsets()[1]
+      : FlxG.height * 0.16 + noteStyle.getStrumlineOffsets()[1];
     if (Preferences.middleScroll)
     {
       playerStrumline.x = (FlxG.width - playerStrumline.width) * 0.5;
@@ -997,10 +997,10 @@ portmaster_patch_file(
 
     #if PORTMASTER_SQUARE_VIEW
     opponentStrumline.strumlineScale.set(1.5, 1.5);
-    opponentStrumline.setNoteSpacing(0.92);
+    opponentStrumline.setNoteSpacing(0.95);
     opponentStrumline.y = Preferences.downscroll
-      ? FlxG.height * 0.78 - opponentStrumline.height - noteStyle.getStrumlineOffsets()[1]
-      : FlxG.height * 0.18 + noteStyle.getStrumlineOffsets()[1];
+      ? FlxG.height * 0.80 - opponentStrumline.height - noteStyle.getStrumlineOffsets()[1]
+      : FlxG.height * 0.16 + noteStyle.getStrumlineOffsets()[1];
     if (Preferences.middleScroll)
     {
       opponentStrumline.enterMiniMode(0.42);
@@ -1307,70 +1307,8 @@ portmaster_patch_file(
     "square Story lock scale"
 )
 
-# Scale the gameplay HUD independently of the note lanes and stage camera.
-portmaster_patch_file(
-    "source/funkin/play/PlayState.hx",
-    """    healthBarBG.y = healthBarYPos;
-    healthBarBG.screenCenter(X);
-    healthBarBG.scrollFactor.set(0, 0);""",
-    """    healthBarBG.y = healthBarYPos;
-    healthBarBG.screenCenter(X);
-    #if PORTMASTER_SQUARE_VIEW
-    healthBarBG.scale.set(1.2, 1.2);
-    healthBarBG.updateHitbox();
-    healthBarBG.screenCenter(X);
-    #end
-    healthBarBG.scrollFactor.set(0, 0);""",
-    "square HUD health bar background scale"
-)
-portmaster_patch_file(
-    "source/funkin/play/PlayState.hx",
-    """    healthBar.createFilledBar(Constants.COLOR_HEALTH_BAR_RED, Constants.COLOR_HEALTH_BAR_GREEN);
-    healthBar.zIndex = 801;""",
-    """    healthBar.createFilledBar(Constants.COLOR_HEALTH_BAR_RED, Constants.COLOR_HEALTH_BAR_GREEN);
-    #if PORTMASTER_SQUARE_VIEW
-    healthBar.scale.set(1.2, 1.2);
-    healthBar.updateHitbox();
-    healthBar.x = healthBarBG.x + (5 * 1.2);
-    healthBar.y = healthBarBG.y + (5 * 1.2);
-    #end
-    healthBar.zIndex = 801;""",
-    "square HUD health bar fill scale"
-)
-portmaster_patch_file(
-    "source/funkin/play/PlayState.hx",
-    """    scoreText.letterSpacing = -1;
-    scoreText.scrollFactor.set();""",
-    """    scoreText.letterSpacing = -1;
-    #if PORTMASTER_SQUARE_VIEW
-    scoreText.scale.set(1.2, 1.2);
-    scoreText.updateHitbox();
-    scoreText.x = healthBarBG.x + healthBarBG.width - 182;
-    scoreText.y = healthBarBG.y + (36 * 1.2);
-    #end
-    scoreText.scrollFactor.set();""",
-    "square HUD score text scale"
-)
-portmaster_patch_file(
-    "source/funkin/play/PlayState.hx",
-    "      dad.initHealthIcon(true); // Apply the character ID here",
-    """      dad.initHealthIcon(true); // Apply the character ID here
-      #if PORTMASTER_SQUARE_VIEW
-      iconP2.size.set(iconP2.size.x * 1.2, iconP2.size.y * 1.2);
-      iconP2.snapToTargetSize();
-      #end""",
-    "square HUD opponent icon scale"
-)
-portmaster_patch_file(
-    "source/funkin/play/PlayState.hx",
-    "      boyfriend.initHealthIcon(false); // Apply the character ID here",
-    """      boyfriend.initHealthIcon(false); // Apply the character ID here
-      #if PORTMASTER_SQUARE_VIEW
-      iconP1.size.set(iconP1.size.x * 1.2, iconP1.size.y * 1.2);
-      iconP1.snapToTargetSize();
-      #end""",
-    "square HUD player icon scale"
-)
+# Keep the health bar, fill, score text, and health icons at the original 1.0 scale.
+# Their previous 1.2/1.6 multipliers made the HUD oversized on the square display.
 
 # Upstream enables pointer validation and stack-trace metadata unconditionally.
 # Keep these diagnostics in debug builds, but omit their documented runtime cost in release.
@@ -1402,34 +1340,8 @@ print("Title, main menu, story, Freeplay, options, transitions, and results rece
 # Square-screen refinements: stage asset prewarm, note visuals, exit confirmation, and diagnostics.
 
 
-# Enlarge incoming notes and sustain trails, not just the receptors.
-portmaster_patch_file(
-    "source/funkin/play/notes/NoteSprite.hx",
-    """    noteStyle.buildNoteSprite(this);
-
-    // `false` disables the update() function for performance.
-    this.active = noteStyle.isNoteAnimated();""",
-    """    noteStyle.buildNoteSprite(this);
-    #if PORTMASTER_SQUARE_VIEW
-    this.scale.set(this.scale.x * 1.10, this.scale.y * 1.10);
-    this.updateHitbox();
-    #end
-
-    // `false` disables the update() function for performance.
-    this.active = noteStyle.isNoteAnimated();""",
-    "square incoming note size"
-)
-portmaster_patch_file(
-    "source/funkin/play/notes/SustainTrail.hx",
-    """    zoom = 1.0;
-    zoom *= noteStyle.fetchHoldNoteScale();""",
-    """    zoom = 1.0;
-    zoom *= noteStyle.fetchHoldNoteScale();
-    #if PORTMASTER_SQUARE_VIEW
-    zoom *= 1.10;
-    #end""",
-    "square sustain note size"
-)
+# Keep incoming notes and sustain trails at their NoteStyle-authored scale.
+# The previous 1.10 multiplier made colored chart notes visibly oversized.
 
 # Restart a pooled splash even when it is asked to play the same animation again.
 portmaster_patch_file(
