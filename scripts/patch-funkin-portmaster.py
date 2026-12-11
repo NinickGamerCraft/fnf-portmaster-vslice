@@ -15,6 +15,22 @@ project = root / "project.hxp"
 if not project.is_file():
     raise SystemExit(f"Pinned FNF project.hxp not found: {project}")
 
+# Some PortMaster-specific patches are intentionally authored near their feature
+# definitions below; make the strict patch helper available before those calls.
+def portmaster_patch_file(relative_path, original, replacement, label):
+    path = root / relative_path
+    if not path.is_file():
+        raise SystemExit(f"Missing {relative_path} for {label}")
+    text = path.read_text()
+    if replacement not in text:
+        count = text.count(original)
+        if count != 1:
+            raise SystemExit(f"Unexpected {relative_path} ({label}): expected one anchor, found {count}")
+        text = text.replace(original, replacement, 1)
+    if text.count(replacement) != 1:
+        raise SystemExit(f"Verification failed for {relative_path} ({label})")
+    path.write_text(text)
+
 source = project.read_text()
 
 patches = (
