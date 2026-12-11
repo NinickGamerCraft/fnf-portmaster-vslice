@@ -2612,7 +2612,7 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/input/Controls.hx",
     "import flixel.math.FlxPoint;",
-    "import flixel.math.FlxPoint;\\nimport funkin.save.Save;",
+    "import flixel.math.FlxPoint;\nimport funkin.save.Save;",
     "import save support for one-time PortMaster UI binding migration"
 )
 portmaster_patch_file(
