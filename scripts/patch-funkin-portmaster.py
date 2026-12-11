@@ -303,6 +303,7 @@ target_zoom_anchor = "    var targetZoom = zoom * (direct ? FlxCamera.defaultZoo
 target_zoom_patch = """    var targetZoom = zoom * (direct ? FlxCamera.defaultZoom : stageZoom);
     #if PORTMASTER_SQUARE_VIEW
     targetZoom *= 1.30;
+    targetZoom = Math.min(targetZoom, stageZoom * 1.30);
     #end"""
 if target_zoom_patch not in source:
     if source.count(target_zoom_anchor) != 1:
@@ -969,8 +970,8 @@ portmaster_patch_file(
     """    playerStrumline.y = Preferences.downscroll ? FlxG.height - playerStrumline.height - Constants.STRUMLINE_Y_OFFSET - noteStyle.getStrumlineOffsets()[1] : Constants.STRUMLINE_Y_OFFSET;
 
     #if PORTMASTER_SQUARE_VIEW
-    playerStrumline.strumlineScale.set(1.4, 1.4);
-    playerStrumline.setNoteSpacing(0.95);
+    playerStrumline.strumlineScale.set(1.5, 1.5);
+    playerStrumline.setNoteSpacing(0.85);
     playerStrumline.y = Preferences.downscroll
       ? FlxG.height * 0.80 - playerStrumline.height - noteStyle.getStrumlineOffsets()[1]
       : FlxG.height * 0.20 + noteStyle.getStrumlineOffsets()[1];
@@ -991,8 +992,8 @@ portmaster_patch_file(
     """    opponentStrumline.y = Preferences.downscroll ? FlxG.height - opponentStrumline.height - Constants.STRUMLINE_Y_OFFSET - noteStyle.getStrumlineOffsets()[1] : Constants.STRUMLINE_Y_OFFSET;
 
     #if PORTMASTER_SQUARE_VIEW
-    opponentStrumline.strumlineScale.set(1.4, 1.4);
-    opponentStrumline.setNoteSpacing(0.95);
+    opponentStrumline.strumlineScale.set(1.5, 1.5);
+    opponentStrumline.setNoteSpacing(0.85);
     opponentStrumline.y = Preferences.downscroll
       ? FlxG.height * 0.80 - opponentStrumline.height - noteStyle.getStrumlineOffsets()[1]
       : FlxG.height * 0.20 + noteStyle.getStrumlineOffsets()[1];
@@ -1311,7 +1312,7 @@ portmaster_patch_file(
     """    healthBarBG.y = healthBarYPos;
     healthBarBG.screenCenter(X);
     #if PORTMASTER_SQUARE_VIEW
-    healthBarBG.scale.set(1.45, 1.45);
+    healthBarBG.scale.set(1.6, 1.6);
     healthBarBG.updateHitbox();
     healthBarBG.screenCenter(X);
     #end
@@ -1324,10 +1325,10 @@ portmaster_patch_file(
     healthBar.zIndex = 801;""",
     """    healthBar.createFilledBar(Constants.COLOR_HEALTH_BAR_RED, Constants.COLOR_HEALTH_BAR_GREEN);
     #if PORTMASTER_SQUARE_VIEW
-    healthBar.scale.set(1.45, 1.45);
+    healthBar.scale.set(1.6, 1.6);
     healthBar.updateHitbox();
-    healthBar.x = healthBarBG.x + (5 * 1.45);
-    healthBar.y = healthBarBG.y + (5 * 1.45);
+    healthBar.x = healthBarBG.x + (5 * 1.6);
+    healthBar.y = healthBarBG.y + (5 * 1.6);
     #end
     healthBar.zIndex = 801;""",
     "square HUD health bar fill scale"
@@ -1338,10 +1339,10 @@ portmaster_patch_file(
     scoreText.scrollFactor.set();""",
     """    scoreText.letterSpacing = -1;
     #if PORTMASTER_SQUARE_VIEW
-    scoreText.scale.set(1.35, 1.35);
+    scoreText.scale.set(1.5, 1.5);
     scoreText.updateHitbox();
     scoreText.x = healthBarBG.x + healthBarBG.width - 228;
-    scoreText.y = healthBarBG.y + (36 * 1.45);
+    scoreText.y = healthBarBG.y + (36 * 1.6);
     #end
     scoreText.scrollFactor.set();""",
     "square HUD score text scale"
@@ -1351,7 +1352,7 @@ portmaster_patch_file(
     "      dad.initHealthIcon(true); // Apply the character ID here",
     """      dad.initHealthIcon(true); // Apply the character ID here
       #if PORTMASTER_SQUARE_VIEW
-      iconP2.size.set(iconP2.size.x * 1.25, iconP2.size.y * 1.25);
+      iconP2.size.set(iconP2.size.x * 1.35, iconP2.size.y * 1.35);
       iconP2.snapToTargetSize();
       #end""",
     "square HUD opponent icon scale"
@@ -1361,7 +1362,7 @@ portmaster_patch_file(
     "      boyfriend.initHealthIcon(false); // Apply the character ID here",
     """      boyfriend.initHealthIcon(false); // Apply the character ID here
       #if PORTMASTER_SQUARE_VIEW
-      iconP1.size.set(iconP1.size.x * 1.25, iconP1.size.y * 1.25);
+      iconP1.size.set(iconP1.size.x * 1.35, iconP1.size.y * 1.35);
       iconP1.snapToTargetSize();
       #end""",
     "square HUD player icon scale"
@@ -1405,28 +1406,53 @@ portmaster_patch_file(
       }
 
       #if PORTMASTER_GLES2
-      if (stageDirectory != 'shared')
+      // Preload only the textures referenced by this stage's props. This avoids
+      // pulling unused Erect/cutscene art from the entire week library into RAM.
+      var stagePreloadStart:Float = haxe.Timer.stamp();
+      var stageEntry = funkin.data.stage.StageRegistry.instance.fetchEntry(chart.stage ?? Constants.DEFAULT_STAGE);
+      var stageData = stageEntry?._data;
+      if (stageData != null)
       {
-        var stageLibrary = LimeAssets.getLibrary(stageDirectory);
-        if (stageLibrary != null)
+        var stageAssetCount:Int = 0;
+        var warmedStageAssets:Array<String> = [];
+        for (prop in stageData.props)
         {
-          var stagePreloadStart:Float = haxe.Timer.stamp();
-          var stageImageAssets = stageLibrary.list(lime.utils.AssetType.IMAGE);
-          var stageImageCount:Int = 0;
-          for (asset in stageImageAssets)
+          if (prop.assetPath == null || prop.assetPath == '' || prop.assetPath.startsWith('#')) continue;
+          if (warmedStageAssets.contains(prop.assetPath)) continue;
+          warmedStageAssets.push(prop.assetPath);
+
+          var hasExplicitLibrary:Bool = prop.assetPath.indexOf(':') >= 0;
+          var assetLibrary:String = hasExplicitLibrary ? Paths.getLibrary(prop.assetPath) : stageDirectory;
+          var assetPath:String = Paths.stripLibrary(prop.assetPath);
+          if (prop.animType == 'animateatlas')
           {
-            var assetPath = '${stageDirectory}:${asset}';
-            funkin.FunkinMemory.cacheTexture(assetPath);
-            // FlxAnimate reads its sprite-map through OpenFL's BitmapData cache.
-            if (assetPath.endsWith('spritemap1.png')) OpenFLAssets.getBitmapData(assetPath, true);
-            stageImageCount++;
+            var atlasPath = Paths.animateAtlas(assetPath, assetLibrary);
+            var animationJson = '\${atlasPath}/Animation.json';
+            var spriteMapJson = '\${atlasPath}/spritemap1.json';
+            var spriteMapPng = '\${atlasPath}/spritemap1.png';
+            if (OpenFLAssets.exists(animationJson)) OpenFLAssets.getText(animationJson);
+            if (OpenFLAssets.exists(spriteMapJson)) OpenFLAssets.getText(spriteMapJson);
+            if (OpenFLAssets.exists(spriteMapPng))
+            {
+              var stageAtlasBitmap = OpenFLAssets.getBitmapData(spriteMapPng, true);
+              if (stageAtlasBitmap != null && FlxG.stage != null && FlxG.stage.context3D != null)
+              {
+                stageAtlasBitmap.getTexture(FlxG.stage.context3D);
+              }
+            }
           }
-          trace('[PortMaster][Preload] cached ${stageImageCount} images from ${stageDirectory} in ${Math.round((haxe.Timer.stamp() - stagePreloadStart) * 1000)}ms');
+          else
+          {
+            var imageKey = hasExplicitLibrary ? Paths.image(assetPath, assetLibrary) : Paths.image(assetPath);
+            funkin.FunkinMemory.cacheTexture(imageKey);
+          }
+          stageAssetCount++;
         }
-        else
-        {
-          trace('[PortMaster][Preload] stage library unavailable: ${stageDirectory}');
-        }
+        trace('[PortMaster][Preload] warmed \${stageAssetCount} stage props from \${stageDirectory} in \${Math.round((haxe.Timer.stamp() - stagePreloadStart) * 1000)}ms');
+      }
+      else
+      {
+        trace('[PortMaster][Preload] stage data unavailable: \${chart.stage}');
       }
       #end
     }
@@ -1443,7 +1469,7 @@ portmaster_patch_file(
     this.active = noteStyle.isNoteAnimated();""",
     """    noteStyle.buildNoteSprite(this);
     #if PORTMASTER_SQUARE_VIEW
-    this.scale.set(this.scale.x * 1.35, this.scale.y * 1.35);
+    this.scale.set(this.scale.x * 1.5, this.scale.y * 1.5);
     this.updateHitbox();
     #end
 
@@ -1458,7 +1484,7 @@ portmaster_patch_file(
     """    zoom = 1.0;
     zoom *= noteStyle.fetchHoldNoteScale();
     #if PORTMASTER_SQUARE_VIEW
-    zoom *= 1.35;
+    zoom *= 1.5;
     #end""",
     "square sustain note size"
 )
@@ -1921,22 +1947,42 @@ portmaster_patch_file(
               var assetKey:String = entry.path;
               if (assetKey == null || assetKey == '' || warmedCharacterAssets.contains(assetKey)) continue;
               warmedCharacterAssets.push(assetKey);
-              var assetLibrary = Paths.getLibrary(assetKey);
+              var hasExplicitLibrary:Bool = assetKey.indexOf(':') >= 0;
+              var assetLibrary:Null<String> = hasExplicitLibrary ? Paths.getLibrary(assetKey) : null;
               var assetPath = Paths.stripLibrary(assetKey);
               if (entry.renderType == 'animateatlas')
               {
-                var atlasPath = Paths.animateAtlas(assetPath, assetLibrary);
+                var atlasPath:String = '';
+                if (hasExplicitLibrary)
+                {
+                  atlasPath = Paths.animateAtlas(assetPath, assetLibrary);
+                }
+                else
+                {
+                  var stageAtlasPath = Paths.animateAtlas(assetPath, stageDirectory);
+                  var sharedAtlasPath = Paths.animateAtlas(assetPath, 'shared');
+                  if (OpenFLAssets.exists('\\${stageAtlasPath}/Animation.json')) atlasPath = stageAtlasPath;
+                  else if (OpenFLAssets.exists('\\${sharedAtlasPath}/Animation.json')) atlasPath = sharedAtlasPath;
+                  else atlasPath = Paths.animateAtlas(assetPath);
+                }
                 var animationJson = '\${atlasPath}/Animation.json';
                 var spriteMapJson = '\${atlasPath}/spritemap1.json';
                 var spriteMapPng = '\${atlasPath}/spritemap1.png';
                 if (OpenFLAssets.exists(animationJson)) OpenFLAssets.getText(animationJson);
                 if (OpenFLAssets.exists(spriteMapJson)) OpenFLAssets.getText(spriteMapJson);
-                if (OpenFLAssets.exists(spriteMapPng)) OpenFLAssets.getBitmapData(spriteMapPng, true);
+                if (OpenFLAssets.exists(spriteMapPng))
+                {
+                  var characterAtlasBitmap = OpenFLAssets.getBitmapData(spriteMapPng, true);
+                  if (characterAtlasBitmap != null && FlxG.stage != null && FlxG.stage.context3D != null)
+                  {
+                    characterAtlasBitmap.getTexture(FlxG.stage.context3D);
+                  }
+                }
                 trace('[PortMaster][Preload] warmed character atlas \${spriteMapPng}');
               }
               else
               {
-                var imageKey = Paths.image(assetPath, assetLibrary);
+                var imageKey = hasExplicitLibrary ? Paths.image(assetPath, assetLibrary) : Paths.image(assetPath);
                 funkin.FunkinMemory.cacheTexture(imageKey);
                 trace('[PortMaster][Preload] warmed character texture \${imageKey}');
               }
@@ -2038,3 +2084,133 @@ portmaster_patch_file(
   }""",
     "guarantee finite splash cleanup"
 )
+
+
+# Keep camera zoom events and beat bops from exceeding the requested 1.30x
+# stage zoom on square screens. This is a final cap, not an extra multiplier.
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """      var zoomPlusBop = currentCameraZoom * cameraBopMultiplier;
+      if (!debugUnbindCameraZoom) FlxG.camera.zoom = zoomPlusBop;""",
+    """      var zoomPlusBop = currentCameraZoom * cameraBopMultiplier;
+      #if PORTMASTER_SQUARE_VIEW
+      zoomPlusBop = Math.min(zoomPlusBop, stageZoom * 1.30);
+      #end
+      if (!debugUnbindCameraZoom) FlxG.camera.zoom = zoomPlusBop;""",
+    "cap final square camera zoom at 1.30x"
+)
+
+# Apply the physical X/Y correction to note actions only. UI navigation and
+# ACCEPT/BACK intentionally retain their existing mapping.
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    """      case Control.NOTE_UP:
+        [DPAD_UP, Y, LEFT_STICK_DIGITAL_UP, RIGHT_STICK_DIGITAL_UP];""",
+    """      case Control.NOTE_UP:
+        #if PORTMASTER_GLES2
+        [DPAD_UP, X, LEFT_STICK_DIGITAL_UP, RIGHT_STICK_DIGITAL_UP];
+        #else
+        [DPAD_UP, Y, LEFT_STICK_DIGITAL_UP, RIGHT_STICK_DIGITAL_UP];
+        #end""",
+    "PortMaster gameplay NOTE_UP physical X/Y mapping"
+)
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    """      case Control.NOTE_LEFT:
+        [DPAD_LEFT, X, LEFT_STICK_DIGITAL_LEFT, RIGHT_STICK_DIGITAL_LEFT];""",
+    """      case Control.NOTE_LEFT:
+        #if PORTMASTER_GLES2
+        [DPAD_LEFT, Y, LEFT_STICK_DIGITAL_LEFT, RIGHT_STICK_DIGITAL_LEFT];
+        #else
+        [DPAD_LEFT, X, LEFT_STICK_DIGITAL_LEFT, RIGHT_STICK_DIGITAL_LEFT];
+        #end""",
+    "PortMaster gameplay NOTE_LEFT physical X/Y mapping"
+)
+
+# Migrate old default gamepad note bindings once, without touching custom binds.
+portmaster_patch_file(
+    "source/funkin/save/Save.hx",
+    "import flixel.util.FlxSave;",
+    "import flixel.util.FlxSave;\n#if PORTMASTER_GLES2\nimport flixel.input.gamepad.FlxGamepadInputID;\n#end",
+    "PortMaster gamepad migration import"
+)
+portmaster_patch_file(
+    "source/funkin/save/Save.hx",
+    """        enabledDiscordRPC: true,
+        screenshot: {""",
+    """        enabledDiscordRPC: true,
+        #if PORTMASTER_GLES2
+        portMasterNoteBindingsMigrated: false,
+        #end
+        screenshot: {""",
+    "PortMaster note binding migration default flag"
+)
+portmaster_patch_file(
+    "source/funkin/save/Save.hx",
+    """  var controls:
+    {
+      var p1:PlayerControlData;""",
+    """  #if PORTMASTER_GLES2
+  var ?portMasterNoteBindingsMigrated:Bool;
+  #end
+
+  var controls:
+    {
+      var p1:PlayerControlData;""",
+    "PortMaster note binding migration save field"
+)
+portmaster_patch_file(
+    "source/funkin/save/Save.hx",
+    """      case Gamepad(_):
+        return (playerId == 0) ? data?.options?.controls?.p1.gamepad : data?.options?.controls?.p2.gamepad;""",
+    """      case Gamepad(_):
+        #if PORTMASTER_GLES2
+        migratePortMasterNoteBindings();
+        #end
+        return (playerId == 0) ? data?.options?.controls?.p1.gamepad : data?.options?.controls?.p2.gamepad;""",
+    "run one-time gamepad note migration"
+)
+portmaster_patch_file(
+    "source/funkin/save/Save.hx",
+    """  public function hasControls(playerId:Int, inputType:Device):Bool
+  {""",
+    """  #if PORTMASTER_GLES2
+  function migratePortMasterNoteBindings():Void
+  {
+    if (data.options.portMasterNoteBindingsMigrated == true) return;
+
+    var matchesDefault = function(actual:Null<Array<Int>>, expected:Array<Int>):Bool
+    {
+      if (actual == null || actual.length != expected.length) return false;
+      for (i in 0...expected.length) if (actual[i] != expected[i]) return false;
+      return true;
+    };
+
+    var migratePlayer = function(saved:SaveControlsData):Void
+    {
+      if (saved == null) return;
+      var defaultUp:Array<Int> = cast [FlxGamepadInputID.DPAD_UP, FlxGamepadInputID.Y,
+        FlxGamepadInputID.LEFT_STICK_DIGITAL_UP, FlxGamepadInputID.RIGHT_STICK_DIGITAL_UP];
+      var defaultLeft:Array<Int> = cast [FlxGamepadInputID.DPAD_LEFT, FlxGamepadInputID.X,
+        FlxGamepadInputID.LEFT_STICK_DIGITAL_LEFT, FlxGamepadInputID.RIGHT_STICK_DIGITAL_LEFT];
+      if (matchesDefault(saved.NOTE_UP, defaultUp) && matchesDefault(saved.NOTE_LEFT, defaultLeft))
+      {
+        saved.NOTE_UP = cast [FlxGamepadInputID.DPAD_UP, FlxGamepadInputID.X,
+          FlxGamepadInputID.LEFT_STICK_DIGITAL_UP, FlxGamepadInputID.RIGHT_STICK_DIGITAL_UP];
+        saved.NOTE_LEFT = cast [FlxGamepadInputID.DPAD_LEFT, FlxGamepadInputID.Y,
+          FlxGamepadInputID.LEFT_STICK_DIGITAL_LEFT, FlxGamepadInputID.RIGHT_STICK_DIGITAL_LEFT];
+      }
+    };
+
+    migratePlayer(data.options.controls.p1.gamepad);
+    migratePlayer(data.options.controls.p2.gamepad);
+    data.options.portMasterNoteBindingsMigrated = true;
+    Save.system.flush();
+  }
+  #end
+
+  public function hasControls(playerId:Int, inputType:Device):Bool
+  {""",
+    "preserve custom binds during one-time migration"
+)
+
