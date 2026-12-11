@@ -154,7 +154,12 @@ jobs:
           matches = [d for d in deps if d.get("name") == "hxcpp"]
           assert len(matches) == 1, f"Expected one hxcpp entry, found {len(matches)}"
           assert matches[0].get("ref") == "0376e9b19af9a4d91f9d9afc131a358467856a10"
-          data["dependencies"] = [d for d in deps if d.get("name") != "hxcpp"]
+          video_matches = [d for d in deps if d.get("name") == "hxvlc"]
+          assert len(video_matches) == 1, f"Expected one hxvlc entry, found {len(video_matches)}"
+          # Stable PortMaster build defines NO_FEATURE_VIDEO_PLAYBACK; hxvlc
+          # pulls a 225MB VLC package that cannot be used by this build.
+          skipped = {"hxcpp", "hxvlc"}
+          data["dependencies"] = [d for d in deps if d.get("name") not in skipped]
           path.write_text(json.dumps(data, indent=2) + "\n")
           PY
 
