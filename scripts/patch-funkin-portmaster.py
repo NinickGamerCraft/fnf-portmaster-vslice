@@ -2026,8 +2026,10 @@ portmaster_patch_file(
     FlxG.state.persistentUpdate = false;""",
     """    super.create();
 
+    #if FEATURE_TOUCH_CONTROLS
     #if PORTMASTER_SQUARE_VIEW
     capsuleHitbox.y += getPortMasterSquareYOffset();
+    #end
     #end
 
     FlxG.state.persistentUpdate = false;""",
