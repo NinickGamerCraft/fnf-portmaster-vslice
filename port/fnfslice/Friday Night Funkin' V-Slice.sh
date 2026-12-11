@@ -15,10 +15,25 @@ source "$controlfolder/control.txt"
 [ -f "${controlfolder}/mod_${CFW_NAME}.txt" ] && source "${controlfolder}/mod_${CFW_NAME}.txt"
 get_controls
 
+# GO-Super reports its A/B face buttons opposite to the physical labels used
+# by FNF. Normalize only this exact controller GUID so menus keep A=confirm
+# and B=back; the Haxe note-lane migration performs the requested note-only swap.
+GO_SUPER_GUID="190000004b4800000011000000010000"
+if printf '%s\n' "$sdl_controllerconfig" | grep -q "^$GO_SUPER_GUID,"; then
+  sdl_controllerconfig="$(printf '%s\n' "$sdl_controllerconfig" | sed \
+    -e "/^$GO_SUPER_GUID,/s/,a:b1,/,a:__FNF_AB_SWAP__,/" \
+    -e "/^$GO_SUPER_GUID,/s/,b:b0,/,b:b1,/" \
+    -e "/^$GO_SUPER_GUID,/s/,a:__FNF_AB_SWAP__,/,a:b0,/")"
+fi
+
 GAMEDIR="/$directory/ports/fnfslice"
 GAME_DIR="$GAMEDIR"
 CONFDIR="$GAME_DIR/conf"
 mkdir -p "$CONFDIR" "$GAME_DIR/mods"
+
+if printf '%s\n' "$sdl_controllerconfig" | grep -q "^$GO_SUPER_GUID,"; then
+  echo "[FNF][Input] normalized GO-Super A/B mapping for stock menu controls." >> "$CONFDIR/fnf-runtime.log"
+fi
 
 if [ ! -d "$GAME_DIR/assets" ]; then
   echo "Missing official FNF assets. Copy the 0.8.6 Linux assets folder into:"
