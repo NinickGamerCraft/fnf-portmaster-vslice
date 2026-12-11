@@ -1529,6 +1529,121 @@ for original, replacement, label in (
 ):
     portmaster_patch_file("source/funkin/ui/freeplay/FreeplayState.hx", original, replacement, label)
 
+# Complete the Freeplay square layout: song rows, difficulty labels, headers,
+# album art, and transitions must all move with the added vertical canvas area.
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/SongMenuItem.hx",
+    """  public function intendedY(index:Float):Float
+  {
+    return (index * ((capsule.height * realScaled) + 10)) + 120;
+  }""",
+    """  public function intendedY(index:Float):Float
+  {
+    #if PORTMASTER_SQUARE_VIEW
+    var portmasterYOffset:Float = (FlxG.height - FlxG.initialHeight) * 0.5;
+    #else
+    var portmasterYOffset:Float = 0;
+    #end
+    return (index * ((capsule.height * realScaled) + 10)) + 120 + portmasterYOffset;
+  }""",
+    "center Freeplay song capsule rows"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    "        diff.y = 80;",
+    "        diff.y = 80 + getPortMasterSquareYOffset();",
+    "center Freeplay difficulty labels"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    "        difficultyDots.group.members[i].y = DEFAULT_DOTS_GROUP_POS[1] + distance * curRow;",
+    "        difficultyDots.group.members[i].y = DEFAULT_DOTS_GROUP_POS[1] + getPortMasterSquareYOffset() + distance * curRow;",
+    "center Freeplay difficulty dots"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    "    var topLeftCornerText:FlxText = new FlxText(Math.max(FullScreenScaleMode.gameNotchSize.x, 8), 8, 0, 'FREEPLAY', 48);",
+    "    var topLeftCornerText:FlxText = new FlxText(Math.max(FullScreenScaleMode.gameNotchSize.x, 8), 8 + getPortMasterSquareYOffset(), 0, 'FREEPLAY', 48);",
+    "center Freeplay title header"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    "    freeplayTxtBg.x = topLeftCornerText.x - 8;",
+    "    freeplayTxtBg.x = topLeftCornerText.x - 8;\\n    freeplayTxtBg.y = topLeftCornerText.y - 8;",
+    "align Freeplay title background"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    "    freeplayArrow = new FlxText(Math.max(FullScreenScaleMode.gameNotchSize.x, 8), 8, 0, '<---', 48);",
+    "    freeplayArrow = new FlxText(Math.max(FullScreenScaleMode.gameNotchSize.x, 8), 8 + getPortMasterSquareYOffset(), 0, '<---', 48);",
+    "center Freeplay header arrow"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    "    var fnfHighscoreSpr:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 420), 70);",
+    "    var fnfHighscoreSpr:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 420), 70 + getPortMasterSquareYOffset());",
+    "center Freeplay high score graphic"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    "    var clearBoxSprite:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 115), 65).loadGraphic(Paths.image('freeplay/clearBox'));",
+    "    var clearBoxSprite:FlxSprite = new FlxSprite(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 115), 65 + getPortMasterSquareYOffset()).loadGraphic(Paths.image('freeplay/clearBox'));",
+    "center Freeplay clear box"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/AlbumRoll.hx",
+    "import funkin.graphics.FunkinSprite;",
+    "import flixel.FlxG;\\nimport funkin.graphics.FunkinSprite;",
+    "import FlxG for square AlbumRoll placement"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/AlbumRoll.hx",
+    """  public function new()
+  {
+    super();
+
+    newAlbumArt = FunkinSprite.createTextureAtlas((FlxG.width + -360) - FullScreenScaleMode.gameNotchSize.x, 220, "freeplay/albumRoll/freeplayAlbum");""",
+    """  inline function getPortMasterSquareYOffset():Float
+  {
+    #if PORTMASTER_SQUARE_VIEW
+    return (FlxG.height - FlxG.initialHeight) * 0.5;
+    #else
+    return 0;
+    #end
+  }
+
+  public function new()
+  {
+    super();
+
+    newAlbumArt = FunkinSprite.createTextureAtlas((FlxG.width + -360) - FullScreenScaleMode.gameNotchSize.x, 220 + getPortMasterSquareYOffset(), "freeplay/albumRoll/freeplayAlbum");""",
+    "center Freeplay album art"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/AlbumRoll.hx",
+    "    difficultyStars = new DifficultyStars((FlxG.width - 330) - FullScreenScaleMode.gameNotchSize.x, 209);",
+    "    difficultyStars = new DifficultyStars((FlxG.width - 330) - FullScreenScaleMode.gameNotchSize.x, 209 + getPortMasterSquareYOffset());",
+    "center Freeplay album difficulty stars"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/AlbumRoll.hx",
+    "    albumTitle = FunkinSprite.createSparrow((FlxG.width - 355) - FullScreenScaleMode.gameNotchSize.x, 500, assetKey);",
+    "    albumTitle = FunkinSprite.createSparrow((FlxG.width - 355) - FullScreenScaleMode.gameNotchSize.x, 500 + getPortMasterSquareYOffset(), assetKey);",
+    "center Freeplay album title"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    "    var transitionGradient:FlxSprite = new FlxSprite(0, 720).loadGraphic(Paths.image('freeplay/transitionGradient'));",
+    "    var transitionGradient:FlxSprite = new FlxSprite(0, 720 + (FlxG.height - FlxG.initialHeight)).loadGraphic(Paths.image('freeplay/transitionGradient'));",
+    "square Freeplay transition gradient"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    "    var transitionGradient = new FlxSprite(0, 720).loadGraphic(Paths.image('freeplay/transitionGradient'));",
+    "    var transitionGradient = new FlxSprite(0, 720 + (FlxG.height - FlxG.initialHeight)).loadGraphic(Paths.image('freeplay/transitionGradient'));",
+    "square Freeplay transition gradient alternate"
+)
+
 # Story header labels follow the same centered content band.
 portmaster_patch_file(
     "source/funkin/ui/story/StoryMenuState.hx",
@@ -1919,6 +2034,8 @@ portmaster_patch_file(
     );
     if (chart == null) return;
 
+    // Resolve unqualified Paths.image/Paths.sound calls against this song's stage library.
+    Paths.setCurrentLevel(stageDirectory);
     var preloadStart:Float = haxe.Timer.stamp();
     var warmedCharacterAssets:Array<String> = [];
 
