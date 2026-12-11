@@ -2076,6 +2076,11 @@ portmaster_patch_file(
     }
     #end
 
+    #if PORTMASTER_GLES2
+    // Decode the default pause track during loading rather than on the first pause.
+    funkin.FunkinMemory.cacheSound(Paths.music('breakfast/breakfast'));
+    #end
+
     // Stop the instrumental.""",
     """  function onLoad():Void
   {
@@ -2093,6 +2098,11 @@ portmaster_patch_file(
         funkin.FunkinMemory.cacheNoteStyle(style);
       }
     }
+    #end
+
+    #if PORTMASTER_GLES2
+    // Decode the default pause track during loading rather than on the first pause.
+    funkin.FunkinMemory.cacheSound(Paths.music('breakfast/breakfast'));
     #end
 
     #if PORTMASTER_GLES2
