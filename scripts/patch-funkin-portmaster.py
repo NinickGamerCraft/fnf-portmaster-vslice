@@ -1687,7 +1687,7 @@ portmaster_patch_file(
     "square preferences list position"
 )
 
-# Low-overhead frame hitch telemetry for the runtime log.
+# Throttled hitch telemetry across gameplay and the slowest menus.
 portmaster_patch_file(
     "source/funkin/play/PlayState.hx",
     """  override public function update(elapsed:Float):Void
@@ -1696,14 +1696,109 @@ portmaster_patch_file(
     """  override public function update(elapsed:Float):Void
   {
     #if PORTMASTER_GLES2
-    if (elapsed >= 0.080)
-    {
-      Sys.println('[PortMaster][Frame] slow frame ${Math.round(elapsed * 1000)}ms | ' + (currentSong == null ? 'unknown' : currentSong.id));
-    }
+    if (subState == null) funkin.util.PortMasterPerf.logSlowFrame('gameplay', elapsed, currentSong == null ? 'unknown' : currentSong.id);
     #end
 
     if (criticalFailure) return;""",
-    "log severe gameplay frame hitches"
+    "log throttled gameplay frame hitches"
+)
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """  override function update(elapsed:Float):Void
+  {
+    maskShaderDifficulty.swagSprX = difficulty.x;""",
+    """  override function update(elapsed:Float):Void
+  {
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterPerf.logSlowFrame('results', elapsed);
+    #end
+    maskShaderDifficulty.swagSprX = difficulty.x;""",
+    "log throttled results frame hitches"
+)
+portmaster_patch_file(
+    "source/funkin/play/PauseSubState.hx",
+    """  override public function update(elapsed:Float):Void
+  {
+    super.update(elapsed);""",
+    """  override public function update(elapsed:Float):Void
+  {
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterPerf.logSlowFrame('pause', elapsed);
+    #end
+    super.update(elapsed);""",
+    "log throttled pause frame hitches"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    """  override function update(elapsed:Float):Void
+  {
+    super.update(elapsed);""",
+    """  override function update(elapsed:Float):Void
+  {
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterPerf.logSlowFrame('freeplay', elapsed);
+    #end
+    super.update(elapsed);""",
+    "log throttled Freeplay frame hitches"
+)
+portmaster_patch_file(
+    "source/funkin/ui/story/StoryMenuState.hx",
+    """  override function update(elapsed:Float):Void
+  {
+    Conductor.instance.update();""",
+    """  override function update(elapsed:Float):Void
+  {
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterPerf.logSlowFrame('story', elapsed);
+    #end
+    Conductor.instance.update();""",
+    "log throttled Story Mode frame hitches"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    var res:ResultState = new ResultState({""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Results] opening results substate');
+    #end
+    var res:ResultState = new ResultState({""",
+    "log Results transition start"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    openSubState(res);
+  }""",
+    """    openSubState(res);
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Results] results substate opened');
+    #end
+  }""",
+    "log Results transition completion"
+)
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """  public function new(params:ResultsStateParams)
+  {
+    super();""",
+    """  public function new(params:ResultsStateParams)
+  {
+    super();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Results] constructor');
+    #end""",
+    "log Results constructor"
+)
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """  override function create():Void
+  {
+    if (FlxG.sound.music != null) FlxG.sound.music.stop();""",
+    """  override function create():Void
+  {
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Results] create begin');
+    #end
+    if (FlxG.sound.music != null) FlxG.sound.music.stop();""",
+    "log Results create"
 )
 
 # FNF-style exit confirmation dialog; the default selection is NO.
@@ -2498,6 +2593,34 @@ portmaster_patch_file(
     "align note splash scale with receptors"
 )
 
+
+# Throttled frame telemetry for gameplay and menu/state transitions.
+perf_helper = root / "source/funkin/util/PortMasterPerf.hx"
+perf_helper.parent.mkdir(parents=True, exist_ok=True)
+perf_helper.write_text("""package funkin.util;
+
+class PortMasterPerf
+{
+  #if PORTMASTER_GLES2
+  static var lastLogByScene:Map<String, Float> = new Map<String, Float>();
+  #end
+
+  public static function logSlowFrame(scene:String, elapsed:Float, ?detail:String):Void
+  {
+    #if PORTMASTER_GLES2
+    if (elapsed < 0.080) return;
+
+    var now:Float = haxe.Timer.stamp();
+    var previous:Null<Float> = lastLogByScene.get(scene);
+    if (previous != null && now - previous < 0.5) return;
+
+    lastLogByScene.set(scene, now);
+    var suffix:String = (detail == null || detail == '') ? '' : ' | ' + detail;
+    Sys.println('[PortMaster][Frame] ' + scene + ' slow frame ' + Math.round(elapsed * 1000) + 'ms' + suffix);
+    #end
+  }
+}
+""")
 
 # R36T Max RGB feedback: use exact RGB through Lime when the controller supports
 # SDL GameControllerSetLED, and named mcu_led presets as a safe hardware fallback.
