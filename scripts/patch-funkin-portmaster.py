@@ -983,9 +983,11 @@ source = patch_once(source, """  static function quitToMenu(state:PauseSubState)
   {""", """  #if PORTMASTER_GLES2
   static function quitGame(state:PauseSubState):Void
   {
-    state.allowInput = false;
-    Sys.println('[PortMaster][Pause] quitGame');
-    Sys.exit(0);
+    Sys.println('[PortMaster][Pause] open FNF quit confirmation');
+    if (!funkin.ui.PortMasterExitSubState.isOpen)
+    {
+      state.openSubState(new funkin.ui.PortMasterExitSubState());
+    }
   }
   #end
 
@@ -1448,7 +1450,7 @@ portmaster_patch_file(
 
     var portmasterHudScale:Float = 1.0;
     #if PORTMASTER_SQUARE_VIEW
-    portmasterHudScale = 1.25;
+    portmasterHudScale = 1.40;
     healthBarBG.scale.set(portmasterHudScale, portmasterHudScale);
     healthBarBG.updateHitbox();
     healthBar.scale.set(portmasterHudScale, portmasterHudScale);
@@ -1480,7 +1482,7 @@ portmaster_patch_file(
       iconP2.y = healthBar.y - (iconP2.height / 2);""",
     """      iconP2 = new HealthIcon('dad', 1);
       #if PORTMASTER_SQUARE_VIEW
-      iconP2.scale.set(1.15, 1.15);
+      iconP2.scale.set(1.25, 1.25);
       iconP2.updateHitbox();
       #end
       iconP2.y = healthBar.y - (iconP2.height / 2);""",
@@ -1492,7 +1494,7 @@ portmaster_patch_file(
       iconP1.y = healthBar.y - (iconP1.height / 2);""",
     """      iconP1 = new HealthIcon('bf', 0);
       #if PORTMASTER_SQUARE_VIEW
-      iconP1.scale.set(1.15, 1.15);
+      iconP1.scale.set(1.25, 1.25);
       iconP1.updateHitbox();
       #end
       iconP1.y = healthBar.y - (iconP1.height / 2);""",
@@ -3248,6 +3250,16 @@ portmaster_patch_file(
 
     if (portmasterHoldCoverActive && !isEnding && exists)
     {
+      // The cover must never outlive its pooled sustain note. This also handles
+      // early releases and missed holds when an atlas omits its end animation.
+      if (holdNote == null || !holdNote.exists || !holdNote.alive || holdNote.missedNote
+        || (holdNote.hitNote && holdNote.sustainLength <= 0))
+      {
+        portmasterHoldCoverActive = false;
+        this.kill();
+        return;
+      }
+
       portmasterHoldCoverElapsed += elapsed;
       if (portmasterHoldCoverElapsed >= portmasterHoldCoverLifetime)
       {
