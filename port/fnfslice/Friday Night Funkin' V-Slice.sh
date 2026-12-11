@@ -36,21 +36,17 @@ export XDG_DATA_HOME="$CONFDIR"
 export XDG_CONFIG_HOME="$CONFDIR"
 export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
 
-# The R36T Max exposes its joystick RGB controller through ArkOS4Clone's
-# mcu_led utility. Keep this optional so the port still works on other systems.
+# R36T Max ArkOS4Clone exposes the joystick RGB ring through mcu_led.
+# The utility accepts named Breathing_* modes; "Flow" and "OFF" are invalid.
 MCU_LED_BIN="$(command -v mcu_led 2>/dev/null || true)"
 if [ -z "$MCU_LED_BIN" ] && [ -x "/usr/local/bin/mcu_led" ]; then
   MCU_LED_BIN="/usr/local/bin/mcu_led"
 fi
 
 if [ -n "$MCU_LED_BIN" ]; then
-  "$MCU_LED_BIN" Flow >/dev/null 2>&1 || true
-  fnf_stop_rgb_led() {
-    "$MCU_LED_BIN" OFF >/dev/null 2>&1 || true
-  }
-  trap fnf_stop_rgb_led EXIT
-  trap 'exit 130' INT
-  trap 'exit 143' TERM
+  if ! "$MCU_LED_BIN" Breathing_Cyan >/dev/null 2>&1; then
+    echo "[FNF] Could not set R36T Max RGB mode to Breathing_Cyan."
+  fi
 else
   echo "[FNF] RGB controller utility not found; leaving system LED mode unchanged."
 fi
