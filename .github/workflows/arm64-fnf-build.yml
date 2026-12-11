@@ -80,8 +80,7 @@ jobs:
           path: portmaster
           persist-credentials: false
 
-# Square displays use a square logical UI canvas and a separately zoomed stage camera.
-# HUD/menu cameras reflow on that canvas; the stage camera preserves the original 16:9 vertical world view.
+# Square displays use a square logical canvas. The stage camera retains native zoom and shows more vertical scene area.
       - name: Apply safe PortMaster runtime defaults
         working-directory: upstream
         run: |
@@ -401,7 +400,7 @@ jobs:
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
           echo "runtime_tweaks=async song/stage loading; debug/editor/Newgrounds/desktop-only features disabled; mods retained" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
-          echo "display_mode=native fullscreen; square logical canvas; stage camera crops the original 16:9 world view" \
+          echo "display_mode=native fullscreen; square logical canvas; native stage zoom with additional vertical scene area" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
           echo "camera_optimization=lazy blend render targets; allocate only for shader fallback blend modes" \
             >> "$PKG/PORTMASTER_BUILD_INFO.txt"
@@ -485,17 +484,14 @@ jobs:
           chmod +x "$PKG/run_fnf.sh" "$PKG/Funkin" "$PKG/ld-aarch64.so" "$PKG/glibc/ld-linux-aarch64.so.1"
           sh -n "$PKG/run_fnf.sh"
           du -sh "$PKG"
-          tar -C "$RUNNER_TEMP/pkg" -czf fnf-0.8.6-linux-arm64-bundled.tar.gz fnf
-          ls -la fnf-0.8.6-linux-arm64-bundled.tar.gz
-
           # Assemble a local PortMaster package. Official game assets stay user-supplied.
           PORT="$RUNNER_TEMP/pkg/port/fnfslice"
-          mkdir -p "$PORT/fnfslice"
-          cp -a "$PKG/." "$PORT/fnfslice/"
+          mkdir -p "$PORT"
+          cp -a "$PKG/." "$PORT/"
           cp -a "$GITHUB_WORKSPACE/portmaster/port/fnfslice/." "$PORT/"
           chmod +x "$PORT/Friday Night Funkin' V-Slice.sh"
           bash -n "$PORT/Friday Night Funkin' V-Slice.sh"
-          test -f "$PORT/fnfslice/Funkin"
+          test -f "$PORT/Funkin"
           (cd "$PORT" && zip -qr "$GITHUB_WORKSPACE/fnfslice.zip" .)
           ls -lh "$GITHUB_WORKSPACE/fnfslice.zip"
 
@@ -503,9 +499,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fnf-0.8.6-linux-arm64-bundled
-          path: |
-            fnf-0.8.6-linux-arm64-bundled.tar.gz
-            fnfslice.zip
+          path: fnfslice.zip
           if-no-files-found: error
           retention-days: 7
 
