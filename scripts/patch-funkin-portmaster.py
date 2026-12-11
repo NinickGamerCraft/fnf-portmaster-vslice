@@ -965,6 +965,9 @@ portmaster_patch_file(
     "source/funkin/play/PlayState.hx",
     """    playerStrumline.y = Preferences.downscroll ? FlxG.height - playerStrumline.height - Constants.STRUMLINE_Y_OFFSET - noteStyle.getStrumlineOffsets()[1] : Constants.STRUMLINE_Y_OFFSET;
 
+    playerStrumline.zIndex = 1001;""",
+    """    playerStrumline.y = Preferences.downscroll ? FlxG.height - playerStrumline.height - Constants.STRUMLINE_Y_OFFSET - noteStyle.getStrumlineOffsets()[1] : Constants.STRUMLINE_Y_OFFSET;
+
     #if PORTMASTER_SQUARE_VIEW
     playerStrumline.strumlineScale.set(1.4, 1.4);
     playerStrumline.setNoteSpacing(0.95);
@@ -982,6 +985,9 @@ portmaster_patch_file(
 )
 portmaster_patch_file(
     "source/funkin/play/PlayState.hx",
+    """    opponentStrumline.y = Preferences.downscroll ? FlxG.height - opponentStrumline.height - Constants.STRUMLINE_Y_OFFSET - noteStyle.getStrumlineOffsets()[1] : Constants.STRUMLINE_Y_OFFSET;
+
+    opponentStrumline.zIndex = 1000;""",
     """    opponentStrumline.y = Preferences.downscroll ? FlxG.height - opponentStrumline.height - Constants.STRUMLINE_Y_OFFSET - noteStyle.getStrumlineOffsets()[1] : Constants.STRUMLINE_Y_OFFSET;
 
     #if PORTMASTER_SQUARE_VIEW
@@ -1781,3 +1787,34 @@ portmaster_patch_file(
 )
 
 print("PortMaster refinements applied: selective stage prewarm, square HUD/lanes/menus, FPS option, hitch logs, and exit confirmation.")
+
+
+# Reflow remaining vertical menus into the centered square viewport.
+portmaster_patch_file(
+    "source/funkin/play/PauseSubState.hx",
+    "        var yPos:Float = 70 * entryIndex + 30;",
+    """        var yPos:Float = 70 * entryIndex + 30;
+        #if PORTMASTER_SQUARE_VIEW
+        yPos += (FlxG.height - FlxG.initialHeight) * 0.5;
+        #end""",
+    "square pause menu placement"
+)
+portmaster_patch_file(
+    "source/funkin/ui/options/ControlsMenu.hx",
+    "    var y = deviceList == null ? 30 : 120;",
+    """    var y:Float = deviceList == null ? 30 : 120;
+    #if PORTMASTER_SQUARE_VIEW
+    y += (FlxG.height - FlxG.initialHeight) * 0.5;
+    #end""",
+    "square controls menu placement"
+)
+portmaster_patch_file(
+    "source/funkin/ui/options/OptionsState.hx",
+    "    var item = items.createItem(0, 100 + items.length * 100, name, BOLD, callback);",
+    """    var itemY:Float = 100 + items.length * 100;
+    #if PORTMASTER_SQUARE_VIEW
+    itemY += (FlxG.height - FlxG.initialHeight) * 0.5;
+    #end
+    var item = items.createItem(0, itemY, name, BOLD, callback);""",
+    "square options root menu placement"
+)
