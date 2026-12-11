@@ -562,7 +562,104 @@ if source.count(title_logo_patch) != 1:
     raise SystemExit("Title artwork square-positioning patch verification failed.")
 title.write_text(source)
 
+
+# Reflow the menu content into the vertical center of square handheld displays.
+# Keep the artwork dimensions and original layout proportions; only translate
+# the existing 16:9 compositions into the additional vertical space.
+story = root / "source/funkin/ui/story/StoryMenuState.hx"
+if not story.is_file():
+    raise SystemExit(f"Pinned StoryMenuState.hx not found: {story}")
+source = story.read_text()
+story_create_anchor = "  override function create():Void\n  {\n    super.create();"
+story_create_patch = """  inline function getPortMasterSquareYOffset():Float
+  {
+    #if PORTMASTER_SQUARE_VIEW
+    return (FlxG.height - FlxG.initialHeight) * 0.5;
+    #else
+    return 0;
+    #end
+  }
+
+  override function create():Void
+  {
+    super.create();"""
+if story_create_patch not in source:
+    if source.count(story_create_anchor) != 1:
+        raise SystemExit("Unexpected StoryMenuState.hx: create anchor is not unique.")
+    source = source.replace(story_create_anchor, story_create_patch, 1)
+for original, replacement, label in (
+    ("new FunkinSprite(levelBackground.x, 0).makeSolidColor", "new FunkinSprite(levelBackground.x, getPortMasterSquareYOffset()).makeSolidColor", "story black background"),
+    ("tracklistText = new FlxText(0, levelBackground.x + levelBackground.height + 100, 0, 'Tracks', 32);",
+     "tracklistText = new FlxText(0, levelBackground.x + levelBackground.height + 100 + getPortMasterSquareYOffset(), 0, 'Tracks', 32);", "story track list"),
+    ("leftDifficultyArrow = new FlxSprite(FlxG.width - (useNotch ? (FullScreenScaleMode.gameNotchSize.x) + 410 : 410), 480);",
+     "leftDifficultyArrow = new FlxSprite(FlxG.width - (useNotch ? (FullScreenScaleMode.gameNotchSize.x) + 410 : 410), 480 + getPortMasterSquareYOffset());", "story difficulty arrows"),
+    ("levelBackground.y = 56;", "levelBackground.y = 56 + getPortMasterSquareYOffset();", "story background y"),
+    ("levelTitles.members[currentIndex].targetY = 480;", "levelTitles.members[currentIndex].targetY = 480 + getPortMasterSquareYOffset();", "story selected title"),
+    ("prop.x += (FullScreenScaleMode.gameCutoutSize.x / 4);",
+     "prop.x += (FullScreenScaleMode.gameCutoutSize.x / 4);\n      prop.y += getPortMasterSquareYOffset();", "story level props"),
+):
+    if replacement not in source:
+        count = source.count(original)
+        expected = 2 if label == "story background y" else 1
+        if count != expected:
+            raise SystemExit(f"Unexpected StoryMenuState.hx ({label}): expected {expected} anchors, found {count}")
+        source = source.replace(original, replacement)
+if source.count("levelBackground.y = 56 + getPortMasterSquareYOffset();") != 2:
+    raise SystemExit("Story background square-offset verification failed.")
+if source.count("levelTitles.members[currentIndex].targetY = 480 + getPortMasterSquareYOffset();") != 1:
+    raise SystemExit("Story title square-offset verification failed.")
+story.write_text(source)
+
+# Freeplay's song capsules, difficulty selector and difficulty dots use fixed
+# 16:9 Y coordinates. Translate their groups together so hitboxes and animations
+# move with the visible UI rather than changing each sprite's scale.
+freeplay = root / "source/funkin/ui/freeplay/FreeplayState.hx"
+source = freeplay.read_text()
+freeplay_groups_anchor = """    grpCapsules = new SongItemGroup();
+    grpDifficulties = new FlxTypedSpriteGroup<DifficultySprite>(-300, 80);
+
+    difficultyDots = new FlxTypedSpriteGroup<DifficultyDot>(DEFAULT_DOTS_GROUP_POS[0], DEFAULT_DOTS_GROUP_POS[1]);"""
+freeplay_groups_patch = """    grpCapsules = new SongItemGroup();
+    grpDifficulties = new FlxTypedSpriteGroup<DifficultySprite>(-300, 80);
+
+    #if PORTMASTER_SQUARE_VIEW
+    final portmasterFreeplayYOffset:Float = (FlxG.height - FlxG.initialHeight) * 0.5;
+    grpCapsules.y += portmasterFreeplayYOffset;
+    grpDifficulties.y += portmasterFreeplayYOffset;
+    #end
+
+    difficultyDots = new FlxTypedSpriteGroup<DifficultyDot>(DEFAULT_DOTS_GROUP_POS[0], DEFAULT_DOTS_GROUP_POS[1]);
+    #if PORTMASTER_SQUARE_VIEW
+    difficultyDots.y += (FlxG.height - FlxG.initialHeight) * 0.5;
+    #end"""
+if freeplay_groups_patch not in source:
+    if source.count(freeplay_groups_anchor) != 1:
+        raise SystemExit("Unexpected FreeplayState.hx: menu group construction anchor is not unique.")
+    source = source.replace(freeplay_groups_anchor, freeplay_groups_patch, 1)
+if source.count(freeplay_groups_patch) != 1:
+    raise SystemExit("Freeplay group square-offset verification failed.")
+freeplay.write_text(source)
+
+# The Options Codex owns the whole page tree, so translating the codex moves
+# every category and option row while the background and bottom back button stay anchored.
+options = root / "source/funkin/ui/options/OptionsState.hx"
+source = options.read_text()
+options_codex_anchor = """    optionsCodex = new Codex<OptionsMenuPageName>(Options);
+    add(optionsCodex);"""
+options_codex_patch = """    optionsCodex = new Codex<OptionsMenuPageName>(Options);
+    #if PORTMASTER_SQUARE_VIEW
+    optionsCodex.y += (FlxG.height - FlxG.initialHeight) * 0.5;
+    #end
+    add(optionsCodex);"""
+if options_codex_patch not in source:
+    if source.count(options_codex_anchor) != 1:
+        raise SystemExit("Unexpected OptionsState.hx: Codex construction anchor is not unique.")
+    source = source.replace(options_codex_anchor, options_codex_patch, 1)
+if source.count(options_codex_patch) != 1:
+    raise SystemExit("Options Codex square-offset verification failed.")
+options.write_text(source)
+
 print("PortMaster runtime defaults and async preload safeguards applied.")
-print("Square displays: square logical UI canvas; stage camera zoom-crops the 16:9 world.")
+print("Square displays: square logical UI canvas; native stage zoom reveals additional vertical scene space.")
 print("Camera blend buffers are lazy; player note/hold/effect pools are prewarmed; note HSV shaders are lazy.")
-print("Title, main menu, options, Freeplay transitions, and results receive square-screen positioning.")
+print("Title, main menu, story, Freeplay, options, transitions, and results receive square-screen positioning.")
