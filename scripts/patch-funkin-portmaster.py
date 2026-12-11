@@ -758,6 +758,53 @@ source = patch_once(source, """    openSubState(gameOverSubState);
   function processSongEvents():Void""", "playstate game-over opened breadcrumb")
 playstate.write_text(source)
 
+
+# Record state teardown and menu-exit boundaries. This helps distinguish a
+# crash inside the transition callback from one during PlayState destruction.
+playstate = root / "source/funkin/play/PlayState.hx"
+source = playstate.read_text()
+source = patch_once(source, """  override public function destroy():Void
+  {
+    performCleanup();""", """  override public function destroy():Void
+  {
+    trace('[PortMaster][PlayState] destroy begin');
+    performCleanup();""", "playstate destroy breadcrumb")
+source = patch_once(source, """  override public function close():Void
+  {
+    criticalFailure = true; // Stop game updates.""", """  override public function close():Void
+  {
+    trace('[PortMaster][PlayState] close begin');
+    criticalFailure = true; // Stop game updates.""", "playstate close breadcrumb")
+source = patch_once(source, """  function performCleanup():Void
+  {
+    // If the camera is being tweened, stop it.""", """  function performCleanup():Void
+  {
+    trace('[PortMaster][PlayState] cleanup begin');
+    // If the camera is being tweened, stop it.""", "playstate cleanup begin breadcrumb")
+source = patch_once(source, """    // Clear the static reference to this state.
+    instance = null;
+  }""", """    // Clear the static reference to this state.
+    instance = null;
+    trace('[PortMaster][PlayState] cleanup end');
+  }""", "playstate cleanup end breadcrumb")
+playstate.write_text(source)
+
+pause = root / "source/funkin/play/PauseSubState.hx"
+source = pause.read_text()
+source = patch_once(source, """  static function quitToMenu(state:PauseSubState):Void
+  {
+    state.allowInput = false;""", """  static function quitToMenu(state:PauseSubState):Void
+  {
+    trace('[PortMaster][Pause] quitToMenu begin');
+    state.allowInput = false;""", "pause exit breadcrumb")
+source = patch_once(source, """  static function resume(state:PauseSubState):Void
+  {
+    // Resume a paused video if it exists.""", """  static function resume(state:PauseSubState):Void
+  {
+    trace('[PortMaster][Pause] resume');
+    // Resume a paused video if it exists.""", "pause resume breadcrumb")
+pause.write_text(source)
+
 print("PortMaster runtime defaults and async preload safeguards applied.")
 print("Square displays: square logical UI canvas; native stage zoom reveals additional vertical scene space.")
 print("Camera blend buffers are lazy; player note/hold/effect pools are prewarmed; note HSV shaders are lazy.")
