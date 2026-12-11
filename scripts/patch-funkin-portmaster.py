@@ -286,7 +286,7 @@ camera_zoom_patch = """  public function resetCameraZoom():Void
     if (isMinimalMode) return;
     // Apply only the requested 1.30x artistic zoom; do not multiply by the canvas ratio.
     #if PORTMASTER_SQUARE_VIEW
-    currentCameraZoom = stageZoom * 1.30;
+    currentCameraZoom = Math.min(stageZoom * 1.30, 1.30);
     #else
     currentCameraZoom = stageZoom;
     #end"""
@@ -303,7 +303,7 @@ target_zoom_anchor = "    var targetZoom = zoom * (direct ? FlxCamera.defaultZoo
 target_zoom_patch = """    var targetZoom = zoom * (direct ? FlxCamera.defaultZoom : stageZoom);
     #if PORTMASTER_SQUARE_VIEW
     targetZoom *= 1.30;
-    targetZoom = Math.min(targetZoom, stageZoom * 1.30);
+    targetZoom = Math.min(targetZoom, 1.30);
     #end"""
 if target_zoom_patch not in source:
     if source.count(target_zoom_anchor) != 1:
@@ -2109,8 +2109,151 @@ portmaster_patch_file(
       if (!debugUnbindCameraZoom) FlxG.camera.zoom = zoomPlusBop;""",
     """      var zoomPlusBop = currentCameraZoom * cameraBopMultiplier;
       #if PORTMASTER_SQUARE_VIEW
-      zoomPlusBop = Math.min(zoomPlusBop, stageZoom * 1.30);
+      zoomPlusBop = Math.min(zoomPlusBop, 1.30);
       #end
       if (!debugUnbindCameraZoom) FlxG.camera.zoom = zoomPlusBop;""",
     "cap final square camera zoom at 1.30x"
+)
+
+
+# Stage scripts expose fetchAssetPaths() for assets that are created dynamically
+# or played as one-shot SFX. Preload those too, not only JSON stage props.
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """        trace('[PortMaster][Preload] warmed ${stageAssetCount} stage props from ${stageDirectory} in ${Math.round((haxe.Timer.stamp() - stagePreloadStart) * 1000)}ms');""",
+    """        var stageScriptAssetCount:Int = 0;
+        if (stageEntry != null)
+        {
+          for (stageAssetPath in stageEntry.fetchAssetPaths())
+          {
+            if (stageAssetPath == null || stageAssetPath == '') continue;
+            if (!OpenFLAssets.exists(stageAssetPath))
+            {
+              trace('[PortMaster][Preload] declared stage asset missing: ${stageAssetPath}');
+              continue;
+            }
+            if (stageAssetPath.indexOf('.ogg') >= 0 || stageAssetPath.indexOf('.mp3') >= 0 || stageAssetPath.indexOf('.wav') >= 0)
+            {
+              funkin.FunkinMemory.cacheSound(stageAssetPath);
+              stageScriptAssetCount++;
+            }
+            else if (stageAssetPath.indexOf('.png') >= 0 || stageAssetPath.indexOf('.jpg') >= 0 || stageAssetPath.indexOf('.jpeg') >= 0)
+            {
+              funkin.FunkinMemory.cacheTexture(stageAssetPath);
+              stageScriptAssetCount++;
+            }
+          }
+        }
+        trace('[PortMaster][Preload] warmed ${stageAssetCount} stage props + ${stageScriptAssetCount} stage-script assets from ${stageDirectory} in ${Math.round((haxe.Timer.stamp() - stagePreloadStart) * 1000)}ms');""",
+    "preload stage-script assets and one-shot SFX before gameplay"
+)
+
+# Reassert the selected stage library before resolving its props. This protects
+# stage-local assets when a menu or character lookup changed Paths.currentLevel.
+portmaster_patch_file(
+    "source/funkin/play/stage/Stage.hx",
+    """  function buildStage():Void
+  {
+    log('Building stage "${this.id}" for display...');""",
+    """  function buildStage():Void
+  {
+    if (_data.directory != null && _data.directory != '')
+    {
+      Paths.setCurrentLevel(_data.directory);
+    }
+    log('Building stage "${this.id}" for display...');""",
+    "restore stage library before resolving stage props"
+)
+
+# Guns' tank clouds live in week7, and the stage script must tolerate a missing
+# tankRolling prop instead of dereferencing null during retry.
+portmaster_patch_file(
+    "assets/preload/scripts/stages/tankmanBattlefield.hxc",
+    "Paths.image('tankClouds')",
+    "Paths.image('tankClouds', 'week7')",
+    "resolve Tankman Battlefield clouds from week7"
+)
+portmaster_patch_file(
+    "assets/preload/scripts/stages/tankmanBattlefield.hxc",
+    "  var tankX:Float = 400;",
+    "  var tankX:Float = 400;\\n  var missingTankRollingLogged:Bool = false;",
+    "track missing tank prop diagnostic"
+)
+portmaster_patch_file(
+    "assets/preload/scripts/stages/tankmanBattlefield.hxc",
+    """    var tankRolling = getNamedProp('tankRolling');
+    tankRolling.angle = tankAngle - 90 + 15;""",
+    """    var tankRolling = getNamedProp('tankRolling');
+    if (tankRolling == null)
+    {
+      if (!missingTankRollingLogged)
+      {
+        trace('[PortMaster][Guns] Missing tankRolling stage prop; tank movement skipped to prevent a crash.');
+        missingTankRollingLogged = true;
+      }
+      return;
+    }
+    tankRolling.angle = tankAngle - 90 + 15;""",
+    "guard Guns tank movement when stage prop is unavailable"
+)
+
+# A recycled NoteSplash must be active again. If the selected animation is
+# missing, kill the sprite immediately rather than leaving an immortal instance.
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteSplash.hx",
+    "    this.playAnimation('splash${direction.nameUpper}${variant}', true);",
+    """    this.revive();
+    this.active = true;
+    this.visible = true;
+    this.playAnimation('splash${direction.nameUpper}${variant}', true);""",
+    "reactivate recycled note splash"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteSplash.hx",
+    "    if (animation.curAnim == null) return;",
+    """    if (animation.curAnim == null)
+    {
+      portmasterSplashActive = false;
+      kill();
+      return;
+    }""",
+    "kill splash when requested animation is unavailable"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteSplash.hx",
+    """  override public function update(elapsed:Float):Void
+  {""",
+    """  override public function kill():Void
+  {
+    portmasterSplashActive = false;
+    super.kill();
+  }
+
+  override public function update(elapsed:Float):Void
+  {""",
+    "reset splash lifetime when pooled sprite is killed"
+)
+
+# Keep ratings and combo digits positioned relative to the original 16:9 play
+# area, centered in the square canvas. Their original physics/tween timings stay
+# untouched; long frame stalls are addressed by the loading fixes above.
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    "    rating.y = (FlxG.camera.height * 0.45 - 60);",
+    """    #if PORTMASTER_SQUARE_VIEW
+    rating.y = (FlxG.initialHeight * 0.45 - 60) + ((FlxG.height - FlxG.initialHeight) * 0.5);
+    #else
+    rating.y = (FlxG.camera.height * 0.45 - 60);
+    #end""",
+    "center judgement popup in square playfield"
+)
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    "      numScore.y = (FlxG.camera.height * 0.44);",
+    """      #if PORTMASTER_SQUARE_VIEW
+      numScore.y = (FlxG.initialHeight * 0.44) + ((FlxG.height - FlxG.initialHeight) * 0.5);
+      #else
+      numScore.y = (FlxG.camera.height * 0.44);
+      #end""",
+    "center combo digits in square playfield"
 )
