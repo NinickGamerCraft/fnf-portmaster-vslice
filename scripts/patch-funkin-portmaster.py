@@ -695,6 +695,43 @@ portmaster_patch_file(
     "raise title intro text on square screens"
 )
 
+# The intro text can contain a variable number of credit rows. Position the
+# Newgrounds logo below the actual text bounds instead of relying on one fixed
+# Y coordinate that overlaps on longer credit variants.
+portmaster_patch_file(
+    "source/funkin/ui/title/TitleState.hx",
+    "  function createCoolText(textArray:Array<String>):Void",
+    """  function updatePortMasterNewgroundsLayout():Void
+  {
+    #if PORTMASTER_SQUARE_VIEW
+    if (ngSpr == null || textGroup == null) return;
+    var textBottom:Float = 0;
+    for (member in textGroup.members)
+    {
+      if (member == null || !Std.isOfType(member, AtlasText)) continue;
+      var creditLine:AtlasText = cast member;
+      textBottom = Math.max(textBottom, creditLine.y + creditLine.height);
+    }
+    ngSpr.y = Math.max(FlxG.height * 0.63, textBottom + 24);
+    #end
+  }
+
+  function createCoolText(textArray:Array<String>):Void""",
+    "position Newgrounds logo from live credit text bounds"
+)
+portmaster_patch_file(
+    "source/funkin/ui/title/TitleState.hx",
+    "      textGroup.add(money);",
+    "      textGroup.add(money);\\n      updatePortMasterNewgroundsLayout();",
+    "reflow Newgrounds logo after credit rows"
+)
+portmaster_patch_file(
+    "source/funkin/ui/title/TitleState.hx",
+    "    textGroup.add(coolText);",
+    "    textGroup.add(coolText);\\n    updatePortMasterNewgroundsLayout();",
+    "reflow Newgrounds logo after additional credit text"
+)
+
 
 # Reflow the menu content into the vertical center of square handheld displays.
 # Keep the artwork dimensions and original layout proportions; only translate
