@@ -2484,25 +2484,25 @@ portmaster_patch_file(
 # visual benefit; retain only the rotated text camera and the main camera.
 portmaster_patch_file(
     "source/funkin/play/ResultState.hx",
-    "  final cameraBG:FunkinCamera;\\n  final cameraScroll:FunkinCamera;",
+    "  final cameraBG:FunkinCamera;\n  final cameraScroll:FunkinCamera;",
     "  final cameraScroll:FunkinCamera;",
     "remove redundant results background camera field"
 )
 portmaster_patch_file(
     "source/funkin/play/ResultState.hx",
-    "    cameraBG = new FunkinCamera('resultsBG', 0, 0, FlxG.width, FlxG.height);\\n",
+    "    cameraBG = new FunkinCamera('resultsBG', 0, 0, FlxG.width, FlxG.height);\n",
     "    // PortMaster: use cameraEverything for the results background.",
     "remove redundant results background camera construction"
 )
 portmaster_patch_file(
     "source/funkin/play/ResultState.hx",
-    "    cameraBG.bgColor = FlxColor.MAGENTA;\\n",
+    "    cameraBG.bgColor = FlxColor.MAGENTA;\n",
     "    // PortMaster: no separate background camera setup.",
     "remove redundant results background camera setup"
 )
 portmaster_patch_file(
     "source/funkin/play/ResultState.hx",
-    "    FlxG.cameras.add(cameraBG, false);\\n",
+    "    FlxG.cameras.add(cameraBG, false);\n",
     "    // PortMaster: no separate background camera registration.",
     "remove redundant results background camera registration"
 )
