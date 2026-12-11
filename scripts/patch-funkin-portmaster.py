@@ -2483,6 +2483,196 @@ portmaster_patch_file(
 )
 
 
+# R36T Max RGB feedback: use exact RGB through Lime when the controller supports
+# SDL GameControllerSetLED, and named mcu_led presets as a safe hardware fallback.
+led_helper = root / "source/funkin/util/PortMasterLed.hx"
+led_helper.parent.mkdir(parents=True, exist_ok=True)
+led_helper.write_text("""package funkin.util;
+
+import funkin.play.notes.NoteDirection;
+#if PORTMASTER_GLES2
+import sys.FileSystem;
+import sys.thread.Lock;
+import sys.thread.Mutex;
+import sys.thread.Thread;
+#end
+
+private typedef PortMasterLedRequest =
+{
+  var mode:String;
+  var red:Int;
+  var green:Int;
+  var blue:Int;
+  var resetAfter:Bool;
+}
+
+class PortMasterLed
+{
+  #if PORTMASTER_GLES2
+  static var workerStarted:Bool = false;
+  static var pending:Null<PortMasterLedRequest> = null;
+  static var mutex:Mutex = new Mutex();
+  static var wake:Lock = new Lock();
+
+  static function enqueue(request:PortMasterLedRequest):Void
+  {
+    if (!workerStarted)
+    {
+      workerStarted = true;
+      Thread.create(workerLoop);
+    }
+
+    mutex.acquire();
+    var shouldWake:Bool = pending == null;
+    pending = request;
+    mutex.release();
+    if (shouldWake) wake.release();
+  }
+
+  static function workerLoop():Void
+  {
+    var lastMode:String = '';
+    var lastRed:Int = -1;
+    var lastGreen:Int = -1;
+    var lastBlue:Int = -1;
+
+    while (true)
+    {
+      wake.wait();
+      mutex.acquire();
+      var request:Null<PortMasterLedRequest> = pending;
+      pending = null;
+      mutex.release();
+      if (request == null) continue;
+
+      if (request.mode != lastMode)
+      {
+        var ledBinary:Null<String> = Sys.getEnv('FNF_MCU_LED_BIN');
+        if (ledBinary == null || ledBinary == '' || !FileSystem.exists(ledBinary))
+        {
+          if (FileSystem.exists('/usr/bin/mcu_led')) ledBinary = '/usr/bin/mcu_led';
+          else if (FileSystem.exists('/usr/local/bin/mcu_led')) ledBinary = '/usr/local/bin/mcu_led';
+          else ledBinary = null;
+        }
+
+        // This process runs off the render thread; unsupported devices simply skip it.
+        if (ledBinary != null) Sys.command(ledBinary, [request.mode]);
+        lastMode = request.mode;
+      }
+
+      if (request.red != lastRed || request.green != lastGreen || request.blue != lastBlue)
+      {
+        // Lime's pinned SDL backend exposes arbitrary RGB gamepad LEDs. On devices
+        // without that capability this is a harmless no-op; mcu_led remains fallback.
+        for (pad in lime.ui.Gamepad.devices)
+        {
+          try
+          {
+            pad.setLED(request.red, request.green, request.blue);
+          }
+          catch (error:Dynamic) {}
+          break;
+        }
+        lastRed = request.red;
+        lastGreen = request.green;
+        lastBlue = request.blue;
+      }
+
+      if (request.resetAfter)
+      {
+        Sys.sleep(0.10);
+        mutex.acquire();
+        var shouldWakeIdle:Bool = pending == null;
+        if (shouldWakeIdle)
+        {
+          pending = {
+            mode: 'Breathing_Cyan',
+            red: 39,
+            green: 191,
+            blue: 168,
+            resetAfter: false
+          };
+        }
+        mutex.release();
+        if (shouldWakeIdle) wake.release();
+      }
+    }
+  }
+  #end
+
+  public static function note(direction:NoteDirection):Void
+  {
+    #if PORTMASTER_GLES2
+    switch (direction)
+    {
+      case LEFT: enqueue({mode: 'Purple', red: 145, green: 71, blue: 216, resetAfter: true});
+      case DOWN: enqueue({mode: 'Blue', red: 85, green: 213, blue: 242, resetAfter: true});
+      case UP: enqueue({mode: 'Cyan', red: 39, green: 191, blue: 168, resetAfter: true});
+      case RIGHT: enqueue({mode: 'Red', red: 239, green: 102, blue: 140, resetAfter: true});
+    }
+    #end
+  }
+
+  public static function miss():Void
+  {
+    #if PORTMASTER_GLES2
+    enqueue({mode: 'Breathing_Purple', red: 73, green: 32, blue: 95, resetAfter: true});
+    #end
+  }
+
+  public static function idle():Void
+  {
+    #if PORTMASTER_GLES2
+    enqueue({mode: 'Breathing_Cyan', red: 39, green: 191, blue: 168, resetAfter: false});
+    #end
+  }
+}
+""")
+
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    "import funkin.play.notes.NoteVibrationsHandler;",
+    "import funkin.play.notes.NoteVibrationsHandler;\n#if PORTMASTER_GLES2\nimport funkin.util.PortMasterLed;\n#end",
+    "import reactive PortMaster RGB LED controller"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """        if (!isBotPlayMode)
+        {
+          // Judge the miss.""",
+    """        if (!isBotPlayMode)
+        {
+          #if PORTMASTER_GLES2
+          PortMasterLed.miss();
+          #end
+          // Judge the miss.""",
+    "reactive RGB LED on missed notes"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    playerStrumline.hitNote(note, !event.isComboBreak);
+    if (event.doesNotesplash)""",
+    """    playerStrumline.hitNote(note, !event.isComboBreak);
+    #if PORTMASTER_GLES2
+    PortMasterLed.note(note.noteData.getDirection());
+    #end
+    if (event.doesNotesplash)""",
+    "reactive RGB LED on successful note hits"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """  override public function destroy():Void
+  {
+    performCleanup();""",
+    """  override public function destroy():Void
+  {
+    #if PORTMASTER_GLES2
+    PortMasterLed.idle();
+    #end
+    performCleanup();""",
+    "restore idle RGB LED when leaving gameplay"
+)
+
 # Reuse FNF's existing note-vibration handler through Lime's SDL gamepad rumble API.
 # This avoids the Android/iOS-only extension-haptics library on Linux handhelds.
 portmaster_patch_file(
