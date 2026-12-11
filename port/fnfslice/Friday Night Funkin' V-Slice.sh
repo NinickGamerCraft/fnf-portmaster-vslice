@@ -52,36 +52,52 @@ if [ -x "/usr/local/bin/console_detect" ]; then
   LED_TYPE="$(/usr/local/bin/console_detect -s 2>/dev/null | sed -n 's/^LED_TYPE=//p' | head -n 1)"
 fi
 
+LED_LOG="$CONFDIR/fnf-runtime.log"
+{
+  echo "[FNF][LED] detected LED_TYPE=${LED_TYPE:-<empty>}"
+  echo "[FNF][LED] mcu_led binary=${MCU_LED_BIN:-<not-found>}"
+  echo "[FNF][LED] launcher uid=$(id -u)"
+} >> "$LED_LOG"
+
 if [ "$LED_TYPE" = "mcu_led" ] && [ -n "$MCU_LED_BIN" ]; then
   export FNF_MCU_LED_BIN="$MCU_LED_BIN"
   unset FNF_MCU_LED_SUDO FNF_MCU_LED_ROOT
-  if command -v sudo >/dev/null 2>&1; then
-    if sudo -n sh -c 'GPIO_NUM=65; GPIO_DIR="/sys/class/gpio/gpio$GPIO_NUM"; [ -d "$GPIO_DIR" ] || echo "$GPIO_NUM" > /sys/class/gpio/export; echo out > "$GPIO_DIR/direction"; echo 1 > "$GPIO_DIR/value"' >/dev/null 2>&1 &&
-       sudo -n "$MCU_LED_BIN" Breathing_Cyan >/dev/null 2>&1; then
-      echo "[FNF] R36T Max RGB ring initialized (mcu_led / Breathing_Cyan)."
-      export FNF_MCU_LED_SUDO=1
-    else
-      echo "[FNF] R36T Max RGB initialization failed; continuing without LED feedback."
-      unset FNF_MCU_LED_BIN FNF_MCU_LED_SUDO FNF_MCU_LED_ROOT
-    fi
-  elif [ "$(id -u)" -eq 0 ]; then
-    GPIO_NUM=65
-    GPIO_DIR="/sys/class/gpio/gpio$GPIO_NUM"
+  GPIO_NUM=65
+  GPIO_DIR="/sys/class/gpio/gpio$GPIO_NUM"
+
+  # PortMaster may launch as root even when sudo is installed. Prefer the
+  # current privilege first; only use sudo when the process is unprivileged.
+  if [ "$(id -u)" -eq 0 ]; then
     [ -d "$GPIO_DIR" ] || echo "$GPIO_NUM" > /sys/class/gpio/export 2>/dev/null || true
+    for attempt in 1 2 3 4 5; do
+      [ -d "$GPIO_DIR" ] && break
+      sleep 0.02
+    done
     echo out > "$GPIO_DIR/direction" 2>/dev/null || true
     echo 1 > "$GPIO_DIR/value" 2>/dev/null || true
-    if "$MCU_LED_BIN" Breathing_Cyan >/dev/null 2>&1; then
+    if "$MCU_LED_BIN" Breathing_Cyan >> "$LED_LOG" 2>&1; then
       export FNF_MCU_LED_ROOT=1
+      echo "[FNF][LED] initialized as root using Breathing_Cyan." >> "$LED_LOG"
     else
+      echo "[FNF][LED] mcu_led initial preset failed as root." >> "$LED_LOG"
+      unset FNF_MCU_LED_BIN FNF_MCU_LED_SUDO FNF_MCU_LED_ROOT
+    fi
+  elif command -v sudo >/dev/null 2>&1; then
+    if sudo -n sh -c 'GPIO_NUM=65; GPIO_DIR="/sys/class/gpio/gpio$GPIO_NUM"; [ -d "$GPIO_DIR" ] || echo "$GPIO_NUM" > /sys/class/gpio/export; for attempt in 1 2 3 4 5; do [ -d "$GPIO_DIR" ] && break; sleep 0.02; done; echo out > "$GPIO_DIR/direction"; echo 1 > "$GPIO_DIR/value"' >/dev/null 2>&1 &&
+       sudo -n "$MCU_LED_BIN" Breathing_Cyan >> "$LED_LOG" 2>&1; then
+      export FNF_MCU_LED_SUDO=1
+      echo "[FNF][LED] initialized through sudo using Breathing_Cyan." >> "$LED_LOG"
+    else
+      echo "[FNF][LED] sudo initialization failed; continuing without LED feedback." >> "$LED_LOG"
       unset FNF_MCU_LED_BIN FNF_MCU_LED_SUDO FNF_MCU_LED_ROOT
     fi
   else
-    echo "[FNF] mcu_led detected but no non-interactive privilege helper is available."
+    echo "[FNF][LED] detected mcu_led but no root or non-interactive sudo." >> "$LED_LOG"
     unset FNF_MCU_LED_BIN FNF_MCU_LED_SUDO FNF_MCU_LED_ROOT
   fi
 else
   unset FNF_MCU_LED_BIN FNF_MCU_LED_SUDO FNF_MCU_LED_ROOT
-  echo "[FNF] No compatible mcu_led hardware detected; leaving other handhelds unchanged."
+  echo "[FNF][LED] no compatible mcu_led hardware detected; other handhelds unchanged." >> "$LED_LOG"
 fi
 
 pm_platform_helper "$GAME_DIR/Funkin"
