@@ -1992,3 +1992,60 @@ portmaster_patch_file(
     FlxG.state.persistentUpdate = false;""",
     "Freeplay capsule hitbox square vertical placement"
 )
+
+
+# Some atlas clips can ignore their non-looping flag when recycled. Add a
+# frame-count-derived lifetime as a fallback so a note splash can never persist.
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteSplash.hx",
+    """class NoteSplash extends FlxSprite
+{""",
+    """class NoteSplash extends FlxSprite
+{
+  var portmasterSplashElapsed:Float = 0;
+  var portmasterSplashLifetime:Float = 0;
+  var portmasterSplashActive:Bool = false;""",
+    "finite splash lifetime fields"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteSplash.hx",
+    """    animation.curAnim.frameRate = splashFramerate + FlxG.random.int(-splashFramerateVariance, splashFramerateVariance);
+
+    // Center the animation""",
+    """    animation.curAnim.frameRate = splashFramerate + FlxG.random.int(-splashFramerateVariance, splashFramerateVariance);
+    portmasterSplashElapsed = 0;
+    portmasterSplashLifetime = (animation.curAnim.numFrames / Math.max(animation.curAnim.frameRate, 1)) + 0.25;
+    portmasterSplashActive = true;
+
+    // Center the animation""",
+    "start finite splash lifetime"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteSplash.hx",
+    """  public function onAnimationFinished(animationName:String):Void
+  {
+    // *lightning* *zap* *crackle*
+    this.kill();
+  }""",
+    """  override public function update(elapsed:Float):Void
+  {
+    super.update(elapsed);
+    if (portmasterSplashActive && exists)
+    {
+      portmasterSplashElapsed += elapsed;
+      if (portmasterSplashElapsed >= portmasterSplashLifetime)
+      {
+        portmasterSplashActive = false;
+        kill();
+      }
+    }
+  }
+
+  public function onAnimationFinished(animationName:String):Void
+  {
+    portmasterSplashActive = false;
+    // *lightning* *zap* *crackle*
+    this.kill();
+  }""",
+    "guarantee finite splash cleanup"
+)
