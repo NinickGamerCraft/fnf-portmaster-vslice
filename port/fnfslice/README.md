@@ -7,14 +7,14 @@ This is an experimental AArch64/KMSDRM build for compatible Linux handhelds.
 The package intentionally excludes proprietary game assets.
 
 1. Obtain the official Friday Night Funkin' 0.8.6 Linux release.
-2. Copy its complete `assets` directory into the nested `fnfslice` directory beside the `Funkin` executable.
+2. Copy its complete `assets` directory into the root of the `fnfslice` port directory beside the `Funkin` executable.
 3. Launch **Friday Night Funkin' V-Slice** from PortMaster.
 
-The EmulationStation metadata uses the official title-logo asset at `fnfslice/assets/preload/images/logoBumpin.png`; it appears after the assets are copied.
+The EmulationStation metadata uses the official title-logo asset at `assets/preload/images/logoBumpin.png`; it appears after the assets are copied.
 
 ## Mods
 
-Polymod support is enabled. Put compatible mod folders in `fnfslice/mods`, beside the `Funkin` executable. The launcher creates this directory automatically.
+Polymod support is enabled. Put compatible mod folders in `mods`, beside the `Funkin` executable. The launcher creates this directory automatically.
 
 ## Notes
 
