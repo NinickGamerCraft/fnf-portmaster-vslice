@@ -967,6 +967,30 @@ playstate.write_text(source)
 
 pause = root / "source/funkin/play/PauseSubState.hx"
 source = pause.read_text()
+source = patch_once(source, """    {text: 'Exit to Menu', callback: quitToMenu},
+  ];
+
+  /**
+   * Pause menu entries for when the game is paused in the Chart Editor preview.""", """    {text: 'Exit to Menu', callback: quitToMenu},
+    #if PORTMASTER_GLES2
+    {text: 'Quit Game', callback: quitGame},
+    #end
+  ];
+
+  /**
+   * Pause menu entries for when the game is paused in the Chart Editor preview.""", "add FNF-styled PortMaster quit entry")
+source = patch_once(source, """  static function quitToMenu(state:PauseSubState):Void
+  {""", """  #if PORTMASTER_GLES2
+  static function quitGame(state:PauseSubState):Void
+  {
+    state.allowInput = false;
+    Sys.println('[PortMaster][Pause] quitGame');
+    Sys.exit(0);
+  }
+  #end
+
+  static function quitToMenu(state:PauseSubState):Void
+  {""", "add PortMaster quit-game action")
 source = patch_once(source, """  static function quitToMenu(state:PauseSubState):Void
   {
     state.allowInput = false;""", """  static function quitToMenu(state:PauseSubState):Void
@@ -2850,9 +2874,6 @@ import sys.thread.Thread;
 private typedef PortMasterLedRequest =
 {
   var mode:String;
-  var red:Int;
-  var green:Int;
-  var blue:Int;
 }
 
 class PortMasterLed
@@ -2896,12 +2917,7 @@ class PortMasterLed
         resetToken++;
         idleTimer = null;
         shouldWakeIdle = pending == null;
-        pending = {
-          mode: 'Breathing_Cyan',
-          red: 39,
-          green: 191,
-          blue: 168
-        };
+        pending = {mode: 'Breathing_Cyan'};
       }
       mutex.release();
       if (shouldWakeIdle) wake.release();
@@ -2924,9 +2940,7 @@ class PortMasterLed
   static function workerLoop():Void
   {
     var lastMode:String = '';
-    var lastRed:Int = -1;
-    var lastGreen:Int = -1;
-    var lastBlue:Int = -1;
+    var lastFailure:String = '';
 
     while (true)
     {
@@ -2935,47 +2949,40 @@ class PortMasterLed
       var request:Null<PortMasterLedRequest> = pending;
       pending = null;
       mutex.release();
-      if (request == null) continue;
+      if (request == null || request.mode == lastMode) continue;
 
-      if (request.mode != lastMode)
+      var ledBinary:String = Sys.getEnv('FNF_MCU_LED_BIN') ?? '';
+      if (ledBinary == '' || !FileSystem.exists(ledBinary))
       {
-        var ledBinary:String = Sys.getEnv('FNF_MCU_LED_BIN') ?? '';
-
-        // The launcher sets this only after console_detect reports LED_TYPE=mcu_led
-        // and GPIO 65 has been enabled. Keep unsupported handhelds on a no-op path.
-        if (ledBinary != '' && FileSystem.exists(ledBinary))
+        if (lastFailure != 'missing')
         {
-          var ledStatus:Int = 1;
-          if (Sys.getEnv('FNF_MCU_LED_ROOT') == '1')
-          {
-            ledStatus = Sys.command(ledBinary, [request.mode]);
-          }
-          else if (Sys.getEnv('FNF_MCU_LED_SUDO') == '1')
-          {
-            ledStatus = Sys.command('sudo', ['-n', ledBinary, request.mode]);
-          }
-          if (ledStatus == 0) lastMode = request.mode;
+          Sys.println('[PortMaster][LED] mcu_led binary unavailable; preset feedback disabled.');
+          lastFailure = 'missing';
         }
+        continue;
       }
 
-      if (request.red != lastRed || request.green != lastGreen || request.blue != lastBlue)
+      var ledStatus:Int = 1;
+      if (Sys.getEnv('FNF_MCU_LED_ROOT') == '1')
       {
-        // Lime's pinned SDL backend exposes arbitrary RGB gamepad LEDs. On devices
-        // without that capability this is a harmless no-op; mcu_led remains fallback.
-        for (pad in lime.ui.Gamepad.devices)
-        {
-          try
-          {
-            pad.setLED(request.red, request.green, request.blue);
-          }
-          catch (error:Dynamic) {}
-          break;
-        }
-        lastRed = request.red;
-        lastGreen = request.green;
-        lastBlue = request.blue;
+        ledStatus = Sys.command(ledBinary, [request.mode]);
+      }
+      else if (Sys.getEnv('FNF_MCU_LED_SUDO') == '1')
+      {
+        ledStatus = Sys.command('sudo', ['-n', ledBinary, request.mode]);
       }
 
+      if (ledStatus == 0)
+      {
+        lastMode = request.mode;
+        lastFailure = '';
+        Sys.println('[PortMaster][LED] applied mcu_led preset: ' + request.mode);
+      }
+      else if (lastFailure != request.mode)
+      {
+        Sys.println('[PortMaster][LED] preset failed: ' + request.mode + ' (exit ' + ledStatus + ')');
+        lastFailure = request.mode;
+      }
     }
   }
   #end
@@ -2986,10 +2993,10 @@ class PortMasterLed
     scheduleIdle(durationMs > 0 ? durationMs + 80 : 140);
     switch (direction)
     {
-      case LEFT: enqueue({mode: 'Purple', red: 145, green: 71, blue: 216});
-      case DOWN: enqueue({mode: 'Blue', red: 85, green: 213, blue: 242});
-      case UP: enqueue({mode: 'Cyan', red: 39, green: 191, blue: 168});
-      case RIGHT: enqueue({mode: 'Red', red: 239, green: 102, blue: 140});
+      case LEFT: enqueue({mode: 'Purple'});
+      case DOWN: enqueue({mode: 'Blue'});
+      case UP: enqueue({mode: 'Cyan'});
+      case RIGHT: enqueue({mode: 'Red'});
     }
     #end
   }
@@ -2998,7 +3005,7 @@ class PortMasterLed
   {
     #if PORTMASTER_GLES2
     scheduleIdle(180);
-    enqueue({mode: 'Purple', red: 73, green: 32, blue: 95});
+    enqueue({mode: 'Purple'});
     #end
   }
 
@@ -3006,11 +3013,11 @@ class PortMasterLed
   {
     #if PORTMASTER_GLES2
     cancelIdleTimer();
-    enqueue({mode: 'Breathing_Cyan', red: 39, green: 191, blue: 168});
+    enqueue({mode: 'Breathing_Cyan'});
     #end
   }
 }
-""")
+"""))
 
 portmaster_patch_file(
     "source/funkin/play/PlayState.hx",
