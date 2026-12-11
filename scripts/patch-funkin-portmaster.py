@@ -1292,6 +1292,71 @@ portmaster_patch_file(
     "square Story lock scale"
 )
 
+# Scale the gameplay HUD independently of the note lanes and stage camera.
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    healthBarBG.y = healthBarYPos;
+    healthBarBG.screenCenter(X);
+    healthBarBG.scrollFactor.set(0, 0);""",
+    """    healthBarBG.y = healthBarYPos;
+    healthBarBG.screenCenter(X);
+    #if PORTMASTER_SQUARE_VIEW
+    healthBarBG.scale.set(1.20, 1.20);
+    healthBarBG.updateHitbox();
+    healthBarBG.screenCenter(X);
+    #end
+    healthBarBG.scrollFactor.set(0, 0);""",
+    "square HUD health bar background scale"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    healthBar.createFilledBar(Constants.COLOR_HEALTH_BAR_RED, Constants.COLOR_HEALTH_BAR_GREEN);
+    healthBar.zIndex = 801;""",
+    """    healthBar.createFilledBar(Constants.COLOR_HEALTH_BAR_RED, Constants.COLOR_HEALTH_BAR_GREEN);
+    #if PORTMASTER_SQUARE_VIEW
+    healthBar.scale.set(1.20, 1.20);
+    healthBar.updateHitbox();
+    healthBar.x = healthBarBG.x + 5;
+    healthBar.y = healthBarBG.y + 5;
+    #end
+    healthBar.zIndex = 801;""",
+    "square HUD health bar fill scale"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    scoreText.letterSpacing = -1;
+    scoreText.scrollFactor.set();""",
+    """    scoreText.letterSpacing = -1;
+    #if PORTMASTER_SQUARE_VIEW
+    scoreText.scale.set(1.20, 1.20);
+    scoreText.updateHitbox();
+    scoreText.x = healthBarBG.x + healthBarBG.width - 228;
+    scoreText.y = healthBarBG.y + 36;
+    #end
+    scoreText.scrollFactor.set();""",
+    "square HUD score text scale"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    "      dad.initHealthIcon(true); // Apply the character ID here",
+    """      dad.initHealthIcon(true); // Apply the character ID here
+      #if PORTMASTER_SQUARE_VIEW
+      iconP2.size.set(iconP2.size.x * 1.15, iconP2.size.y * 1.15);
+      iconP2.snapToTargetSize();
+      #end""",
+    "square HUD opponent icon scale"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    "      boyfriend.initHealthIcon(false); // Apply the character ID here",
+    """      boyfriend.initHealthIcon(false); // Apply the character ID here
+      #if PORTMASTER_SQUARE_VIEW
+      iconP1.size.set(iconP1.size.x * 1.15, iconP1.size.y * 1.15);
+      iconP1.snapToTargetSize();
+      #end""",
+    "square HUD player icon scale"
+)
+
 print("PortMaster runtime defaults and async preload safeguards applied.")
 print("Square displays: square logical UI canvas; native stage zoom reveals additional vertical scene space.")
 print("Camera blend buffers are lazy; player note/hold/effect pools are prewarmed; note HSV shaders are lazy.")
