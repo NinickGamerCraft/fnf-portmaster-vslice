@@ -2404,6 +2404,68 @@ portmaster_patch_file(
 )
 
 
+# Receptors, regular notes and sustain trails must share the same square strumline scale.
+portmaster_patch_file(
+    "source/funkin/play/notes/Strumline.hx",
+    """      holdNoteSprite.setupHoldNoteGraphic(noteKindStyle);
+
+      holdNoteSprite.parentStrumline = this;""",
+    """      holdNoteSprite.setupHoldNoteGraphic(noteKindStyle);
+      // Recycled SustainTrail sprites retain their prior transform. Reset before
+      // applying the current strumline scale so the hold bar matches the notes.
+      holdNoteSprite.scale.set(strumlineScale.x, strumlineScale.y);
+      holdNoteSprite.updateHitbox();
+
+      holdNoteSprite.parentStrumline = this;""",
+    "scale sustain trails with square strumlines"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteSplash.hx",
+    """  var portmasterSplashActive:Bool = false;""",
+    """  var portmasterSplashActive:Bool = false;
+  var portmasterSplashBaseScaleX:Float = 1.0;
+  var portmasterSplashBaseScaleY:Float = 1.0;""",
+    "remember base note splash scale"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteSplash.hx",
+    """    setupSplashGraphic(noteStyle);
+
+    this.animation.onFinish.add(this.onAnimationFinished);""",
+    """    setupSplashGraphic(noteStyle);
+    portmasterSplashBaseScaleX = scale.x;
+    portmasterSplashBaseScaleY = scale.y;
+
+    this.animation.onFinish.add(this.onAnimationFinished);""",
+    "capture note splash style scale"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteSplash.hx",
+    """  public function play(direction:NoteDirection, ?variant:Int):Void
+  {""",
+    """  public function setPortMasterStrumlineScale(scaleX:Float, scaleY:Float):Void
+  {
+    scale.set(portmasterSplashBaseScaleX * scaleX, portmasterSplashBaseScaleY * scaleY);
+    updateHitbox();
+  }
+
+  public function play(direction:NoteDirection, ?variant:Int):Void
+  {""",
+    "scale note splash to strumline"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/Strumline.hx",
+    """    if (splash != null)
+    {
+      splash.play(direction);""",
+    """    if (splash != null)
+    {
+      splash.setPortMasterStrumlineScale(strumlineScale.x, strumlineScale.y);
+      splash.play(direction);""",
+    "align note splash scale with receptors"
+)
+
+
 # Results screen: reuse clipping rectangles instead of draining FlxRect's pool
 # every rendered frame. The previous draw() allocated one rectangle per frame
 # plus one per visible clear-percent digit, with no matching put().
