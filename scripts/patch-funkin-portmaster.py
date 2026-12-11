@@ -2719,3 +2719,45 @@ portmaster_patch_file(
         #end""",
     "PortMaster default Freeplay character select button"
 )
+
+
+# Judgement ratings and combo digits are too small on the square handheld panel.
+# Scale pooled sprites once at creation so reuse does not compound the multiplier.
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    """    var sprite = noteStyle.buildJudgementSprite(rating);
+    if (sprite != null)
+    {
+      pool.push(sprite);""",
+    """    var sprite = noteStyle.buildJudgementSprite(rating);
+    if (sprite != null)
+    {
+      #if PORTMASTER_SQUARE_VIEW
+      sprite.scale.set(sprite.scale.x * 1.25, sprite.scale.y * 1.25);
+      sprite.updateHitbox();
+      #end
+      pool.push(sprite);""",
+    "increase judgement rating size once"
+)
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    """    var sprite = noteStyle.buildComboNumSprite(digit);
+    if (sprite != null)
+    {
+      pool.push(sprite);""",
+    """    var sprite = noteStyle.buildComboNumSprite(digit);
+    if (sprite != null)
+    {
+      #if PORTMASTER_SQUARE_VIEW
+      sprite.scale.set(sprite.scale.x * 1.25, sprite.scale.y * 1.25);
+      sprite.updateHitbox();
+      #end
+      pool.push(sprite);""",
+    "increase combo digit size once"
+)
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    "      numScore.x = (FlxG.width * 0.507) - (36 * daLoop) - 65;",
+    "      numScore.x = (FlxG.width * 0.507) - (42 * daLoop) - 65;",
+    "space enlarged combo digits"
+)
