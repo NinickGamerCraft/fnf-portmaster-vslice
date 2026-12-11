@@ -2542,20 +2542,41 @@ portmaster_patch_file(
 )
 
 
-# Receptors, regular notes and sustain trails must share the same square strumline scale.
+# SustainTrail renders custom vertices from graphicWidth/graphicHeight, not FlxSprite.scale.
+# Apply the receptor's note-style scale to those actual geometry values so hold bars
+# retain the same thickness as their matching notes on the square handheld layout.
+portmaster_patch_file(
+    "source/funkin/play/notes/SustainTrail.hx",
+    "  function getBaseScrollSpeed()",
+    """  public function setPortMasterStrumlineScale(scaleX:Float, scaleY:Float):Void
+  {
+    if (graphic == null) return;
+    zoom *= scaleX;
+    graphicWidth = graphic.width / 8 * zoom;
+    graphicHeight *= scaleY;
+    updateHitbox();
+    updateClipping();
+  }
+
+  function getBaseScrollSpeed()""",
+    "scale sustain trail custom geometry with receptors"
+)
 portmaster_patch_file(
     "source/funkin/play/notes/Strumline.hx",
     """      holdNoteSprite.setupHoldNoteGraphic(noteKindStyle);
 
       holdNoteSprite.parentStrumline = this;""",
     """      holdNoteSprite.setupHoldNoteGraphic(noteKindStyle);
-      // Recycled SustainTrail sprites retain their prior transform. Reset before
-      // applying the current strumline scale so the hold bar matches the notes.
-      holdNoteSprite.scale.set(strumlineScale.x, strumlineScale.y);
-      holdNoteSprite.updateHitbox();
+      // SustainTrail's custom vertices ignore FlxSprite.scale. Match both
+      // dimensions to the note-style receptor scale and PortMaster strumline.
+      var portmasterHoldStyleScale:Float = noteKindStyle.getStrumlineScale();
+      holdNoteSprite.setPortMasterStrumlineScale(
+        portmasterHoldStyleScale * strumlineScale.x,
+        portmasterHoldStyleScale * strumlineScale.y
+      );
 
       holdNoteSprite.parentStrumline = this;""",
-    "scale sustain trails with square strumlines"
+    "scale sustain trail custom geometry with receptors"
 )
 portmaster_patch_file(
     "source/funkin/play/notes/NoteSplash.hx",
