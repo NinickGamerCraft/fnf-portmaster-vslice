@@ -2994,8 +2994,8 @@ class PortMasterLed
     switch (direction)
     {
       case LEFT: enqueue({mode: 'Purple'});
-      case DOWN: enqueue({mode: 'Blue'});
-      case UP: enqueue({mode: 'Cyan'});
+      case DOWN: enqueue({mode: 'Cyan'});
+      case UP: enqueue({mode: 'Green'});
       case RIGHT: enqueue({mode: 'Red'});
     }
     #end
@@ -3005,7 +3005,7 @@ class PortMasterLed
   {
     #if PORTMASTER_GLES2
     scheduleIdle(180);
-    enqueue({mode: 'Purple'});
+    enqueue({mode: 'Breathing_Purple'});
     #end
   }
 
@@ -3017,7 +3017,7 @@ class PortMasterLed
     #end
   }
 }
-"""))
+""")
 
 portmaster_patch_file(
     "source/funkin/play/PlayState.hx",
