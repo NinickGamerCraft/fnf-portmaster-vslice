@@ -1948,3 +1948,47 @@ portmaster_patch_file(
       if (stageDirectory != 'shared')""",
     "prewarm selected character spritesheets and atlases"
 )
+
+
+# Freeplay's capsule list and difficulty controls use fixed 16:9 Y coordinates.
+# Move those elements into the centered square content band as well as the labels.
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/SongMenuItem.hx",
+    "    return (index * ((capsule.height * realScaled) + 10)) + 120;",
+    """    var resultY:Float = (index * ((capsule.height * realScaled) + 10)) + 120;
+    #if PORTMASTER_SQUARE_VIEW
+    resultY += (FlxG.height - FlxG.initialHeight) * 0.5;
+    #end
+    return resultY;""",
+    "Freeplay capsule list square vertical placement"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    """    diffSelRight = new DifficultySelector((CUTOUT_WIDTH * DJ_POS_MULTI) + 325, grpDifficulties.y - 10, true, controls, styleData, uiStateMachine);
+  }""",
+    """    diffSelRight = new DifficultySelector((CUTOUT_WIDTH * DJ_POS_MULTI) + 325, grpDifficulties.y - 10, true, controls, styleData, uiStateMachine);
+
+    #if PORTMASTER_SQUARE_VIEW
+    var portmasterFreeplayYOffset:Float = getPortMasterSquareYOffset();
+    grpDifficulties.y += portmasterFreeplayYOffset;
+    difficultyDots.y += portmasterFreeplayYOffset;
+    diffSelLeft.y += portmasterFreeplayYOffset;
+    diffSelRight.y += portmasterFreeplayYOffset;
+    #end
+  }""",
+    "Freeplay difficulty controls square vertical placement"
+)
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    """    super.create();
+
+    FlxG.state.persistentUpdate = false;""",
+    """    super.create();
+
+    #if PORTMASTER_SQUARE_VIEW
+    capsuleHitbox.y += getPortMasterSquareYOffset();
+    #end
+
+    FlxG.state.persistentUpdate = false;""",
+    "Freeplay capsule hitbox square vertical placement"
+)
