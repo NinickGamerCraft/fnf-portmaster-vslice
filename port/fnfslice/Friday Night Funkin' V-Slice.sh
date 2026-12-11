@@ -16,7 +16,7 @@ source "$controlfolder/control.txt"
 get_controls
 
 GAMEDIR="/$directory/ports/fnfslice"
-GAME_DIR="$GAMEDIR/fnfslice"
+GAME_DIR="$GAMEDIR"
 CONFDIR="$GAME_DIR/conf"
 mkdir -p "$CONFDIR" "$GAME_DIR/mods"
 
