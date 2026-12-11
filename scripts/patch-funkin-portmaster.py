@@ -1962,7 +1962,7 @@ portmaster_patch_file(
               var hasExplicitLibrary:Bool = assetKey.indexOf(':') >= 0;
               var assetLibrary:Null<String> = hasExplicitLibrary ? Paths.getLibrary(assetKey) : null;
               var assetPath = Paths.stripLibrary(assetKey);
-              if (entry.renderType == 'animateatlas')
+              if (entry.renderType == 'animateatlas' || entry.renderType == 'multianimateatlas')
               {
                 var atlasPath:String = '';
                 if (hasExplicitLibrary)
