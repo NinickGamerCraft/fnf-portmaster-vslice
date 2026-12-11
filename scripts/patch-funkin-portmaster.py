@@ -1102,7 +1102,8 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/play/notes/NoteHoldCover.hx",
     "  public var holdNote:SustainTrail;",
-    "  public var holdNote:SustainTrail;\\n  var portmasterEndToken:Int = 0;",
+    """  public var holdNote:SustainTrail;
+  var portmasterEndToken:Int = 0;""",
     "hold cover bounded end-animation token"
 )
 portmaster_patch_file(
