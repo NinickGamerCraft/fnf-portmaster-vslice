@@ -2851,7 +2851,7 @@ class PortMasterLed
       }
       mutex.release();
       if (shouldWakeIdle) wake.release();
-    }, Math.max(100, durationMs));
+    }, Std.int(Math.max(100, durationMs)));
   }
 
   static function cancelIdleTimer():Void
