@@ -1433,7 +1433,7 @@ portmaster_patch_file(
     "source/funkin/play/notes/NoteSprite.hx",
     """    noteStyle.buildNoteSprite(this);
 
-    // \`false\` disables the update() function for performance.
+    // `false` disables the update() function for performance.
     this.active = noteStyle.isNoteAnimated();""",
     """    noteStyle.buildNoteSprite(this);
     #if PORTMASTER_SQUARE_VIEW
@@ -1441,7 +1441,7 @@ portmaster_patch_file(
     this.updateHitbox();
     #end
 
-    // \`false\` disables the update() function for performance.
+    // `false` disables the update() function for performance.
     this.active = noteStyle.isNoteAnimated();""",
     "square incoming note size"
 )
