@@ -627,9 +627,7 @@ freeplay_groups_patch = """    grpCapsules = new SongItemGroup();
     grpDifficulties = new FlxTypedSpriteGroup<DifficultySprite>(-300, 80);
 
     #if PORTMASTER_SQUARE_VIEW
-    final portmasterFreeplayYOffset:Float = (FlxG.height - FlxG.initialHeight) * 0.5;
-    grpCapsules.y += portmasterFreeplayYOffset;
-    grpDifficulties.y += portmasterFreeplayYOffset;
+    grpDifficulties.y += (FlxG.height - FlxG.initialHeight) * 0.5;
     #end
 
     difficultyDots = new FlxTypedSpriteGroup<DifficultyDot>(DEFAULT_DOTS_GROUP_POS[0], DEFAULT_DOTS_GROUP_POS[1]);
@@ -643,6 +641,33 @@ if freeplay_groups_patch not in source:
 if source.count(freeplay_groups_patch) != 1:
     raise SystemExit("Freeplay group square-offset verification failed.")
 freeplay.write_text(source)
+
+# SongMenuItem keeps its own hitbox outside the visual child transform. Apply
+# the square Y offset to intendedY itself so the capsule, target position and
+# input hitbox all stay aligned.
+song_item = root / "source/funkin/ui/freeplay/SongMenuItem.hx"
+if not song_item.is_file():
+    raise SystemExit(f"Pinned SongMenuItem.hx not found: {song_item}")
+source = song_item.read_text()
+song_y_anchor = """  public function intendedY(index:Float):Float
+  {
+    return (index * ((capsule.height * realScaled) + 10)) + 120;
+  }"""
+song_y_patch = """  public function intendedY(index:Float):Float
+  {
+    var intendedY:Float = (index * ((capsule.height * realScaled) + 10)) + 120;
+    #if PORTMASTER_SQUARE_VIEW
+    intendedY += (FlxG.height - FlxG.initialHeight) * 0.5;
+    #end
+    return intendedY;
+  }"""
+if song_y_patch not in source:
+    if source.count(song_y_anchor) != 1:
+        raise SystemExit("Unexpected SongMenuItem.hx: intendedY anchor is not unique.")
+    source = source.replace(song_y_anchor, song_y_patch, 1)
+if source.count(song_y_patch) != 1:
+    raise SystemExit("SongMenuItem square Y/hitbox alignment patch verification failed.")
+song_item.write_text(source)
 
 # The Options Codex owns the whole page tree, so translating the codex moves
 # every category and option row while the background and bottom back button stay anchored.
