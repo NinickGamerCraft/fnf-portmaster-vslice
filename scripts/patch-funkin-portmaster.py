@@ -1569,7 +1569,8 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/ui/freeplay/FreeplayState.hx",
     "    freeplayTxtBg.x = topLeftCornerText.x - 8;",
-    "    freeplayTxtBg.x = topLeftCornerText.x - 8;\\n    freeplayTxtBg.y = topLeftCornerText.y - 8;",
+    """    freeplayTxtBg.x = topLeftCornerText.x - 8;
+    freeplayTxtBg.y = topLeftCornerText.y - 8;""",
     "align Freeplay title background"
 )
 portmaster_patch_file(
@@ -1592,8 +1593,9 @@ portmaster_patch_file(
 )
 portmaster_patch_file(
     "source/funkin/ui/freeplay/AlbumRoll.hx",
-    "import funkin.graphics.FunkinSprite;",
-    "import flixel.FlxG;\\nimport funkin.graphics.FunkinSprite;",
+    "import flixel.group.FlxSpriteGroup;",
+    """import flixel.FlxG;
+import flixel.group.FlxSpriteGroup;""",
     "import FlxG for square AlbumRoll placement"
 )
 portmaster_patch_file(
