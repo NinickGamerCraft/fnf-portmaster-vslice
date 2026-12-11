@@ -1766,7 +1766,7 @@ class PortMasterExitSubState extends MusicBeatSubState
 portmaster_patch_file(
     "source/funkin/util/plugins/EvacuateDebugPlugin.hx",
     "import flixel.FlxBasic;",
-    "import flixel.FlxBasic;\\nimport flixel.FlxG;\\nimport flixel.input.gamepad.FlxGamepadInputID;",
+    "import flixel.FlxBasic;\nimport flixel.FlxG;\nimport flixel.input.gamepad.FlxGamepadInputID;",
     "import global exit chord gamepad symbols"
 )
 
