@@ -3130,6 +3130,25 @@ portmaster_patch_file(
       Reflect.setField(portmasterOptions, "noteFaceButtonMigrationV2", true);
       Save.instance.setModOptions("portmaster", portmasterOptions);
     }
+
+    // V3 completes the four-lane face-button remap and repairs legacy menu
+    // saves even when V2's migration flag was already persisted by an older build.
+    if (Reflect.field(portmasterOptions, "noteFaceButtonMigrationV3") != true)
+    {
+      portmasterSwapDefaultSavedBinding(padData, Control.NOTE_UP, Y, X);
+      portmasterSwapDefaultSavedBinding(padData, Control.NOTE_LEFT, X, Y);
+
+      if (Reflect.field(portmasterOptions, "uiFaceButtonMigrationV1") == true)
+      {
+        portmasterSwapDefaultSavedBinding(padData, Control.ACCEPT, B, A);
+        portmasterSwapDefaultSavedBinding(padData, Control.BACK, A, B);
+        portmasterSwapDefaultSavedBinding(padData, Control.CUTSCENE_ADVANCE, B, A);
+      }
+
+      if (padData != null) Save.instance.setControls(0, Gamepad(id), cast padData);
+      Reflect.setField(portmasterOptions, "noteFaceButtonMigrationV3", true);
+      Save.instance.setModOptions("portmaster", portmasterOptions);
+    }
     #end
 
     fromSaveData(padData, Gamepad(id));
@@ -3159,6 +3178,30 @@ portmaster_patch_file(
         [X];
         #end""",
     "PortMaster default Freeplay character select button"
+)
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    """      case Control.NOTE_UP:
+        [DPAD_UP, Y, LEFT_STICK_DIGITAL_UP, RIGHT_STICK_DIGITAL_UP];""",
+    """      case Control.NOTE_UP:
+        #if PORTMASTER_SQUARE_VIEW
+        [DPAD_UP, X, LEFT_STICK_DIGITAL_UP, RIGHT_STICK_DIGITAL_UP];
+        #else
+        [DPAD_UP, Y, LEFT_STICK_DIGITAL_UP, RIGHT_STICK_DIGITAL_UP];
+        #end""",
+    "swap X/Y only for square PortMaster note input"
+)
+portmaster_patch_file(
+    "source/funkin/input/Controls.hx",
+    """      case Control.NOTE_LEFT:
+        [DPAD_LEFT, X, LEFT_STICK_DIGITAL_LEFT, RIGHT_STICK_DIGITAL_LEFT];""",
+    """      case Control.NOTE_LEFT:
+        #if PORTMASTER_SQUARE_VIEW
+        [DPAD_LEFT, Y, LEFT_STICK_DIGITAL_LEFT, RIGHT_STICK_DIGITAL_LEFT];
+        #else
+        [DPAD_LEFT, X, LEFT_STICK_DIGITAL_LEFT, RIGHT_STICK_DIGITAL_LEFT];
+        #end""",
+    "swap X/Y only for square PortMaster note input"
 )
 portmaster_patch_file(
     "source/funkin/input/Controls.hx",
