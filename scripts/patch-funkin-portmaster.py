@@ -72,7 +72,7 @@ patches = (
     ),
     (
         "    FEATURE_DEBUG_DISPLAY.apply(this, !isMobile() || FEATURE_DEBUG_FUNCTIONS.isEnabled(this));",
-        "    FEATURE_DEBUG_DISPLAY.apply(this, false); // PortMaster: no debug overlay.",
+        "    FEATURE_DEBUG_DISPLAY.apply(this, true); // PortMaster: expose the built-in FPS/debug display option.",
     ),
     (
         """    if (isDesktop())
@@ -286,7 +286,7 @@ camera_zoom_patch = """  public function resetCameraZoom():Void
     if (isMinimalMode) return;
     // Apply square-canvas compensation and artistic zoom as independent factors.
     #if PORTMASTER_SQUARE_VIEW
-    currentCameraZoom = stageZoom * (FlxG.height / FlxG.initialHeight) * 1.30;
+    currentCameraZoom = stageZoom * 1.30;
     #else
     currentCameraZoom = stageZoom;
     #end"""
@@ -302,7 +302,7 @@ if source.count(camera_zoom_patch) != 1:
 target_zoom_anchor = "    var targetZoom = zoom * (direct ? FlxCamera.defaultZoom : stageZoom);"
 target_zoom_patch = """    var targetZoom = zoom * (direct ? FlxCamera.defaultZoom : stageZoom);
     #if PORTMASTER_SQUARE_VIEW
-    targetZoom *= (FlxG.height / FlxG.initialHeight) * 1.30;
+    targetZoom *= 1.30;
     #end"""
 if target_zoom_patch not in source:
     if source.count(target_zoom_anchor) != 1:
@@ -417,41 +417,38 @@ splash_patch = """    this.noteSplashes.zIndex = 50;
     this.add(this.noteSplashes);
 
     #if PORTMASTER_GLES2
-    if (isPlayer)
+    // Prewarm both lanes; opponent notes otherwise allocate during gameplay.
+    for (_ in 0...24)
     {
-      // Reuse note and hold sprites instead of constructing them during the chart.
-      for (_ in 0...8)
-      {
-        var note = new NoteSprite(noteStyle);
-        note.kill();
-        this.notes.add(note);
-      }
-      for (_ in 0...4)
-      {
-        var hold = new SustainTrail(0, 0, noteStyle);
-        hold.kill();
-        this.holdNotes.add(hold);
-      }
+      var note = new NoteSprite(noteStyle);
+      note.kill();
+      this.notes.add(note);
+    }
+    for (_ in 0...12)
+    {
+      var hold = new SustainTrail(0, 0, noteStyle);
+      hold.kill();
+      this.holdNotes.add(hold);
+    }
 
-      if (noteStyle.isNoteSplashEnabled())
+    if (noteStyle.isNoteSplashEnabled())
+    {
+      for (_ in 0...NOTE_SPLASH_CAP)
       {
-        for (_ in 0...NOTE_SPLASH_CAP)
-        {
-          var splash = new NoteSplash(noteStyle);
-          splash.kill();
-          this.noteSplashes.add(splash);
-        }
+        var splash = new NoteSplash(noteStyle);
+        splash.kill();
+        this.noteSplashes.add(splash);
       }
-      if (noteStyle.isHoldNoteCoverEnabled())
+    }
+    if (noteStyle.isHoldNoteCoverEnabled())
+    {
+      for (_ in 0...KEY_COUNT)
       {
-        for (_ in 0...KEY_COUNT)
-        {
-          var cover = new NoteHoldCover(noteStyle);
-          cover.exists = false;
-          cover.active = false;
-          cover.visible = false;
-          this.noteHoldCovers.add(cover);
-        }
+        var cover = new NoteHoldCover(noteStyle);
+        cover.exists = false;
+        cover.active = false;
+        cover.visible = false;
+        this.noteHoldCovers.add(cover);
       }
     }
     #end"""
@@ -671,13 +668,17 @@ if story_create_patch not in source:
         raise SystemExit("Unexpected StoryMenuState.hx: create anchor is not unique.")
     source = source.replace(story_create_anchor, story_create_patch, 1)
 for original, replacement, label in (
-    ("new FunkinSprite(levelBackground.x, 0).makeSolidColor", "new FunkinSprite(levelBackground.x, getPortMasterSquareYOffset()).makeSolidColor", "story black background"),
+    ("new FunkinSprite(levelBackground.x, getPortMasterSquareYOffset()).makeSolidColor", "new FunkinSprite(levelBackground.x, 0).makeSolidColor", "story black background"),
     ("tracklistText = new FlxText(0, levelBackground.x + levelBackground.height + 100, 0, 'Tracks', 32);",
      "tracklistText = new FlxText(0, levelBackground.x + levelBackground.height + 100 + getPortMasterSquareYOffset(), 0, 'Tracks', 32);", "story track list"),
     ("leftDifficultyArrow = new FlxSprite(FlxG.width - (useNotch ? (FullScreenScaleMode.gameNotchSize.x) + 410 : 410), 480);",
      "leftDifficultyArrow = new FlxSprite(FlxG.width - (useNotch ? (FullScreenScaleMode.gameNotchSize.x) + 410 : 410), 480 + getPortMasterSquareYOffset());", "story difficulty arrows"),
     ("levelBackground.y = 56;", "levelBackground.y = 56 + getPortMasterSquareYOffset();", "story background y"),
-    ("levelTitles.members[currentIndex].targetY = 480;", "levelTitles.members[currentIndex].targetY = 480 + getPortMasterSquareYOffset();", "story selected title"),
+    ("levelTitles.members[currentIndex].targetY = 480;", """#if PORTMASTER_SQUARE_VIEW
+levelTitles.members[currentIndex].targetY = FlxG.height * 0.5;
+#else
+levelTitles.members[currentIndex].targetY = 480;
+#end""", "story selected title"),
     ("      if (levelProps.members[ind] != prop) levelProps.replace(levelProps.members[ind], prop) ?? levelProps.add(prop);",
      """      if (levelProps.members[ind] != prop)
       {
@@ -964,13 +965,12 @@ portmaster_patch_file(
     "source/funkin/play/PlayState.hx",
     """    playerStrumline.y = Preferences.downscroll ? FlxG.height - playerStrumline.height - Constants.STRUMLINE_Y_OFFSET - noteStyle.getStrumlineOffsets()[1] : Constants.STRUMLINE_Y_OFFSET;
 
-    playerStrumline.zIndex = 1001;""",
-    """    playerStrumline.y = Preferences.downscroll ? FlxG.height - playerStrumline.height - Constants.STRUMLINE_Y_OFFSET - noteStyle.getStrumlineOffsets()[1] : Constants.STRUMLINE_Y_OFFSET;
-
     #if PORTMASTER_SQUARE_VIEW
-    playerStrumline.strumlineScale.set(1.25, 1.25);
-    playerStrumline.setNoteSpacing(1.25);
-    playerStrumline.y += Preferences.downscroll ? -52 : 52;
+    playerStrumline.strumlineScale.set(1.4, 1.4);
+    playerStrumline.setNoteSpacing(0.95);
+    playerStrumline.y = Preferences.downscroll
+      ? FlxG.height * 0.80 - playerStrumline.height - noteStyle.getStrumlineOffsets()[1]
+      : FlxG.height * 0.20 + noteStyle.getStrumlineOffsets()[1];
     if (Preferences.middleScroll)
     {
       playerStrumline.x = (FlxG.width - playerStrumline.width) * 0.5;
@@ -984,13 +984,12 @@ portmaster_patch_file(
     "source/funkin/play/PlayState.hx",
     """    opponentStrumline.y = Preferences.downscroll ? FlxG.height - opponentStrumline.height - Constants.STRUMLINE_Y_OFFSET - noteStyle.getStrumlineOffsets()[1] : Constants.STRUMLINE_Y_OFFSET;
 
-    opponentStrumline.zIndex = 1000;""",
-    """    opponentStrumline.y = Preferences.downscroll ? FlxG.height - opponentStrumline.height - Constants.STRUMLINE_Y_OFFSET - noteStyle.getStrumlineOffsets()[1] : Constants.STRUMLINE_Y_OFFSET;
-
     #if PORTMASTER_SQUARE_VIEW
-    opponentStrumline.strumlineScale.set(1.25, 1.25);
-    opponentStrumline.setNoteSpacing(1.25);
-    opponentStrumline.y += Preferences.downscroll ? -52 : 52;
+    opponentStrumline.strumlineScale.set(1.4, 1.4);
+    opponentStrumline.setNoteSpacing(0.95);
+    opponentStrumline.y = Preferences.downscroll
+      ? FlxG.height * 0.80 - opponentStrumline.height - noteStyle.getStrumlineOffsets()[1]
+      : FlxG.height * 0.20 + noteStyle.getStrumlineOffsets()[1];
     if (Preferences.middleScroll)
     {
       opponentStrumline.enterMiniMode(0.42);
@@ -1002,8 +1001,7 @@ portmaster_patch_file(
     "square opponent strumline scale and middle-scroll layout"
 )
 
-# The square lanes intentionally remain side-by-side in Classic mode; their
-# 25% scale increase is conservative enough to preserve separation.
+# The square lanes remain side-by-side in Classic mode; enlarged arrows use tighter spacing.
 
 
 # Some custom note-style assets mark splash/hold-cover clips as looping.
@@ -1145,6 +1143,9 @@ portmaster_patch_file(
         FlxTween.cancelTweensOf(sprite);
         sprite.revive();
         sprite.alpha = 1;
+        sprite.velocity.set(0, 0);
+        sprite.acceleration.set(0, 0);
+        sprite.drag.set(0, 0);
         return sprite;
       }
     }
@@ -1174,6 +1175,9 @@ portmaster_patch_file(
         FlxTween.cancelTweensOf(sprite);
         sprite.revive();
         sprite.alpha = 1;
+        sprite.velocity.set(0, 0);
+        sprite.acceleration.set(0, 0);
+        sprite.drag.set(0, 0);
         return sprite;
       }
     }
@@ -1272,7 +1276,7 @@ portmaster_patch_file(
   {
     title = level.buildTitleGraphic();
     #if PORTMASTER_SQUARE_VIEW
-    title.scale.set(1.15, 1.15);
+    title.scale.set(1.30, 1.30);
     title.updateHitbox();
     #end
     add(title);
@@ -1285,7 +1289,7 @@ portmaster_patch_file(
     lock.x = title.x + title.width + LOCK_PAD;""",
     """    lock = new FlxSprite(0, 0).loadGraphic(Paths.image('storymenu/ui/lock'));
     #if PORTMASTER_SQUARE_VIEW
-    lock.scale.set(1.15, 1.15);
+    lock.scale.set(1.30, 1.30);
     lock.updateHitbox();
     #end
     lock.x = title.x + title.width + LOCK_PAD;""",
@@ -1301,7 +1305,7 @@ portmaster_patch_file(
     """    healthBarBG.y = healthBarYPos;
     healthBarBG.screenCenter(X);
     #if PORTMASTER_SQUARE_VIEW
-    healthBarBG.scale.set(1.20, 1.20);
+    healthBarBG.scale.set(1.45, 1.45);
     healthBarBG.updateHitbox();
     healthBarBG.screenCenter(X);
     #end
@@ -1314,10 +1318,10 @@ portmaster_patch_file(
     healthBar.zIndex = 801;""",
     """    healthBar.createFilledBar(Constants.COLOR_HEALTH_BAR_RED, Constants.COLOR_HEALTH_BAR_GREEN);
     #if PORTMASTER_SQUARE_VIEW
-    healthBar.scale.set(1.20, 1.20);
+    healthBar.scale.set(1.45, 1.45);
     healthBar.updateHitbox();
-    healthBar.x = healthBarBG.x + 5;
-    healthBar.y = healthBarBG.y + 5;
+    healthBar.x = healthBarBG.x + (5 * 1.45);
+    healthBar.y = healthBarBG.y + (5 * 1.45);
     #end
     healthBar.zIndex = 801;""",
     "square HUD health bar fill scale"
@@ -1328,10 +1332,10 @@ portmaster_patch_file(
     scoreText.scrollFactor.set();""",
     """    scoreText.letterSpacing = -1;
     #if PORTMASTER_SQUARE_VIEW
-    scoreText.scale.set(1.20, 1.20);
+    scoreText.scale.set(1.35, 1.35);
     scoreText.updateHitbox();
     scoreText.x = healthBarBG.x + healthBarBG.width - 228;
-    scoreText.y = healthBarBG.y + 36;
+    scoreText.y = healthBarBG.y + (36 * 1.45);
     #end
     scoreText.scrollFactor.set();""",
     "square HUD score text scale"
@@ -1341,7 +1345,7 @@ portmaster_patch_file(
     "      dad.initHealthIcon(true); // Apply the character ID here",
     """      dad.initHealthIcon(true); // Apply the character ID here
       #if PORTMASTER_SQUARE_VIEW
-      iconP2.size.set(iconP2.size.x * 1.15, iconP2.size.y * 1.15);
+      iconP2.size.set(iconP2.size.x * 1.25, iconP2.size.y * 1.25);
       iconP2.snapToTargetSize();
       #end""",
     "square HUD opponent icon scale"
@@ -1351,7 +1355,7 @@ portmaster_patch_file(
     "      boyfriend.initHealthIcon(false); // Apply the character ID here",
     """      boyfriend.initHealthIcon(false); // Apply the character ID here
       #if PORTMASTER_SQUARE_VIEW
-      iconP1.size.set(iconP1.size.x * 1.15, iconP1.size.y * 1.15);
+      iconP1.size.set(iconP1.size.x * 1.25, iconP1.size.y * 1.25);
       iconP1.snapToTargetSize();
       #end""",
     "square HUD player icon scale"
@@ -1382,3 +1386,397 @@ print("PortMaster runtime defaults and async preload safeguards applied.")
 print("Square displays: square logical UI canvas; native stage zoom reveals additional vertical scene space.")
 print("Camera blend buffers are lazy; player note/hold/effect pools are prewarmed; note HSV shaders are lazy.")
 print("Title, main menu, story, Freeplay, options, transitions, and results receive square-screen positioning.")
+
+
+# Square-screen refinements: stage asset prewarm, note visuals, exit confirmation, and diagnostics.
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """        funkin.FunkinMemory.cacheNoteStyle(style);
+      }
+    }
+    #end""",
+    """        funkin.FunkinMemory.cacheNoteStyle(style);
+      }
+
+      #if PORTMASTER_GLES2
+      if (stageDirectory != 'shared')
+      {
+        var stageLibrary = LimeAssets.getLibrary(stageDirectory);
+        if (stageLibrary != null)
+        {
+          var stagePreloadStart:Float = haxe.Timer.stamp();
+          var stageImageAssets = stageLibrary.list(lime.utils.AssetType.IMAGE);
+          var stageImageCount:Int = 0;
+          for (asset in stageImageAssets)
+          {
+            var assetPath = '\${stageDirectory}:\${asset}';
+            funkin.FunkinMemory.cacheTexture(assetPath);
+            // FlxAnimate reads its sprite-map through OpenFL's BitmapData cache.
+            if (assetPath.endsWith('spritemap1.png')) OpenFLAssets.getBitmapData(assetPath, true);
+            stageImageCount++;
+          }
+          trace('[PortMaster][Preload] cached \${stageImageCount} images from \${stageDirectory} in \${Math.round((haxe.Timer.stamp() - stagePreloadStart) * 1000)}ms');
+        }
+        else
+        {
+          trace('[PortMaster][Preload] stage library unavailable: \${stageDirectory}');
+        }
+      }
+      #end
+    }
+    #end""",
+    "prewarm current stage textures before gameplay"
+)
+
+# Enlarge incoming notes and sustain trails, not just the receptors.
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteSprite.hx",
+    """    noteStyle.buildNoteSprite(this);
+
+    // \`false\` disables the update() function for performance.
+    this.active = noteStyle.isNoteAnimated();""",
+    """    noteStyle.buildNoteSprite(this);
+    #if PORTMASTER_SQUARE_VIEW
+    this.scale.set(this.scale.x * 1.35, this.scale.y * 1.35);
+    this.updateHitbox();
+    #end
+
+    // \`false\` disables the update() function for performance.
+    this.active = noteStyle.isNoteAnimated();""",
+    "square incoming note size"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/SustainTrail.hx",
+    """    zoom = 1.0;
+    zoom *= noteStyle.fetchHoldNoteScale();""",
+    """    zoom = 1.0;
+    zoom *= noteStyle.fetchHoldNoteScale();
+    #if PORTMASTER_SQUARE_VIEW
+    zoom *= 1.35;
+    #end""",
+    "square sustain note size"
+)
+
+# Restart a pooled splash even when it is asked to play the same animation again.
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteSplash.hx",
+    "    this.playAnimation('splash\${direction.nameUpper}\${variant}');",
+    "    this.playAnimation('splash\${direction.nameUpper}\${variant}', true);",
+    "restart reused note splash animation"
+)
+
+# Prevent a delayed holdCoverStart callback from switching a released hold back
+# into its infinite continuation animation.
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    "  var sparks:FlxSprite;",
+    "  var sparks:FlxSprite;\\n  var isEnding:Bool = false;",
+    "track hold-cover ending state"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """    if (holdNote == null || glow == null) return;
+    glow.setPosition(this.x, this.y);""",
+    """    if (holdNote == null || glow == null) return;
+    isEnding = false;
+    glow.setPosition(this.x, this.y);""",
+    "reset hold-cover ending state"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """    if (holdNote == null || glow == null) return;
+    var direction:NoteDirection = holdNote.noteDirection;
+    glow.animation.play('holdCover\${direction.colorName.toTitleCase()}');""",
+    """    if (isEnding || holdNote == null || glow == null) return;
+    var direction:NoteDirection = holdNote.noteDirection;
+    glow.animation.play('holdCover\${direction.colorName.toTitleCase()}');""",
+    "prevent hold loop after release"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """    if (holdNote == null || glow == null) return;
+    var direction:NoteDirection = holdNote.noteDirection;
+    glow.animation.play('holdCoverEnd\${direction.colorName.toTitleCase()}', true);""",
+    """    if (holdNote == null || glow == null) return;
+    isEnding = true;
+    var direction:NoteDirection = holdNote.noteDirection;
+    glow.animation.play('holdCoverEnd\${direction.colorName.toTitleCase()}', true);""",
+    "mark hold-cover end before animation"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    "    if (animationName.startsWith('holdCoverStart'))",
+    "    if (animationName.startsWith('holdCoverStart') && !isEnding)",
+    "ignore delayed hold-cover start callback"
+)
+
+# Increase Freeplay's actual capsule/label scale; FlxSpriteGroup.scale alone
+# does not resize every child sprite in this layout.
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/SongMenuItem.hx",
+    "  public var realScaled:Float = 0.8;",
+    "  public var realScaled:Float = 1.0;",
+    "Freeplay capsule child scale"
+)
+
+# Add a shared square offset to Freeplay's auxiliary labels and DJ.
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    """  override function create():Void
+  {
+    super.create();""",
+    """  inline function getPortMasterSquareYOffset():Float
+  {
+    #if PORTMASTER_SQUARE_VIEW
+    return (FlxG.height - FlxG.initialHeight) * 0.5;
+    #else
+    return 0;
+    #end
+  }
+
+  override function create():Void
+  {
+    super.create();""",
+    "Freeplay square offset helper"
+)
+for original, replacement, label in (
+    ("fpScoreDisplay = new FreeplayScore(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 353), 60, 7, 100, styleData);",
+     "fpScoreDisplay = new FreeplayScore(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 353), 60 + getPortMasterSquareYOffset(), 7, 100, styleData);", "Freeplay score display"),
+    ("letterSort = new LetterSort((CUTOUT_WIDTH * SONGS_POS_MULTI) + 400, 75);",
+     "letterSort = new LetterSort((CUTOUT_WIDTH * SONGS_POS_MULTI) + 400, 75 + getPortMasterSquareYOffset());", "Freeplay letter sort"),
+    ("txtCompletion = new AtlasText(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 95), 87, '69', AtlasFont.FREEPLAY_CLEAR);",
+     "txtCompletion = new AtlasText(FlxG.width - (FullScreenScaleMode.gameNotchSize.x + 95), 87 + getPortMasterSquareYOffset(), '69', AtlasFont.FREEPLAY_CLEAR);", "Freeplay completion label"),
+    ("ostName = new FlxText(8 - FullScreenScaleMode.gameNotchSize.x, 8, FlxG.width - 8 - 8, Constants.DEFAULT_OST_NAME, 48);",
+     "ostName = new FlxText(8 - FullScreenScaleMode.gameNotchSize.x, 8 + getPortMasterSquareYOffset(), FlxG.width - 8 - 8, Constants.DEFAULT_OST_NAME, 48);", "Freeplay OST label"),
+    ("charSelectHint = new FlxText(-40, 18, FlxG.width - 8 - 8, 'Press [ LOL ] to change characters', 32);",
+     "charSelectHint = new FlxText(-40, 18 + getPortMasterSquareYOffset(), FlxG.width - 8 - 8, 'Press [ LOL ] to change characters', 32);", "Freeplay character hint"),
+    ("createFreeplayDJ((CUTOUT_WIDTH * DJ_POS_MULTI) + 640, 366, currentCharacterId);",
+     "createFreeplayDJ((CUTOUT_WIDTH * DJ_POS_MULTI) + 640, 366 + getPortMasterSquareYOffset(), currentCharacterId);", "Freeplay DJ position"),
+):
+    portmaster_patch_file("source/funkin/ui/freeplay/FreeplayState.hx", original, replacement, label)
+
+# Story header labels follow the same centered content band.
+portmaster_patch_file(
+    "source/funkin/ui/story/StoryMenuState.hx",
+    "scoreText = new FlxText(Math.max(FullScreenScaleMode.gameNotchSize.x, 10), 10, 0, 'HIGH SCORE: 42069420');",
+    "scoreText = new FlxText(Math.max(FullScreenScaleMode.gameNotchSize.x, 10), 10 + getPortMasterSquareYOffset(), 0, 'HIGH SCORE: 42069420');",
+    "Story score label position"
+)
+portmaster_patch_file(
+    "source/funkin/ui/story/StoryMenuState.hx",
+    "levelTitleText = new FlxText(Math.max((FlxG.width * 0.7), FlxG.width - FullScreenScaleMode.gameNotchSize.x), 10, 0, 'LEVEL 1');",
+    "levelTitleText = new FlxText(Math.max((FlxG.width * 0.7), FlxG.width - FullScreenScaleMode.gameNotchSize.x), 10 + getPortMasterSquareYOffset(), 0, 'LEVEL 1');",
+    "Story level label position"
+)
+
+# Center the title intro credit sequence on square screens.
+portmaster_patch_file(
+    "source/funkin/ui/title/TitleState.hx",
+    "      money.y += (i * 60) + 200;",
+    """      #if PORTMASTER_SQUARE_VIEW
+      money.y += (FlxG.height * 0.5) - 60 + (i * 60);
+      #else
+      money.y += (i * 60) + 200;
+      #end""",
+    "center title intro credit text"
+)
+portmaster_patch_file(
+    "source/funkin/ui/title/TitleState.hx",
+    "    coolText.y += (textGroup.length * 60) + 200;",
+    """    #if PORTMASTER_SQUARE_VIEW
+    coolText.y += (FlxG.height * 0.5) - 60 + (textGroup.length * 60);
+    #else
+    coolText.y += (textGroup.length * 60) + 200;
+    #end""",
+    "center title intro additional text"
+)
+
+# Shift the preferences list into the square canvas instead of leaving it at y=30.
+portmaster_patch_file(
+    "source/funkin/ui/options/PreferencesMenu.hx",
+    """    createPrefItems();
+    createPrefDescription();
+
+    camFollow = new FlxObject(FlxG.width / 2, 0, 140, 70);""",
+    """    createPrefItems();
+    createPrefDescription();
+
+    #if PORTMASTER_SQUARE_VIEW
+    var portmasterOptionsYOffset:Float = (FlxG.height - FlxG.initialHeight) * 0.5;
+    for (item in items.members) if (item != null) item.y += portmasterOptionsYOffset;
+    for (item in preferenceItems.members) if (item != null) item.y += portmasterOptionsYOffset;
+    #end
+
+    camFollow = new FlxObject(FlxG.width / 2, 0, 140, 70);""",
+    "square preferences list position"
+)
+
+# Low-overhead frame hitch telemetry for the runtime log.
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """  override public function update(elapsed:Float):Void
+  {
+    if (criticalFailure) return;""",
+    """  override public function update(elapsed:Float):Void
+  {
+    #if PORTMASTER_GLES2
+    if (elapsed >= 0.080)
+    {
+      trace('[PortMaster][Frame] slow frame \${Math.round(elapsed * 1000)}ms | ' + currentChart.songName);
+    }
+    #end
+
+    if (criticalFailure) return;""",
+    "log severe gameplay frame hitches"
+)
+
+# FNF-style exit confirmation dialog; the default selection is NO.
+exit_dialog = root / "source/funkin/ui/PortMasterExitSubState.hx"
+exit_dialog.parent.mkdir(parents=True, exist_ok=True)
+exit_dialog.write_text("""package funkin.ui;
+
+import flixel.FlxG;
+import flixel.FlxSprite;
+import flixel.util.FlxColor;
+import funkin.Paths;
+import funkin.audio.FunkinSound;
+import funkin.graphics.FunkinSprite;
+
+class PortMasterExitSubState extends MusicBeatSubState
+{
+  public static var isOpen:Bool = false;
+
+  var selected:Int = 1;
+  var yesText:AtlasText;
+  var noText:AtlasText;
+
+  override public function create():Void
+  {
+    super.create();
+    isOpen = true;
+
+    var background = new FlxSprite(0, 0);
+    background.loadGraphic(Paths.image('menuBG'));
+    background.setGraphicSize(FlxG.width, FlxG.height);
+    background.updateHitbox();
+    background.scrollFactor.set();
+    background.alpha = 0.34;
+    add(background);
+
+    var shade = new FlxSprite(0, 0);
+    shade.makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
+    shade.scrollFactor.set();
+    shade.alpha = 0.76;
+    add(shade);
+
+    var panel = new FunkinSprite(0, 0);
+    panel.makeSolidColor(Std.int(FlxG.width * 0.84), Std.int(FlxG.height * 0.30), 0xFF242424);
+    panel.scrollFactor.set();
+    panel.screenCenter();
+    add(panel);
+
+    var prompt = new AtlasText(0, panel.y + panel.height * 0.22, 'QUIT THE GAME?', AtlasFont.BOLD);
+    prompt.screenCenter(X);
+    add(prompt);
+
+    yesText = new AtlasText(0, panel.y + panel.height * 0.62, 'YES', AtlasFont.BOLD);
+    noText = new AtlasText(0, panel.y + panel.height * 0.62, 'NO', AtlasFont.BOLD);
+    yesText.x = panel.x + panel.width * 0.25 - yesText.width * 0.5;
+    noText.x = panel.x + panel.width * 0.75 - noText.width * 0.5;
+    add(yesText);
+    add(noText);
+    updateSelection();
+  }
+
+  override public function update(elapsed:Float):Void
+  {
+    super.update(elapsed);
+    if (controls.UI_LEFT_P || controls.UI_RIGHT_P || controls.UI_UP_P || controls.UI_DOWN_P)
+    {
+      selected = 1 - selected;
+      updateSelection();
+      FunkinSound.playOnce(Paths.sound('scrollMenu'), 0.4);
+    }
+    if (controls.ACCEPT_P)
+    {
+      FunkinSound.playOnce(Paths.sound('confirmMenu'), 0.7);
+      if (selected == 0) Sys.exit(0);
+      else close();
+    }
+    else if (controls.BACK_P) close();
+  }
+
+  function updateSelection():Void
+  {
+    yesText.alpha = selected == 0 ? 1.0 : 0.55;
+    noText.alpha = selected == 1 ? 1.0 : 0.55;
+  }
+
+  override public function close():Void
+  {
+    isOpen = false;
+    super.close();
+  }
+
+  override public function destroy():Void
+  {
+    isOpen = false;
+    super.destroy();
+  }
+}
+""")
+
+portmaster_patch_file(
+    "source/funkin/util/plugins/EvacuateDebugPlugin.hx",
+    """  public function new()
+  {
+    super();
+  }""",
+    """  public function new()
+  {
+    super();
+  }
+
+  var exitChordWasDown:Bool = false;
+  var exitChordTapCount:Int = 0;
+  var lastExitChordTap:Float = 0;""",
+    "exit chord input state"
+)
+portmaster_patch_file(
+    "source/funkin/util/plugins/EvacuateDebugPlugin.hx",
+    """  override public function update(elapsed:Float):Void
+  {
+    super.update(elapsed);
+
+    if (FlxG.keys.justPressed.F4)""",
+    """  override public function update(elapsed:Float):Void
+  {
+    super.update(elapsed);
+
+    #if PORTMASTER_GLES2
+    var gamepad = FlxG.gamepads.lastActive;
+    var exitChordDown:Bool = gamepad != null && gamepad.pressed.START && gamepad.pressed.BACK;
+    if (exitChordDown && !exitChordWasDown)
+    {
+      var now:Float = haxe.Timer.stamp();
+      if (now - lastExitChordTap <= 0.8) exitChordTapCount++;
+      else exitChordTapCount = 1;
+      lastExitChordTap = now;
+
+      if (exitChordTapCount >= 2)
+      {
+        exitChordTapCount = 0;
+        if (FlxG.state != null && FlxG.state.subState == null && !funkin.ui.PortMasterExitSubState.isOpen)
+        {
+          FlxG.state.openSubState(new funkin.ui.PortMasterExitSubState());
+        }
+      }
+    }
+    exitChordWasDown = exitChordDown;
+    #end
+
+    if (FlxG.keys.justPressed.F4)""",
+    "Start Select double-chord exit dialog"
+)
+
+print("PortMaster refinements applied: selective stage prewarm, square HUD/lanes/menus, FPS option, hitch logs, and exit confirmation.")
