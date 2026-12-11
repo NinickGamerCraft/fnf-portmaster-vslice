@@ -2674,13 +2674,13 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/play/notes/SustainTrail.hx",
     "  var zoom:Float = 1;",
-    "  var zoom:Float = 1;\\n  var portmasterBaseZoom:Float = 1.0;",
+    "  var zoom:Float = 1;\n  var portmasterBaseZoom:Float = 1.0;",
     "store unscaled sustain-trail zoom"
 )
 portmaster_patch_file(
     "source/funkin/play/notes/SustainTrail.hx",
     "    zoom *= noteStyle.fetchHoldNoteScale();",
-    "    zoom *= noteStyle.fetchHoldNoteScale();\\n    portmasterBaseZoom = zoom;",
+    "    zoom *= noteStyle.fetchHoldNoteScale();\n    portmasterBaseZoom = zoom;",
     "capture base sustain-trail zoom after note-style setup"
 )
 portmaster_patch_file(
