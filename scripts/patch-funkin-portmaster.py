@@ -2875,6 +2875,7 @@ led_helper.parent.mkdir(parents=True, exist_ok=True)
 led_helper.write_text("""package funkin.util;
 
 import funkin.play.notes.NoteDirection;
+import funkin.save.Save;
 #if PORTMASTER_GLES2
 import sys.FileSystem;
 import sys.thread.Lock;
@@ -2887,8 +2888,54 @@ private typedef PortMasterLedRequest =
   var mode:String;
 }
 
+interface PortMasterLedBackend
+{
+  public function isAvailable():Bool;
+  public function setPreset(preset:String):Bool;
+}
+
+class NullPortMasterLedBackend implements PortMasterLedBackend
+{
+  public function new() {}
+  public function isAvailable():Bool return false;
+  public function setPreset(preset:String):Bool return false;
+}
+
+#if PORTMASTER_GLES2
+class McuPortMasterLedBackend implements PortMasterLedBackend
+{
+  final binary:String;
+  final useRoot:Bool;
+  final useSudo:Bool;
+
+  public function new(binary:String, useRoot:Bool, useSudo:Bool)
+  {
+    this.binary = binary;
+    this.useRoot = useRoot;
+    this.useSudo = useSudo;
+  }
+
+  public function isAvailable():Bool
+  {
+    return binary != '' && FileSystem.exists(binary) && (useRoot || useSudo);
+  }
+
+  public function setPreset(preset:String):Bool
+  {
+    if (!isAvailable()) return false;
+    var status:Int = useRoot ? Sys.command(binary, [preset]) : Sys.command('sudo', ['-n', binary, preset]);
+    return status == 0;
+  }
+}
+#end
+
 class PortMasterLed
 {
+  static var initialized:Bool = false;
+  static var available:Bool = false;
+  static var enabled:Bool = false;
+  static var backend:PortMasterLedBackend = new NullPortMasterLedBackend();
+
   #if PORTMASTER_GLES2
   static var workerStarted:Bool = false;
   static var pending:Null<PortMasterLedRequest> = null;
@@ -2896,9 +2943,72 @@ class PortMasterLed
   static var wake:Lock = new Lock();
   static var resetToken:Int = 0;
   static var idleTimer:Null<haxe.Timer> = null;
+  static var titleBeatIndex:Int = 0;
+  #end
 
-  static function enqueue(request:PortMasterLedRequest):Void
+  public static function initialize():Void
   {
+    if (initialized) return;
+    initialized = true;
+
+    #if PORTMASTER_GLES2
+    var binary:String = Sys.getEnv('FNF_MCU_LED_BIN') ?? '';
+    backend = new McuPortMasterLedBackend(
+      binary,
+      Sys.getEnv('FNF_MCU_LED_ROOT') == '1',
+      Sys.getEnv('FNF_MCU_LED_SUDO') == '1'
+    );
+    available = backend.isAvailable();
+
+    var options:Dynamic = Save.instance.getModOptions('portmaster');
+    if (available && Reflect.field(options, 'dynamicRgbInitialized') != true)
+    {
+      Reflect.setField(options, 'dynamicRgbEnabled', true);
+      Reflect.setField(options, 'dynamicRgbInitialized', true);
+      Save.instance.setModOptions('portmaster', options);
+    }
+    enabled = available && Reflect.field(options, 'dynamicRgbEnabled') != false;
+    if (available) Sys.println('[PortMaster][LED] backend=mcu_led enabled=' + enabled);
+    #end
+  }
+
+  public static function isAvailable():Bool
+  {
+    initialize();
+    return available;
+  }
+
+  public static function isEnabled():Bool
+  {
+    initialize();
+    return available && enabled;
+  }
+
+  public static function setEnabled(value:Bool):Void
+  {
+    initialize();
+    if (!available) return;
+
+    enabled = value;
+    var options:Dynamic = Save.instance.getModOptions('portmaster');
+    Reflect.setField(options, 'dynamicRgbEnabled', value);
+    Reflect.setField(options, 'dynamicRgbInitialized', true);
+    Save.instance.setModOptions('portmaster', options);
+
+    if (value) enqueue({mode: 'Breathing_Cyan'});
+    else
+    {
+      cancelIdleTimer();
+      enqueue({mode: 'OFF'}, true);
+    }
+  }
+
+  #if PORTMASTER_GLES2
+  static function enqueue(request:PortMasterLedRequest, force:Bool = false):Void
+  {
+    initialize();
+    if (!available || (!enabled && !force)) return;
+
     if (!workerStarted)
     {
       workerStarted = true;
@@ -2912,8 +3022,10 @@ class PortMasterLed
     if (shouldWake) wake.release();
   }
 
-  static function scheduleIdle(durationMs:Float):Void
+  static function scheduleReset(durationMs:Float, resetMode:String):Void
   {
+    if (!isEnabled()) return;
+
     mutex.acquire();
     resetToken++;
     var token:Int = resetToken;
@@ -2922,17 +3034,17 @@ class PortMasterLed
     idleTimer = haxe.Timer.delay(function()
     {
       mutex.acquire();
-      var shouldWakeIdle:Bool = false;
+      var shouldWakeReset:Bool = false;
       if (token == resetToken)
       {
         resetToken++;
         idleTimer = null;
-        shouldWakeIdle = pending == null;
-        pending = {mode: 'Breathing_Cyan'};
+        shouldWakeReset = pending == null;
+        pending = {mode: resetMode};
       }
       mutex.release();
-      if (shouldWakeIdle) wake.release();
-    }, Std.int(Math.max(100, durationMs)));
+      if (shouldWakeReset) wake.release();
+    }, Std.int(Math.max(80, durationMs)));
     mutex.release();
   }
 
@@ -2952,7 +3064,6 @@ class PortMasterLed
   {
     var lastMode:String = '';
     var lastFailure:String = '';
-
     while (true)
     {
       wake.wait();
@@ -2962,52 +3073,37 @@ class PortMasterLed
       mutex.release();
       if (request == null || request.mode == lastMode) continue;
 
-      var ledBinary:String = Sys.getEnv('FNF_MCU_LED_BIN') ?? '';
-      if (ledBinary == '' || !FileSystem.exists(ledBinary))
-      {
-        if (lastFailure != 'missing')
-        {
-          Sys.println('[PortMaster][LED] mcu_led binary unavailable; preset feedback disabled.');
-          lastFailure = 'missing';
-        }
-        continue;
-      }
-
-      var ledStatus:Int = 1;
-      if (Sys.getEnv('FNF_MCU_LED_ROOT') == '1')
-      {
-        ledStatus = Sys.command(ledBinary, [request.mode]);
-      }
-      else if (Sys.getEnv('FNF_MCU_LED_SUDO') == '1')
-      {
-        ledStatus = Sys.command('sudo', ['-n', ledBinary, request.mode]);
-      }
-
-      if (ledStatus == 0)
+      if (backend.setPreset(request.mode))
       {
         lastMode = request.mode;
         lastFailure = '';
-        Sys.println('[PortMaster][LED] applied mcu_led preset: ' + request.mode);
       }
       else if (lastFailure != request.mode)
       {
-        Sys.println('[PortMaster][LED] preset failed: ' + request.mode + ' (exit ' + ledStatus + ')');
+        Sys.println('[PortMaster][LED] preset failed: ' + request.mode);
         lastFailure = request.mode;
       }
     }
+  }
+
+  static function pulse(mode:String, durationMs:Float):Void
+  {
+    if (!isEnabled()) return;
+    scheduleReset(Math.max(240, durationMs), 'OFF');
+    enqueue({mode: mode});
   }
   #end
 
   public static function note(direction:NoteDirection, durationMs:Float = 0):Void
   {
     #if PORTMASTER_GLES2
-    scheduleIdle(durationMs > 0 ? durationMs + 80 : 140);
+    var pulseDuration:Float = Math.max(240, durationMs + 120);
     switch (direction)
     {
-      case LEFT: enqueue({mode: 'Purple'});
-      case DOWN: enqueue({mode: 'Cyan'});
-      case UP: enqueue({mode: 'Green'});
-      case RIGHT: enqueue({mode: 'Red'});
+      case LEFT: pulse('Purple', pulseDuration);
+      case DOWN: pulse('Cyan', pulseDuration);
+      case UP: pulse('Green', pulseDuration);
+      case RIGHT: pulse('Red', pulseDuration);
     }
     #end
   }
@@ -3015,16 +3111,58 @@ class PortMasterLed
   public static function miss():Void
   {
     #if PORTMASTER_GLES2
-    scheduleIdle(180);
-    enqueue({mode: 'Breathing_Purple'});
+    pulse('Purple', 260);
+    #end
+  }
+
+  public static function menuBeat():Void
+  {
+    #if PORTMASTER_GLES2
+    pulse('Orange', 140);
+    #end
+  }
+
+  public static function titleBeat():Void
+  {
+    #if PORTMASTER_GLES2
+    if (!isEnabled()) return;
+    var colors:Array<String> = ['Purple', 'Blue', 'White'];
+    var color:String = colors[titleBeatIndex % colors.length];
+    titleBeatIndex++;
+    pulse(color, 160);
+    #end
+  }
+
+  public static function loadingBeat():Void
+  {
+    #if PORTMASTER_GLES2
+    pulse('White', 150);
+    #end
+  }
+
+  public static function confirm():Void
+  {
+    #if PORTMASTER_GLES2
+    pulse('White', 180);
     #end
   }
 
   public static function idle():Void
   {
     #if PORTMASTER_GLES2
+    if (!isEnabled()) return;
     cancelIdleTimer();
     enqueue({mode: 'Breathing_Cyan'});
+    #end
+  }
+
+  public static function turnOff():Void
+  {
+    #if PORTMASTER_GLES2
+    initialize();
+    if (!available) return;
+    cancelIdleTimer();
+    enqueue({mode: 'OFF'}, true);
     #end
   }
 }
@@ -3074,6 +3212,42 @@ portmaster_patch_file(
     Sys.println('[PortMaster][PlayState] destroy begin');
     performCleanup();""",
     "restore idle RGB LED when leaving gameplay"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    // Calling event.cancelEvent() skips animations and penalties. Neat!
+    if (event.eventCanceled) return;
+
+    health += event.healthChange;""",
+    """    // Calling event.cancelEvent() skips animations and penalties. Neat!
+    if (event.eventCanceled) return;
+
+    #if PORTMASTER_GLES2
+    // Wrong-direction presses are real ghost misses too, not just notes left behind.
+    PortMasterLed.miss();
+    #end
+
+    health += event.healthChange;""",
+    "reactive RGB feedback for wrong-direction ghost misses"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/options/PreferencesMenu.hx",
+    """    createPrefItemPercentage('Strumline Background'""",
+    """    #if PORTMASTER_GLES2
+    funkin.util.PortMasterLed.initialize();
+    createPrefItemCheckbox('Dynamic RGB Console Colors',
+      'Enable reactive console LED colors for note hits, misses, menu beats, loading, and selections.',
+      function(value:Bool):Void
+      {
+        funkin.util.PortMasterLed.setEnabled(value);
+      },
+      funkin.util.PortMasterLed.isEnabled(),
+      funkin.util.PortMasterLed.isAvailable());
+    #end
+    createPrefItemPercentage('Strumline Background'""",
+    "Dynamic RGB Console Colors preference"
 )
 
 # Reuse FNF's existing note-vibration handler through Lime's SDL gamepad rumble API.
