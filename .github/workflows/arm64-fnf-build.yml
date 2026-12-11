@@ -303,58 +303,81 @@ jobs:
             done
           } 2>&1 | tee /tmp/ci-logs/binary-verification.log
 
-      - name: Assemble package (game binaries + bundled glibc runtime, no assets)
+      - name: Assemble clean PortMaster directory (game binaries + bundled glibc, no assets)
         run: |
           set -euxo pipefail
           SRC="$PWD/upstream/export/release/linux/bin"
-          PKG="$RUNNER_TEMP/pkg/fnf"
-          mkdir -p "$PKG/glibc"
-          # Everything except the (proprietary) assets directory.
-          cp -a "$SRC/." "$PKG/"
-          rm -rf "$PKG/assets"
-          strip --strip-unneeded "$PKG/Funkin" "$PKG/lime.ndll"
+          DIST="$GITHUB_WORKSPACE/dist"
+          GAME="$DIST/fnf-vslice"
+          mkdir -p "$GAME/glibc"
+          cp -a "$SRC/." "$GAME/"
+          rm -rf "$GAME/assets"
+          strip --strip-unneeded "$GAME/Funkin" "$GAME/lime.ndll"
 
           L=/lib/aarch64-linux-gnu
           for f in libc.so.6 libm.so.6 libdl.so.2 libpthread.so.0 librt.so.1 \
                    libutil.so.1 libresolv.so.2 libanl.so.1 libgcc_s.so.1 \
                    libstdc++.so.6 ld-linux-aarch64.so.1; do
-            if [ -e "$L/$f" ]; then cp -L "$L/$f" "$PKG/glibc/"; else echo "missing $f (skipped)"; fi
+            if [ -e "$L/$f" ]; then cp -L "$L/$f" "$GAME/glibc/"; else echo "missing $f (skipped)"; fi
           done
-          test -f "$PKG/glibc/libc.so.6"
-          # The loader sits next to Funkin so /proc/self/exe (used for the
-          # application directory) resolves to the game folder.
-          cp -L "$L/ld-linux-aarch64.so.1" "$PKG/ld-aarch64.so"
+          test -f "$GAME/glibc/libc.so.6"
+          cp -L "$L/ld-linux-aarch64.so.1" "$GAME/ld-aarch64.so"
 
-          cat > "$PKG/run_fnf.sh" <<'EOS'
+          cat > "$GAME/run_fnf.sh" <<'EOS'
           #!/bin/sh
           D="$(cd "$(dirname "$0")" && pwd)"
           cd "$D"
-          # Only the bundled glibc is forced; every other library is resolved through the
-          # system's /etc/ld.so.cache exactly like a native process (so the console's own
-          # Mali driver in /usr/local/lib/aarch64-linux-gnu is picked, not the generic one).
-          exec "$D/ld-aarch64.so" \
-            --library-path "$D/glibc" \
-            "$D/Funkin" "$@"
+          ulimit -c unlimited 2>/dev/null || true
+          export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-kmsdrm}"
+          printf '[FNF] SDL_VIDEODRIVER=%s\n' "$SDL_VIDEODRIVER"
+          if [ -n "${SDL_GAMECONTROLLERCONFIG_FILE:-}" ] && [ -f "$SDL_GAMECONTROLLERCONFIG_FILE" ]; then
+            if grep -q '^190000004b4800000011000000010000,.*x:b2,y:b3' "$SDL_GAMECONTROLLERCONFIG_FILE"; then
+              fnf_mapping_file="$(mktemp "${TMPDIR:-/tmp}/fnf-gamecontrollerdb.XXXXXX")"
+              sed '/^190000004b4800000011000000010000,/s/,x:b2,/,x:__fnf_xy_swap__,/; /^190000004b4800000011000000010000,/s/,y:b3,/,y:b2,/; /^190000004b4800000011000000010000,/s/,x:__fnf_xy_swap__,/,x:b3,/' "$SDL_GAMECONTROLLERCONFIG_FILE" > "$fnf_mapping_file"
+              if grep -q '^190000004b4800000011000000010000,.*x:b3,y:b2' "$fnf_mapping_file"; then
+                export SDL_GAMECONTROLLERCONFIG_FILE="$fnf_mapping_file"
+              else
+                rm -f "$fnf_mapping_file"
+              fi
+            fi
+          fi
+          case "${SDL_GAMECONTROLLERCONFIG:-}" in
+            190000004b4800000011000000010000,*)
+              if printf '%s' "$SDL_GAMECONTROLLERCONFIG" | grep -q ',x:b2,' &&
+                 printf '%s' "$SDL_GAMECONTROLLERCONFIG" | grep -q ',y:b3,'; then
+                SDL_GAMECONTROLLERCONFIG=$(printf '%s' "$SDL_GAMECONTROLLERCONFIG" | sed -e 's/,x:b2,/,x:__fnf_xy_swap__,/' -e 's/,y:b3,/,y:b2,/' -e 's/,x:__fnf_xy_swap__,/,x:b3,/')
+                export SDL_GAMECONTROLLERCONFIG
+              fi
+            ;;
+          esac
+          exec "$D/ld-aarch64.so" --library-path "$D/glibc" "$D/Funkin" "$@"
           EOS
-          cat > "$PKG/README_ASSETS.txt" <<'EOS'
-          This package intentionally contains NO game assets.
-          Copy the "assets" folder from the official Friday Night Funkin' 0.8.6 release
-          (itch.io, Linux build) into this folder, next to "Funkin".
-          Then: chmod +x Funkin ld-aarch64.so run_fnf.sh glibc/ld-linux-aarch64.so.1
-                ./run_fnf.sh
-          glibc/ holds unmodified GNU C Library / GCC runtime libraries from
-          Ubuntu 24.04 (LGPL); source: https://packages.ubuntu.com
-          EOS
-          chmod +x "$PKG/run_fnf.sh" "$PKG/Funkin" "$PKG/ld-aarch64.so" "$PKG/glibc/ld-linux-aarch64.so.1"
-          du -sh "$PKG"
-          tar -C "$RUNNER_TEMP/pkg" -czf fnf-0.8.6-linux-arm64-bundled.tar.gz fnf
-          ls -la fnf-0.8.6-linux-arm64-bundled.tar.gz
 
-      - name: Upload package (without assets)
+          cat > "$GAME/README_ASSETS.txt" <<'EOS'
+          This PortMaster package intentionally excludes proprietary game assets.
+          Copy the "assets" folder from the official Friday Night Funkin' 0.8.6 Linux release
+          into this "fnf-vslice" folder, next to "Funkin".
+          The final SD-card layout is:
+            /roms/ports/fnf-vslice.sh
+            /roms/ports/fnf-vslice/Funkin
+            /roms/ports/fnf-vslice/assets/
+          EOS
+
+          cp portmaster/fnf-vslice.sh "$DIST/fnf-vslice.sh"
+          chmod +x "$DIST/fnf-vslice.sh" "$GAME/run_fnf.sh" "$GAME/Funkin" "$GAME/ld-aarch64.so" "$GAME/glibc/ld-linux-aarch64.so.1"
+          test -f "$DIST/fnf-vslice.sh"
+          test -f "$GAME/Funkin"
+          test -f "$GAME/run_fnf.sh"
+          test -f "$GAME/ld-aarch64.so"
+          test -f "$GAME/glibc/libc.so.6"
+          find "$DIST" -maxdepth 2 -type f -printf '%P\n' | sort
+          du -sh "$DIST"
+
+      - name: Upload clean PortMaster package (ZIP artifact, no nested tar.gz)
         uses: actions/upload-artifact@v4
         with:
-          name: fnf-0.8.6-linux-arm64-bundled
-          path: fnf-0.8.6-linux-arm64-bundled.tar.gz
+          name: fnf-vslice-portmaster-arm64
+          path: dist/
           if-no-files-found: error
           retention-days: 7
 
