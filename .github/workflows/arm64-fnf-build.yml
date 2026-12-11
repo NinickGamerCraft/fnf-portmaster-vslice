@@ -169,7 +169,22 @@ jobs:
         run: |
           set -euxo pipefail
           {
-            haxelib run hmm install
+            # Git-backed Haxelib dependencies can fail transiently while cloning
+            # (HTTP/2 resets, runner-side network hiccups). Retry the complete,
+            # idempotent HMM install; remove only an incomplete Lime checkout.
+            installed=0
+            for attempt in 1 2 3; do
+              echo "HMM dependency install attempt $attempt/3"
+              if haxelib run hmm install; then
+                installed=1
+                break
+              fi
+              if [ "$attempt" -lt 3 ]; then
+                rm -rf .haxelib/lime
+                sleep $((attempt * 5))
+              fi
+            done
+            test "$installed" -eq 1
             haxelib dev hxcpp "$RUNNER_TEMP/hxcpp"
             haxelib list
           } 2>&1 | tee /tmp/ci-logs/hmm-install.log
