@@ -36,20 +36,46 @@ export XDG_DATA_HOME="$CONFDIR"
 export XDG_CONFIG_HOME="$CONFDIR"
 export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
 
-# R36T Max ArkOS4Clone exposes the joystick RGB ring through mcu_led.
-# The utility accepts named Breathing_* modes; "Flow" and "OFF" are invalid.
+# R36T Max ArkOS4Clone exposes its joystick RGB ring through the mcu_led backend.
+# Follow ArkOS4Clone's own LedControl implementation: detect LED_TYPE=mcu_led,
+# enable GPIO 65, then invoke mcu_led with the required privileges.
 MCU_LED_BIN="$(command -v mcu_led 2>/dev/null || true)"
-export FNF_MCU_LED_BIN="$MCU_LED_BIN"
+if [ -z "$MCU_LED_BIN" ] && [ -x "/usr/bin/mcu_led" ]; then
+  MCU_LED_BIN="/usr/bin/mcu_led"
+fi
 if [ -z "$MCU_LED_BIN" ] && [ -x "/usr/local/bin/mcu_led" ]; then
   MCU_LED_BIN="/usr/local/bin/mcu_led"
 fi
 
-if [ -n "$MCU_LED_BIN" ]; then
-  if ! "$MCU_LED_BIN" Breathing_Cyan >/dev/null 2>&1; then
-    echo "[FNF] Could not set R36T Max RGB mode to Breathing_Cyan."
+LED_TYPE=""
+if [ -x "/usr/local/bin/console_detect" ]; then
+  LED_TYPE="$(/usr/local/bin/console_detect -s 2>/dev/null | sed -n 's/^LED_TYPE=//p' | head -n 1)"
+fi
+
+if [ "$LED_TYPE" = "mcu_led" ] && [ -n "$MCU_LED_BIN" ]; then
+  export FNF_MCU_LED_BIN="$MCU_LED_BIN"
+  if command -v sudo >/dev/null 2>&1; then
+    if sudo -n sh -c 'GPIO_NUM=65; GPIO_DIR="/sys/class/gpio/gpio$GPIO_NUM"; [ -d "$GPIO_DIR" ] || echo "$GPIO_NUM" > /sys/class/gpio/export; echo out > "$GPIO_DIR/direction"; echo 1 > "$GPIO_DIR/value"' >/dev/null 2>&1 &&
+       sudo -n "$MCU_LED_BIN" Breathing_Cyan >/dev/null 2>&1; then
+      echo "[FNF] R36T Max RGB ring initialized (mcu_led / Breathing_Cyan)."
+    else
+      echo "[FNF] R36T Max RGB initialization failed; continuing without LED feedback."
+      unset FNF_MCU_LED_BIN
+    fi
+  elif [ "$(id -u)" -eq 0 ]; then
+    GPIO_NUM=65
+    GPIO_DIR="/sys/class/gpio/gpio$GPIO_NUM"
+    [ -d "$GPIO_DIR" ] || echo "$GPIO_NUM" > /sys/class/gpio/export 2>/dev/null || true
+    echo out > "$GPIO_DIR/direction" 2>/dev/null || true
+    echo 1 > "$GPIO_DIR/value" 2>/dev/null || true
+    "$MCU_LED_BIN" Breathing_Cyan >/dev/null 2>&1 || unset FNF_MCU_LED_BIN
+  else
+    echo "[FNF] mcu_led detected but no non-interactive privilege helper is available."
+    unset FNF_MCU_LED_BIN
   fi
 else
-  echo "[FNF] RGB controller utility not found; leaving system LED mode unchanged."
+  unset FNF_MCU_LED_BIN
+  echo "[FNF] No compatible mcu_led hardware detected; leaving other handhelds unchanged."
 fi
 
 pm_platform_helper "$GAME_DIR/Funkin"
