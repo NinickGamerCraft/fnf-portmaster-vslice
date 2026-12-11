@@ -284,9 +284,9 @@ camera_zoom_anchor = """  public function resetCameraZoom():Void
 camera_zoom_patch = """  public function resetCameraZoom():Void
   {
     if (isMinimalMode) return;
-    // Apply camera zoom level from stage data.
+    // Apply square-canvas compensation and artistic zoom as independent factors.
     #if PORTMASTER_SQUARE_VIEW
-    currentCameraZoom = stageZoom * 1.30;
+    currentCameraZoom = stageZoom * (FlxG.height / FlxG.initialHeight) * 1.30;
     #else
     currentCameraZoom = stageZoom;
     #end"""
@@ -296,6 +296,20 @@ if camera_zoom_patch not in source:
     source = source.replace(camera_zoom_anchor, camera_zoom_patch, 1)
 if source.count(camera_zoom_patch) != 1:
     raise SystemExit("Square gameplay camera zoom patch verification failed.")
+
+# Camera Zoom events can overwrite resetCameraZoom during a song. Apply the
+# same independent square-canvas and artistic factors to direct and stage events.
+target_zoom_anchor = "    var targetZoom = zoom * (direct ? FlxCamera.defaultZoom : stageZoom);"
+target_zoom_patch = """    var targetZoom = zoom * (direct ? FlxCamera.defaultZoom : stageZoom);
+    #if PORTMASTER_SQUARE_VIEW
+    targetZoom *= (FlxG.height / FlxG.initialHeight) * 1.30;
+    #end"""
+if target_zoom_patch not in source:
+    if source.count(target_zoom_anchor) != 1:
+        raise SystemExit("Unexpected PlayState.hx: camera zoom event anchor is not unique.")
+    source = source.replace(target_zoom_anchor, target_zoom_patch, 1)
+if source.count(target_zoom_patch) != 1:
+    raise SystemExit("Square camera zoom event verification failed.")
 playstate.write_text(source)
 
 # Avoid allocating three full-size intermediate render targets for every camera.
