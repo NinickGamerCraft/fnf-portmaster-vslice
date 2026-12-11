@@ -1338,7 +1338,69 @@ portmaster_patch_file(
     "square Story lock scale"
 )
 
-# Keep the health bar, fill, score text, and health icons at the original 1.0 scale.
+# Scale the health bar, score text and both health icons as one aligned HUD unit.
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    var healthBarYPos:Float = isDownscroll ? FlxG.height * 0.1 : FlxG.height * 0.9;
+
+    healthBarBG.y = healthBarYPos;""",
+    """    var healthBarYPos:Float = isDownscroll ? FlxG.height * 0.1 : FlxG.height * 0.9;
+
+    var portmasterHudScale:Float = 1.0;
+    #if PORTMASTER_SQUARE_VIEW
+    portmasterHudScale = 1.15;
+    healthBarBG.scale.set(portmasterHudScale, portmasterHudScale);
+    healthBarBG.updateHitbox();
+    healthBar.scale.set(portmasterHudScale, portmasterHudScale);
+    scoreText.scale.set(portmasterHudScale, portmasterHudScale);
+    #end
+
+    healthBarBG.y = healthBarYPos;""",
+    "scale square health HUD together"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    healthBar.x = healthBarBG.x + 4;
+    healthBar.y = healthBarBG.y + 4;""",
+    """    healthBar.x = healthBarBG.x + (4 * portmasterHudScale);
+    healthBar.y = healthBarBG.y + (4 * portmasterHudScale);""",
+    "align scaled health fill"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    scoreText.x = healthBarBG.x + healthBarBG.width - 190;
+    scoreText.y = healthBarBG.y + 30;""",
+    """    scoreText.x = healthBarBG.x + healthBarBG.width - (190 * portmasterHudScale);
+    scoreText.y = healthBarBG.y + (30 * portmasterHudScale);""",
+    "align scaled score text"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """      iconP2 = new HealthIcon('dad', 1);
+      iconP2.y = healthBar.y - (iconP2.height / 2);""",
+    """      iconP2 = new HealthIcon('dad', 1);
+      #if PORTMASTER_SQUARE_VIEW
+      iconP2.scale.set(1.15, 1.15);
+      iconP2.updateHitbox();
+      #end
+      iconP2.y = healthBar.y - (iconP2.height / 2);""",
+    "scale opponent health icon"
+)
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """      iconP1 = new HealthIcon('bf', 0);
+      iconP1.y = healthBar.y - (iconP1.height / 2);""",
+    """      iconP1 = new HealthIcon('bf', 0);
+      #if PORTMASTER_SQUARE_VIEW
+      iconP1.scale.set(1.15, 1.15);
+      iconP1.updateHitbox();
+      #end
+      iconP1.y = healthBar.y - (iconP1.height / 2);""",
+    "scale player health icon"
+)
+
+
+# The square HUD uses a moderate, shared scale so bar, fill, score and icons remain aligned.
 # Their previous 1.2/1.6 multipliers made the HUD oversized on the square display.
 
 # Upstream enables pointer validation and stack-trace metadata unconditionally.
