@@ -1101,6 +1101,12 @@ portmaster_patch_file(
 )
 portmaster_patch_file(
     "source/funkin/play/notes/NoteHoldCover.hx",
+    "  public var holdNote:SustainTrail;",
+    "  public var holdNote:SustainTrail;\\n  var portmasterEndToken:Int = 0;",
+    "hold cover bounded end-animation token"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
     """  public function playEnd():Void
   {
     var direction:NoteDirection = holdNote.noteDirection;
@@ -1112,8 +1118,16 @@ portmaster_patch_file(
     var direction:NoteDirection = holdNote.noteDirection;
     glow.animation.play('holdCoverEnd${direction.colorName.toTitleCase()}', true);
     if (glow.animation.curAnim != null) glow.animation.curAnim.looped = false;
+
+    // Some custom note styles omit an end animation or fail to dispatch its
+    // completion callback. Never leave a released hold-cover alive forever.
+    var endToken:Int = ++portmasterEndToken;
+    haxe.Timer.delay(function()
+    {
+      if (endToken == portmasterEndToken && this.alive && holdNote != null) this.kill();
+    }, 1200);
   }""",
-    "guard hold cover end animation and finish it"
+    "bound hold cover end-animation lifetime"
 )
 portmaster_patch_file(
     "source/funkin/play/notes/NoteHoldCover.hx",
