@@ -663,6 +663,76 @@ if source.count(options_codex_patch) != 1:
     raise SystemExit("Options Codex square-offset verification failed.")
 options.write_text(source)
 
+
+# Add low-overhead lifecycle breadcrumbs around game-over transitions. These
+# traces do not alter state behavior; the launcher persists stdout/stderr so
+# a native crash can be correlated with the last completed transition.
+game_over = root / "source/funkin/play/GameOverSubState.hx"
+if not game_over.is_file():
+    raise SystemExit(f"Pinned GameOverSubState.hx not found: {game_over}")
+source = game_over.read_text()
+source = patch_once(source, """  override public function create():Void
+  {
+    if (instance != null)""", """  override public function create():Void
+  {
+    trace('[PortMaster][GameOver] create begin');
+    if (instance != null)""", "game-over create breadcrumb")
+source = patch_once(source, """    parentPlayState = cast _parentState;
+
+    //
+    // Set up the visuals""", """    parentPlayState = cast _parentState;
+    trace('[PortMaster][GameOver] parent state attached');
+
+    //
+    // Set up the visuals""", "game-over parent breadcrumb")
+source = patch_once(source, """    new FlxTimer().start(1, function(tmr:FlxTimer)
+    {
+      canInput = true;
+    });""", """    new FlxTimer().start(1, function(tmr:FlxTimer)
+    {
+      canInput = true;
+      trace('[PortMaster][GameOver] input enabled');
+    });""", "game-over input timer breadcrumb")
+source = patch_once(source, """    if (!hasStartedAnimation)
+    {
+      hasStartedAnimation = true;""", """    if (!hasStartedAnimation)
+    {
+      hasStartedAnimation = true;
+      trace('[PortMaster][GameOver] first death animation start');""", "game-over animation breadcrumb")
+source = patch_once(source, """        var resetPlaying = function(pixel:Bool = false)
+        {
+          // ...close the GameOverSubState.""", """        var resetPlaying = function(pixel:Bool = false)
+        {
+          trace('[PortMaster][GameOver] reset callback pixel=' + pixel);
+          // ...close the GameOverSubState.""", "game-over reset breadcrumb")
+source = patch_once(source, """  override public function destroy():Void
+  {
+    super.destroy();
+    if (gameOverMusic != null)""", """  override public function destroy():Void
+  {
+    trace('[PortMaster][GameOver] destroy');
+    super.destroy();
+    if (gameOverMusic != null)""", "game-over destroy breadcrumb")
+game_over.write_text(source)
+
+playstate = root / "source/funkin/play/PlayState.hx"
+source = playstate.read_text()
+source = patch_once(source, """  function moveToGameOver():Void
+  {
+    // Reset and update a bunch of values in advance for the transition back from the game over substate.""", """  function moveToGameOver():Void
+  {
+    trace('[PortMaster][GameOver] PlayState moveToGameOver begin');
+    // Reset and update a bunch of values in advance for the transition back from the game over substate.""", "playstate game-over entry breadcrumb")
+source = patch_once(source, """    openSubState(gameOverSubState);
+  }
+
+  function processSongEvents():Void""", """    openSubState(gameOverSubState);
+    trace('[PortMaster][GameOver] substate opened');
+  }
+
+  function processSongEvents():Void""", "playstate game-over opened breadcrumb")
+playstate.write_text(source)
+
 print("PortMaster runtime defaults and async preload safeguards applied.")
 print("Square displays: square logical UI canvas; native stage zoom reveals additional vertical scene space.")
 print("Camera blend buffers are lazy; player note/hold/effect pools are prewarmed; note HSV shaders are lazy.")
