@@ -959,7 +959,7 @@ portmaster_patch_file(
       Preferences.downscroll, #if mobile ControlsHandler.hasExternalInputDevice
       || Preferences.controlsScheme != FunkinHitboxControlSchemes.Arrows #end);
     #if PORTMASTER_SQUARE_VIEW
-    createPrefItemCheckbox('Middle Scroll', 'Center the player notes and minimize the opponent receptors on square PortMaster screens.', function(value:Bool):Void
+    createPrefItemCheckbox('middlescroll', 'Center the player notes and minimize the opponent receptors on square PortMaster screens.', function(value:Bool):Void
     {
       Preferences.middleScroll = value;
     }, Preferences.middleScroll);
@@ -975,10 +975,10 @@ portmaster_patch_file(
 
     #if PORTMASTER_SQUARE_VIEW
     playerStrumline.strumlineScale.set(1.5, 1.5);
-    playerStrumline.setNoteSpacing(0.85);
+    playerStrumline.setNoteSpacing(0.92);
     playerStrumline.y = Preferences.downscroll
-      ? FlxG.height * 0.80 - playerStrumline.height - noteStyle.getStrumlineOffsets()[1]
-      : FlxG.height * 0.20 + noteStyle.getStrumlineOffsets()[1];
+      ? FlxG.height * 0.78 - playerStrumline.height - noteStyle.getStrumlineOffsets()[1]
+      : FlxG.height * 0.18 + noteStyle.getStrumlineOffsets()[1];
     if (Preferences.middleScroll)
     {
       playerStrumline.x = (FlxG.width - playerStrumline.width) * 0.5;
@@ -997,10 +997,10 @@ portmaster_patch_file(
 
     #if PORTMASTER_SQUARE_VIEW
     opponentStrumline.strumlineScale.set(1.5, 1.5);
-    opponentStrumline.setNoteSpacing(0.85);
+    opponentStrumline.setNoteSpacing(0.92);
     opponentStrumline.y = Preferences.downscroll
-      ? FlxG.height * 0.80 - opponentStrumline.height - noteStyle.getStrumlineOffsets()[1]
-      : FlxG.height * 0.20 + noteStyle.getStrumlineOffsets()[1];
+      ? FlxG.height * 0.78 - opponentStrumline.height - noteStyle.getStrumlineOffsets()[1]
+      : FlxG.height * 0.18 + noteStyle.getStrumlineOffsets()[1];
     if (Preferences.middleScroll)
     {
       opponentStrumline.enterMiniMode(0.42);
@@ -1256,7 +1256,7 @@ portmaster_patch_file(
     super(x, y);
 
     #if PORTMASTER_SQUARE_VIEW
-    this.scale.set(1.15, 1.15);
+    this.scale.set(1.0, 1.0);
     #end
 
     capsule = new FlxSprite();""",
@@ -1316,7 +1316,7 @@ portmaster_patch_file(
     """    healthBarBG.y = healthBarYPos;
     healthBarBG.screenCenter(X);
     #if PORTMASTER_SQUARE_VIEW
-    healthBarBG.scale.set(1.6, 1.6);
+    healthBarBG.scale.set(1.2, 1.2);
     healthBarBG.updateHitbox();
     healthBarBG.screenCenter(X);
     #end
@@ -1329,10 +1329,10 @@ portmaster_patch_file(
     healthBar.zIndex = 801;""",
     """    healthBar.createFilledBar(Constants.COLOR_HEALTH_BAR_RED, Constants.COLOR_HEALTH_BAR_GREEN);
     #if PORTMASTER_SQUARE_VIEW
-    healthBar.scale.set(1.6, 1.6);
+    healthBar.scale.set(1.2, 1.2);
     healthBar.updateHitbox();
-    healthBar.x = healthBarBG.x + (5 * 1.6);
-    healthBar.y = healthBarBG.y + (5 * 1.6);
+    healthBar.x = healthBarBG.x + (5 * 1.2);
+    healthBar.y = healthBarBG.y + (5 * 1.2);
     #end
     healthBar.zIndex = 801;""",
     "square HUD health bar fill scale"
@@ -1343,10 +1343,10 @@ portmaster_patch_file(
     scoreText.scrollFactor.set();""",
     """    scoreText.letterSpacing = -1;
     #if PORTMASTER_SQUARE_VIEW
-    scoreText.scale.set(1.5, 1.5);
+    scoreText.scale.set(1.2, 1.2);
     scoreText.updateHitbox();
-    scoreText.x = healthBarBG.x + healthBarBG.width - 228;
-    scoreText.y = healthBarBG.y + (36 * 1.6);
+    scoreText.x = healthBarBG.x + healthBarBG.width - 182;
+    scoreText.y = healthBarBG.y + (36 * 1.2);
     #end
     scoreText.scrollFactor.set();""",
     "square HUD score text scale"
@@ -1356,7 +1356,7 @@ portmaster_patch_file(
     "      dad.initHealthIcon(true); // Apply the character ID here",
     """      dad.initHealthIcon(true); // Apply the character ID here
       #if PORTMASTER_SQUARE_VIEW
-      iconP2.size.set(iconP2.size.x * 1.35, iconP2.size.y * 1.35);
+      iconP2.size.set(iconP2.size.x * 1.2, iconP2.size.y * 1.2);
       iconP2.snapToTargetSize();
       #end""",
     "square HUD opponent icon scale"
@@ -1366,7 +1366,7 @@ portmaster_patch_file(
     "      boyfriend.initHealthIcon(false); // Apply the character ID here",
     """      boyfriend.initHealthIcon(false); // Apply the character ID here
       #if PORTMASTER_SQUARE_VIEW
-      iconP1.size.set(iconP1.size.x * 1.35, iconP1.size.y * 1.35);
+      iconP1.size.set(iconP1.size.x * 1.2, iconP1.size.y * 1.2);
       iconP1.snapToTargetSize();
       #end""",
     "square HUD player icon scale"
@@ -1411,7 +1411,7 @@ portmaster_patch_file(
     this.active = noteStyle.isNoteAnimated();""",
     """    noteStyle.buildNoteSprite(this);
     #if PORTMASTER_SQUARE_VIEW
-    this.scale.set(this.scale.x * 1.5, this.scale.y * 1.5);
+    this.scale.set(this.scale.x * 1.10, this.scale.y * 1.10);
     this.updateHitbox();
     #end
 
@@ -1426,7 +1426,7 @@ portmaster_patch_file(
     """    zoom = 1.0;
     zoom *= noteStyle.fetchHoldNoteScale();
     #if PORTMASTER_SQUARE_VIEW
-    zoom *= 1.5;
+    zoom *= 1.10;
     #end""",
     "square sustain note size"
 )
@@ -1489,7 +1489,7 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/ui/freeplay/SongMenuItem.hx",
     "  public var realScaled:Float = 0.8;",
-    "  public var realScaled:Float = 1.0;",
+    "  public var realScaled:Float = 0.8;",
     "Freeplay capsule child scale"
 )
 
