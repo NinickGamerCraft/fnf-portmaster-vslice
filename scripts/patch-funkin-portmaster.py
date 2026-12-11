@@ -669,26 +669,6 @@ if source.count(song_y_patch) != 1:
     raise SystemExit("SongMenuItem square Y/hitbox alignment patch verification failed.")
 song_item.write_text(source)
 
-# The Options Codex owns the whole page tree, so translating the codex moves
-# every category and option row while the background and bottom back button stay anchored.
-options = root / "source/funkin/ui/options/OptionsState.hx"
-source = options.read_text()
-options_codex_anchor = """    optionsCodex = new Codex<OptionsMenuPageName>(Options);
-    add(optionsCodex);"""
-options_codex_patch = """    optionsCodex = new Codex<OptionsMenuPageName>(Options);
-    #if PORTMASTER_SQUARE_VIEW
-    optionsCodex.y += (FlxG.height - FlxG.initialHeight) * 0.5;
-    #end
-    add(optionsCodex);"""
-if options_codex_patch not in source:
-    if source.count(options_codex_anchor) != 1:
-        raise SystemExit("Unexpected OptionsState.hx: Codex construction anchor is not unique.")
-    source = source.replace(options_codex_anchor, options_codex_patch, 1)
-if source.count(options_codex_patch) != 1:
-    raise SystemExit("Options Codex square-offset verification failed.")
-options.write_text(source)
-
-
 # Add low-overhead lifecycle breadcrumbs around game-over transitions. These
 # traces do not alter state behavior; the launcher persists stdout/stderr so
 # a native crash can be correlated with the last completed transition.
