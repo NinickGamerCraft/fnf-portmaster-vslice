@@ -2195,35 +2195,7 @@ portmaster_patch_file(
 
 # Stage scripts expose fetchAssetPaths() for assets that are created dynamically
 # or played as one-shot SFX. Preload those too, not only JSON stage props.
-portmaster_patch_file(
-    "source/funkin/ui/transition/LoadingState.hx",
-    """        trace('[PortMaster][Preload] warmed ${stageAssetCount} stage props from ${stageDirectory} in ${Math.round((haxe.Timer.stamp() - stagePreloadStart) * 1000)}ms');""",
-    """        var stageScriptAssetCount:Int = 0;
-        if (stageEntry != null)
-        {
-          for (stageAssetPath in stageEntry.fetchAssetPaths())
-          {
-            if (stageAssetPath == null || stageAssetPath == '') continue;
-            if (!OpenFLAssets.exists(stageAssetPath))
-            {
-              trace('[PortMaster][Preload] declared stage asset missing: ${stageAssetPath}');
-              continue;
-            }
-            if (stageAssetPath.indexOf('.ogg') >= 0 || stageAssetPath.indexOf('.mp3') >= 0 || stageAssetPath.indexOf('.wav') >= 0)
-            {
-              funkin.FunkinMemory.cacheSound(stageAssetPath);
-              stageScriptAssetCount++;
-            }
-            else if (stageAssetPath.indexOf('.png') >= 0 || stageAssetPath.indexOf('.jpg') >= 0 || stageAssetPath.indexOf('.jpeg') >= 0)
-            {
-              funkin.FunkinMemory.cacheTexture(stageAssetPath);
-              stageScriptAssetCount++;
-            }
-          }
-        }
-        trace('[PortMaster][Preload] warmed ${stageAssetCount} stage props + ${stageScriptAssetCount} stage-script assets from ${stageDirectory} in ${Math.round((haxe.Timer.stamp() - stagePreloadStart) * 1000)}ms');""",
-    "preload stage-script assets and one-shot SFX before gameplay"
-)
+
 
 # Reassert the selected stage library before resolving its props. This protects
 # stage-local assets when a menu or character lookup changed Paths.currentLevel.
