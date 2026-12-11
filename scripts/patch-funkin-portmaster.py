@@ -873,8 +873,15 @@ def portmaster_patch_file(relative_path, original, replacement, label):
 
 portmaster_patch_file(
     "source/funkin/save/Save.hx",
-    "        downscroll: false,",
-    "        downscroll: false,\n        middleScroll: false,",
+    """        // Reasonable defaults.
+        framerate: #if mobile refreshRate #else 60 #end,
+        naughtyness: true,
+        downscroll: false,""",
+    """        // Reasonable defaults.
+        framerate: #if mobile refreshRate #else 60 #end,
+        naughtyness: true,
+        downscroll: false,
+        middleScroll: false,""",
     "Middle Scroll save default"
 )
 portmaster_patch_file(
