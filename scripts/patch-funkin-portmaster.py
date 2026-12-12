@@ -2560,7 +2560,7 @@ portmaster_patch_file(
     // Center the animation""",
     """    animation.curAnim.frameRate = splashFramerate + FlxG.random.int(-splashFramerateVariance, splashFramerateVariance);
     portmasterSplashElapsed = 0;
-    portmasterSplashLifetime = (animation.curAnim.numFrames / Math.max(animation.curAnim.frameRate, 1)) + 0.25;
+    portmasterSplashLifetime = Math.min(1.25, Math.max(0.15, (animation.curAnim.numFrames / Math.max(animation.curAnim.frameRate, 1)) + 0.25));
     portmasterSplashActive = true;
 
     // Center the animation""",
@@ -3565,8 +3565,9 @@ portmaster_patch_file(
       portmasterHoldCoverElapsed += elapsed;
       if (portmasterHoldCoverElapsed >= portmasterHoldCoverLifetime)
       {
-        portmasterHoldCoverActive = false;
-        this.kill();
+        // Safety watchdog: use the same finite end transition instead of
+        // abruptly killing or leaving a looping hold cover behind.
+        playEnd();
         return;
       }
     }
@@ -3593,7 +3594,7 @@ portmaster_patch_file(
     portmasterHoldCoverActive = true;
     portmasterHoldCoverElapsed = 0;
     var portmasterHoldDuration:Float = holdNote == null ? 0 : holdNote.fullSustainLength;
-    portmasterHoldCoverLifetime = Math.max(1.0, (portmasterHoldDuration / 1000) + 2.0);
+    portmasterHoldCoverLifetime = Math.max(0.75, (portmasterHoldDuration / 1000) + 0.75);
     glow.setPosition(this.x, this.y);""",
     "reset finite hold-cover release on reuse"
 )
@@ -3627,7 +3628,7 @@ portmaster_patch_file(
     }
 
     glow.animation.curAnim.looped = false;
-    portmasterHoldEndLifetime = (glow.animation.curAnim.numFrames / Math.max(glow.animation.curAnim.frameRate, 1)) + 0.25;
+    portmasterHoldEndLifetime = Math.min(1.0, Math.max(0.12, (glow.animation.curAnim.numFrames / Math.max(glow.animation.curAnim.frameRate, 1)) + 0.25));
   }""",
     "bound hold-cover end animation and kill missing clips"
 )
@@ -4434,17 +4435,16 @@ portmaster_patch_file(
         this.kill();
         return;
       }""",
-    """      if (holdNote == null || !holdNote.exists || !holdNote.alive || holdNote.missedNote
-        || holdNote.cover != this)
+    """      if (holdNote == null || !holdNote.exists || holdNote.cover != this)
       {
         portmasterHoldCoverActive = false;
         this.kill();
         return;
       }
 
-      // A completed sustain should play its one-shot end clip, not be killed
-      // while the looping hold animation is still visible.
-      if (holdNote.hitNote && holdNote.sustainLength <= 0)
+      // A released, missed, completed, or externally killed hold must enter
+      // its one-shot end animation. Never leave the looping cover on a receptor.
+      if (!holdNote.alive || holdNote.missedNote || holdNote.sustainLength <= 0)
       {
         playEnd();
         return;
