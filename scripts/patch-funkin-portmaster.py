@@ -5391,3 +5391,73 @@ portmaster_patch_file(
     var options:Dynamic = Save.instance.getModOptions('portmaster');""",
     "guard optional sustain LED state during settings updates"
 )
+
+
+# Results must remain usable when optional mod character metadata or one result
+# atlas is missing/corrupt. Skip only the broken character animation and keep
+# score, judgement, difficulty, and navigation available.
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """    playerCharacterId = PlayerRegistry.instance.getCharacterOwnerId(params.characterId) ?? 'bf';
+    playerCharacter = PlayerRegistry.instance.fetchEntry(playerCharacterId);""",
+    """    try
+    {
+      playerCharacterId = PlayerRegistry.instance.getCharacterOwnerId(params.characterId) ?? 'bf';
+      playerCharacter = PlayerRegistry.instance.fetchEntry(playerCharacterId);
+    }
+    catch (characterLookupError:Dynamic)
+    {
+      Sys.println('[PortMaster][Results][WARN] character lookup failed; using BF: ' + Std.string(characterLookupError));
+      playerCharacterId = 'bf';
+      playerCharacter = PlayerRegistry.instance.fetchEntry('bf');
+    }""",
+    "fall back to BF when a mod result character cannot be resolved"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """    var playerAnimationDatas:Array<PlayerResultsAnimationData> = playerCharacter != null ? playerCharacter.getResultsAnimationDatas(rank) : [];""",
+    """    var playerAnimationDatas:Array<PlayerResultsAnimationData> = [];
+    try
+    {
+      if (playerCharacter != null) playerAnimationDatas = playerCharacter.getResultsAnimationDatas(rank);
+    }
+    catch (resultDataError:Dynamic)
+    {
+      Sys.println('[PortMaster][Results][WARN] result animation metadata unavailable: ' + Std.string(resultDataError));
+    }""",
+    "guard invalid mod result animation metadata"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """      switch (animData.renderType)
+      {""",
+    """      try
+      {
+        switch (animData.renderType)
+        {""",
+    "isolate optional result atlas construction"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """          // Add to the scene.
+          add(animation);
+      }
+    }
+
+    var diffSpr:String""",
+    """          // Add to the scene.
+          add(animation);
+        }
+      }
+      catch (resultAnimError:Dynamic)
+      {
+        Sys.println('[PortMaster][Results][WARN] skipped optional result animation ' + animPath + ': ' + Std.string(resultAnimError));
+      }
+    }
+
+    var diffSpr:String""",
+    "continue results screen after an optional animation fails"
+)
