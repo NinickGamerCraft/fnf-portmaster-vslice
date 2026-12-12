@@ -5205,11 +5205,9 @@ portmaster_patch_file(
 
 portmaster_patch_file(
     "source/funkin/play/notes/Strumline.hx",
-    """      holdNoteSprite.sustainLength = note.length;
-      holdNoteSprite.missedNote = false;""",
-    """      holdNoteSprite.sustainLength = note.length;
-      holdNoteSprite.portmasterLedActive = false;
-      holdNoteSprite.missedNote = false;""",
+    """      holdNoteSprite.fullSustainLength = note.length;""",
+    """      holdNoteSprite.fullSustainLength = note.length;
+      holdNoteSprite.portmasterLedActive = false;""",
     "reset sustain LED ownership when a pooled hold is reused"
 )
 
