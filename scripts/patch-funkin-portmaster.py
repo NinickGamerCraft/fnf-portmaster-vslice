@@ -4989,3 +4989,23 @@ portmaster_patch_file(
       // *lightning* *zap* *crackle*""",
     "ignore stale hold end callbacks"
 )
+
+
+# Force hold-cover start clips to be one-shots. Some custom note-style atlases
+# mark the start clip as looping, preventing its onFinish transition forever.
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """    glow.animation.play('holdCoverStart${direction.colorName.toTitleCase()}');""",
+    """    var startAnimationName:String = 'holdCoverStart${direction.colorName.toTitleCase()}';
+    glow.animation.play(startAnimationName, true);
+    if (glow.animation.curAnim != null && glow.animation.curAnim.name == startAnimationName)
+    {
+      glow.animation.curAnim.looped = false;
+    }
+    else
+    {
+      // If a style omits its start clip, enter the sustain loop directly.
+      playContinue();
+    }""",
+    "force hold-cover start clip to finish and transition"
+)
