@@ -5709,3 +5709,36 @@ portmaster_patch_file(
         tryLibraryAt(0);""",
     "load mod and Pico Mix audio from the owning library or safe fallbacks"
 )
+
+
+# The character selector has two cursor placement paths: normal movement and
+# instant placement when a character is restored. Keep both on the same square
+# content center, and keep the camera follow target on that same vertical band.
+portmaster_patch_file(
+    "source/funkin/ui/charSelect/CharSelectSubState.hx",
+    """    if (autoFollow)
+    {
+      camFollow.screenCenter();
+      camFollow.x += cursorX * 10;
+      camFollow.y += cursorY * 10;
+    }""",
+    """    if (autoFollow)
+    {
+      camFollow.screenCenter();
+      #if PORTMASTER_SQUARE_VIEW
+      camFollow.y -= (FlxG.height - FlxG.initialHeight) * 0.5;
+      #end
+      camFollow.x += cursorX * 10;
+      camFollow.y += cursorY * 10;
+    }""",
+    "align character selector camera follow with square cursor"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/charSelect/CharSelectSubState.hx",
+    """      cursorLocIntended.y = (cursorFactor * cursorY) + (FlxG.height / 2) - cursors.main.height / 2;""",
+    """      cursorLocIntended.y = (cursorFactor * cursorY) +
+        #if PORTMASTER_SQUARE_VIEW (FlxG.initialHeight * 0.5) #else (FlxG.height * 0.5) #end
+        - cursors.main.height / 2;""",
+    "align immediate character cursor snap with normal movement"
+)
