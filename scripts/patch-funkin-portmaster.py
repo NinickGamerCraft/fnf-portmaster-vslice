@@ -5346,3 +5346,50 @@ portmaster_patch_file(
     }""",
     "release active sustain LEDs when the strumline is reset or cleaned"
 )
+
+
+# Keep the generated LED helper portable when the optional GLES2 backend is
+# compiled out; the handheld build enables it, but desktop builds must remain valid.
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    """  static function refreshHoldLed():Void
+  {
+    if (!isEnabled()) return;
+    cancelIdleTimer();
+    if (activeHoldDirections.length == 0)
+    {
+      enqueue({mode: 'OFF'});
+      return;
+    }
+    var direction:NoteDirection = activeHoldDirections[activeHoldDirections.length - 1];
+    enqueue({mode: feedbackMode == 'whiteBeat' ? 'White' : holdColor(direction)});
+  }""",
+    """  #if PORTMASTER_GLES2
+  static function refreshHoldLed():Void
+  {
+    if (!isEnabled()) return;
+    cancelIdleTimer();
+    if (activeHoldDirections.length == 0)
+    {
+      enqueue({mode: 'OFF'});
+      return;
+    }
+    var direction:NoteDirection = activeHoldDirections[activeHoldDirections.length - 1];
+    enqueue({mode: feedbackMode == 'whiteBeat' ? 'White' : holdColor(direction)});
+  }
+  #end""",
+    "guard GLES2-only sustain LED worker access"
+)
+
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    """    enabled = value;
+    if (!value) activeHoldDirections = [];
+    var options:Dynamic = Save.instance.getModOptions('portmaster');""",
+    """    enabled = value;
+    #if PORTMASTER_GLES2
+    if (!value) activeHoldDirections = [];
+    #end
+    var options:Dynamic = Save.instance.getModOptions('portmaster');""",
+    "guard optional sustain LED state during settings updates"
+)
