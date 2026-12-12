@@ -40,3 +40,10 @@ The CI build verifies the ARM64 binaries and launcher syntax. It cannot replace 
 - LED feedback uses short solid-color pulses (not breathing presets) and clears between beats. Menu beats flash yellow/orange, the title screen cycles purple/blue/white, loading/selection flashes white, Game Over pulses cyan on its music beats, and note-hit pulses are not extended by sustain length.
 - Runtime diagnostics (audio fallback, LED preset errors, slow-frame reports, and Results warnings) are written to `fnfslice/conf/fnf-runtime.log` on each launch.
 - Only mods compatible with FNF V-Slice 0.8.6 and its Polymod format are supported; mods for other engines are not interchangeable.
+
+
+## Recent gameplay feedback fixes
+
+- Tap-note RGB feedback uses a short solid-color flash; sustain notes keep their lane color active for the actual held-note interval and clear on release, completion, cleanup, or RGB disable.
+- Simultaneous sustains are tracked independently, including overlapping holds on the same lane.
+- Notes that become overdue during a normal frame hitch are spawned for the regular miss judgement instead of being silently discarded. Intentional song seeks still advance directly to the appropriate chart position.
