@@ -91,18 +91,18 @@ if [ "$LED_TYPE" = "mcu_led" ] && [ -n "$MCU_LED_BIN" ]; then
     done
     echo out > "$GPIO_DIR/direction" 2>/dev/null || true
     echo 1 > "$GPIO_DIR/value" 2>/dev/null || true
-    if "$MCU_LED_BIN" Breathing_Cyan >> "$LED_LOG" 2>&1; then
+    if "$MCU_LED_BIN" OFF >> "$LED_LOG" 2>&1; then
       export FNF_MCU_LED_ROOT=1
-      echo "[FNF][LED] initialized as root using Breathing_Cyan." >> "$LED_LOG"
+      echo "[FNF][LED] initialized as root with OFF (no breathing)." >> "$LED_LOG"
     else
       echo "[FNF][LED] mcu_led initial preset failed as root." >> "$LED_LOG"
       unset FNF_MCU_LED_BIN FNF_MCU_LED_SUDO FNF_MCU_LED_ROOT
     fi
   elif command -v sudo >/dev/null 2>&1; then
     if sudo -n sh -c 'GPIO_NUM=65; GPIO_DIR="/sys/class/gpio/gpio$GPIO_NUM"; [ -d "$GPIO_DIR" ] || echo "$GPIO_NUM" > /sys/class/gpio/export; for attempt in 1 2 3 4 5; do [ -d "$GPIO_DIR" ] && break; sleep 0.02; done; echo out > "$GPIO_DIR/direction"; echo 1 > "$GPIO_DIR/value"' >/dev/null 2>&1 &&
-       sudo -n "$MCU_LED_BIN" Breathing_Cyan >> "$LED_LOG" 2>&1; then
+       sudo -n "$MCU_LED_BIN" OFF >> "$LED_LOG" 2>&1; then
       export FNF_MCU_LED_SUDO=1
-      echo "[FNF][LED] initialized through sudo using Breathing_Cyan." >> "$LED_LOG"
+      echo "[FNF][LED] initialized through sudo with OFF (no breathing)." >> "$LED_LOG"
     else
       echo "[FNF][LED] sudo initialization failed; continuing without LED feedback." >> "$LED_LOG"
       unset FNF_MCU_LED_BIN FNF_MCU_LED_SUDO FNF_MCU_LED_ROOT

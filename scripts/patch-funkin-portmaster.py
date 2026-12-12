@@ -3150,8 +3150,8 @@ class PortMasterLed
   static function pulse(mode:String, durationMs:Float):Void
   {
     if (!isEnabled()) return;
-    scheduleReset(Math.max(70, durationMs), 'OFF');
     enqueue({mode: mode});
+    scheduleReset(Math.max(70, durationMs), 'OFF');
   }
   #end
 
@@ -3261,9 +3261,7 @@ class PortMasterLed
 
   public static function selection():Void
   {
-    #if PORTMASTER_GLES2
-    pulse('White', 180);
-    #end
+    // Cursor movement is intentionally silent; confirm() owns white flashes.
   }
 
   public static function idle():Void
@@ -4616,7 +4614,7 @@ portmaster_patch_file(
     #if PORTMASTER_GLES2
     if (funkin.util.PortMasterLed.isAvailable())
     {
-      createPrefItemEnum('LED Feedback Mode', 'Choose between per-lane dynamic colors or white BPM-synchronized flashes.', [
+      createPrefItemEnum('LED Feedback Mode', 'Dynamic Colors follows notes and holds. White Beat flashes only on song and preview beats.', [
         "Dynamic Colors" => "dynamic",
         "White Beat" => "whiteBeat",
       ], function(key:String, value:String):Void
@@ -5020,6 +5018,7 @@ portmaster_patch_file(
   {
     #if PORTMASTER_GLES2
     pulse('Cyan', 140);
+    funkin.util.HapticUtil.vibrate(0, 0.06, 0.65);
     #end
   }
 
@@ -5105,7 +5104,7 @@ portmaster_patch_file(
   public static function holdStart(direction:NoteDirection):Void
   {
     #if PORTMASTER_GLES2
-    if (!isEnabled()) return;
+    if (!isEnabled() || feedbackMode == 'whiteBeat') return;
     if (activeHoldDirections.indexOf(direction) < 0) activeHoldDirections.push(direction);
     refreshHoldLed();
     #end
@@ -5114,6 +5113,7 @@ portmaster_patch_file(
   public static function holdEnd(direction:NoteDirection):Void
   {
     #if PORTMASTER_GLES2
+    if (feedbackMode == 'whiteBeat') return;
     activeHoldDirections.remove(direction);
     refreshHoldLed();
     #end
@@ -5127,8 +5127,8 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/util/PortMasterLed.hx",
     """    var pulseDuration:Float = Math.max(240, durationMs + 120);""",
-    """    if (activeHoldDirections.length > 0) return;
-    var pulseDuration:Float = Math.max(180, durationMs + 80);""",
+    """    if (feedbackMode == 'whiteBeat' || activeHoldDirections.length > 0) return;
+    var pulseDuration:Float = Math.max(190, durationMs + 80);""",
     "avoid short note pulses cancelling active sustain feedback"
 )
 
@@ -5137,7 +5137,7 @@ portmaster_patch_file(
     """    var now:Float = haxe.Timer.stamp();
     var isChord:Bool = lastNotePulseTime >= 0 && now - lastNotePulseTime <= 0.008;
     var duration:Float = isChord ? Math.max(260, lastNotePulseDuration) : 260;""",
-    """    if (activeHoldDirections.length > 0) return;
+    """    if (feedbackMode == 'whiteBeat' || activeHoldDirections.length > 0) return;
     var now:Float = haxe.Timer.stamp();
     var isChord:Bool = lastNotePulseTime >= 0 && now - lastNotePulseTime <= 0.008;
     var duration:Float = isChord ? Math.max(190, lastNotePulseDuration) : 190;""",
@@ -5367,13 +5367,13 @@ portmaster_patch_file(
   {
     if (!isEnabled()) return;
     cancelIdleTimer();
-    if (activeHoldDirections.length == 0)
+    if (feedbackMode == 'whiteBeat' || activeHoldDirections.length == 0)
     {
       enqueue({mode: 'OFF'});
       return;
     }
     var direction:NoteDirection = activeHoldDirections[activeHoldDirections.length - 1];
-    enqueue({mode: feedbackMode == 'whiteBeat' ? 'White' : holdColor(direction)});
+    enqueue({mode: holdColor(direction)});
   }
   #end""",
     "guard GLES2-only sustain LED worker access"
