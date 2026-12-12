@@ -351,6 +351,7 @@ jobs:
           # FNF enables hxvlc video playback by default on Linux desktop builds.
           # PortMaster devices do not provide VLC; disable this optional feature so
           # the executable has no hard libvlc dependency at process startup.
+          # Keep default assets lazy; LoadingState explicitly warms the active song's assets.
           timeout 5100 haxelib run lime build linux -release -DNO_FEATURE_VIDEO_PLAYBACK -DPORTMASTER_GLES2 -DPORTMASTER_SQUARE_VIEW -DNO_PRELOAD_ALL -Ddisable_preload_default_library=1 2>&1 | tee /tmp/ci-logs/fnf-build.log
           BIN_DIR="export/release/linux/bin"
           test -d "$BIN_DIR"
