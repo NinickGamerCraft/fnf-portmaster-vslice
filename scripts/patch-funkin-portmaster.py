@@ -3204,24 +3204,34 @@ class PortMasterLed
     #end
   }
 
+  static function beatPulseDuration(maxDurationMs:Float):Float
+  {
+    #if PORTMASTER_GLES2
+    var beatMs:Float = funkin.Conductor.instance.stepLengthMs * 4;
+    return Math.max(70, Math.min(maxDurationMs, beatMs * 0.62));
+    #else
+    return maxDurationMs;
+    #end
+  }
+
   public static function menuBeat():Void
   {
     #if PORTMASTER_GLES2
-    pulse('Orange', 140);
+    pulse('Orange', beatPulseDuration(140));
     #end
   }
 
   public static function previewBeat():Void
   {
     #if PORTMASTER_GLES2
-    pulse(feedbackMode == 'whiteBeat' ? 'White' : 'Orange', 140);
+    pulse(feedbackMode == 'whiteBeat' ? 'White' : 'Orange', beatPulseDuration(140));
     #end
   }
 
   public static function songBeat():Void
   {
     #if PORTMASTER_GLES2
-    if (feedbackMode == 'whiteBeat') pulse('White', 140);
+    if (feedbackMode == 'whiteBeat') pulse('White', beatPulseDuration(140));
     #end
   }
 
@@ -3232,7 +3242,7 @@ class PortMasterLed
     var colors:Array<String> = ['Purple', 'Blue', 'White'];
     var color:String = colors[titleBeatIndex % colors.length];
     titleBeatIndex++;
-    pulse(color, 160);
+    pulse(color, beatPulseDuration(160));
     #end
   }
 
@@ -5030,7 +5040,7 @@ portmaster_patch_file(
     """  public static function gameOverBeat():Void
   {
     #if PORTMASTER_GLES2
-    pulse('Cyan', 140);
+    pulse('Cyan', beatPulseDuration(140));
     funkin.util.HapticUtil.vibrate(0, 0.06, 0.65);
     #end
   }
