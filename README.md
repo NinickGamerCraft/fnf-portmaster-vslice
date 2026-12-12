@@ -37,6 +37,6 @@ The CI build verifies the ARM64 binaries and launcher syntax. It cannot replace 
 
 - The R36T Max uses the detected `mcu_led` backend; devices without a verified LED backend use a safe no-op backend.
 - `Dynamic RGB Console Colors` can be disabled in Preferences. The LED feedback mode offers lane/dynamic colors or white BPM pulses during gameplay and Freeplay previews.
-- Menu beats retain the yellow/orange preset, the title screen cycles purple/blue/white, and loading/selection feedback uses white.
+- LED feedback uses short solid-color pulses (not breathing presets) and clears between beats. Menu beats flash yellow/orange, the title screen cycles purple/blue/white, loading/selection flashes white, Game Over pulses cyan on its music beats, and note-hit pulses are not extended by sustain length.
 - Runtime diagnostics (audio fallback, LED preset errors, slow-frame reports, and Results warnings) are written to `fnfslice/conf/fnf-runtime.log` on each launch.
 - Only mods compatible with FNF V-Slice 0.8.6 and its Polymod format are supported; mods for other engines are not interchangeable.
