@@ -5009,3 +5009,45 @@ portmaster_patch_file(
     }""",
     "force hold-cover start clip to finish and transition"
 )
+
+
+# Game Over uses a solid cyan flash on each actual music beat, then clears.
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    """  public static function titleBeat():Void
+  {""",
+    """  public static function gameOverBeat():Void
+  {
+    #if PORTMASTER_GLES2
+    pulse('Cyan', 140);
+    #end
+  }
+
+  public static function titleBeat():Void
+  {""",
+    "add cyan beat pulse for Game Over"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/GameOverSubState.hx",
+    """  var hasStartedAnimation:Bool = false;""",
+    """  var hasStartedAnimation:Bool = false;
+  #if PORTMASTER_GLES2
+  var portmasterLastGameOverBeat:Int = -1;
+  #end""",
+    "track Game Over music beats for LED feedback"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/GameOverSubState.hx",
+    """        Conductor.instance.update(gameOverMusic.time);""",
+    """        Conductor.instance.update(gameOverMusic.time);
+        #if PORTMASTER_GLES2
+        if (Conductor.instance.currentBeat != portmasterLastGameOverBeat)
+        {
+          portmasterLastGameOverBeat = Conductor.instance.currentBeat;
+          funkin.util.PortMasterLed.gameOverBeat();
+        }
+        #end""",
+    "synchronize Game Over cyan LED pulse with music beats"
+)
