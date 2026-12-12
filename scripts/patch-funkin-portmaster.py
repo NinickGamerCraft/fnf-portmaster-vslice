@@ -5273,3 +5273,53 @@ portmaster_patch_file(
       } // Note is blank""",
     "advance past blank chart entries without rescanning them every frame"
 )
+
+
+# Clear held-lane state across settings changes and state transitions. A hold
+# may be active when the player disables RGB, changes mode, restarts, or exits.
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    """    if (enabled)
+    {
+      cancelIdleTimer();
+      enqueue({mode: 'OFF'});
+    }""",
+    """    if (enabled)
+    {
+      refreshHoldLed();
+    }""",
+    "preserve active sustain LED when changing feedback mode"
+)
+
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    """    enabled = value;
+    var options:Dynamic = Save.instance.getModOptions('portmaster');""",
+    """    enabled = value;
+    if (!value) activeHoldDirections = [];
+    var options:Dynamic = Save.instance.getModOptions('portmaster');""",
+    "clear sustain LED ownership when RGB feedback is disabled"
+)
+
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    """    stopLoadingPulse();
+    if (!isEnabled()) return;
+    cancelIdleTimer();
+    enqueue({mode: 'OFF'});""",
+    """    stopLoadingPulse();
+    activeHoldDirections = [];
+    if (!isEnabled()) return;
+    cancelIdleTimer();
+    enqueue({mode: 'OFF'});""",
+    "clear stale sustain LED state when leaving gameplay"
+)
+
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    """    if (activeHoldDirections.indexOf(direction) < 0) activeHoldDirections.push(direction);
+    refreshHoldLed();""",
+    """    activeHoldDirections.push(direction);
+    refreshHoldLed();""",
+    "count overlapping sustains on the same lane independently"
+)
