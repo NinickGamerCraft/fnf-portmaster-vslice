@@ -4230,19 +4230,19 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/ui/freeplay/SongMenuItem.hx",
     """    var intendedY:Float = (index * ((capsule.height * realScaled * scale.y * 0.92) + 8)) + 120;""",
-    """    var intendedY:Float = (index * ((capsule.height * realScaled * scale.y * 0.78) + 6)) + 120;""",
+    """    var intendedY:Float = (index * ((capsule.height * realScaled * scale.y * 0.92) + 6)) + 120;""",
     "compress Freeplay vertical spacing while enlarging capsules"
 )
 portmaster_patch_file(
     "source/funkin/ui/freeplay/SongMenuItem.hx",
     """    this.scale.set(1.15, 1.15);""",
-    """    this.scale.set(1.20, 1.20);""",
+    """    this.scale.set(1.25, 1.25);""",
     "increase Freeplay capsule scale"
 )
 portmaster_patch_file(
     "source/funkin/ui/freeplay/SongMenuItem.hx",
     """  public var realScaled:Float = 0.9;""",
-    """  public var realScaled:Float = 1.0;""",
+    """  public var realScaled:Float = 1.10;""",
     "increase Freeplay capsule artwork scale"
 )
 
@@ -4261,31 +4261,31 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/ui/story/LevelTitle.hx",
     """    title.scale.set(1.30, 1.30);""",
-    """    title.scale.set(1.45, 1.45);""",
+    """    title.scale.set(1.60, 1.60);""",
     "enlarge Story week title artwork"
 )
 portmaster_patch_file(
     "source/funkin/ui/story/LevelTitle.hx",
     """    lock.scale.set(1.30, 1.30);""",
-    """    lock.scale.set(1.45, 1.45);""",
+    """    lock.scale.set(1.60, 1.60);""",
     "enlarge Story week lock icon"
 )
 portmaster_patch_file(
     "source/funkin/ui/story/StoryMenuState.hx",
     """    tracklistText.setFormat('VCR OSD Mono', 32);""",
-    """    tracklistText.setFormat('VCR OSD Mono', 36);""",
+    """    tracklistText.setFormat('VCR OSD Mono', 40);""",
     "increase Story tracklist readability"
 )
 portmaster_patch_file(
     "source/funkin/ui/story/StoryMenuState.hx",
     """    scoreText.setFormat('VCR OSD Mono', 32);""",
-    """    scoreText.setFormat('VCR OSD Mono', 36);""",
+    """    scoreText.setFormat('VCR OSD Mono', 40);""",
     "increase Story score label readability"
 )
 portmaster_patch_file(
     "source/funkin/ui/story/StoryMenuState.hx",
     """    levelTitleText.setFormat('VCR OSD Mono', 32, FlxColor.WHITE, RIGHT);""",
-    """    levelTitleText.setFormat('VCR OSD Mono', 36, FlxColor.WHITE, RIGHT);""",
+    """    levelTitleText.setFormat('VCR OSD Mono', 40, FlxColor.WHITE, RIGHT);""",
     "increase Story level label readability"
 )
 
@@ -5562,4 +5562,33 @@ portmaster_patch_file(
 \tscales[1] = 1.8;
 \tscales[2] = 2.6;""",
     "reduce full-screen rain shader cost on Mali-G31"
+)
+
+
+# The square layout puts the Story week list directly over the stage preview.
+# Keep the list in the left content column; the preview props remain centered.
+portmaster_patch_file(
+    "source/funkin/ui/story/StoryMenuState.hx",
+    """      levelTitleItem.screenCenter(X);
+      levelTitles.add(levelTitleItem);""",
+    """      levelTitleItem.screenCenter(X);
+      #if PORTMASTER_SQUARE_VIEW
+      levelTitleItem.x = Math.max(12, (FlxG.width * 0.22) - (levelTitleItem.width * 0.5));
+      #end
+      levelTitles.add(levelTitleItem);""",
+    "separate Story week selection from center preview props"
+)
+
+# FlxBar creates its filled graphic after the PortMaster scale is applied.
+# Recompute its hitbox and re-anchor the fill against the scaled background.
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    healthBar.createFilledBar(Constants.COLOR_HEALTH_BAR_RED, Constants.COLOR_HEALTH_BAR_GREEN);""",
+    """    healthBar.createFilledBar(Constants.COLOR_HEALTH_BAR_RED, Constants.COLOR_HEALTH_BAR_GREEN);
+    #if PORTMASTER_SQUARE_VIEW
+    healthBar.updateHitbox();
+    healthBar.x = healthBarBG.x + (4 * portmasterHudScale);
+    healthBar.y = healthBarBG.y + (4 * portmasterHudScale);
+    #end""",
+    "align health fill hitbox with scaled health bar frame"
 )
