@@ -3150,7 +3150,7 @@ class PortMasterLed
   static function pulse(mode:String, durationMs:Float):Void
   {
     if (!isEnabled()) return;
-    scheduleReset(Math.max(240, durationMs), 'OFF');
+    scheduleReset(Math.max(70, durationMs), 'OFF');
     enqueue({mode: mode});
   }
   #end
@@ -5140,7 +5140,7 @@ portmaster_patch_file(
     """    if (activeHoldDirections.length > 0) return;
     var now:Float = haxe.Timer.stamp();
     var isChord:Bool = lastNotePulseTime >= 0 && now - lastNotePulseTime <= 0.008;
-    var duration:Float = isChord ? Math.max(220, lastNotePulseDuration) : 220;""",
+    var duration:Float = isChord ? Math.max(190, lastNotePulseDuration) : 190;""",
     "keep miss flashes from interrupting held-note LEDs"
 )
 
