@@ -4950,20 +4950,33 @@ print("Applied follow-up LED, preview, wrong-key, HUD, and audio API fixes.")
 # callback used to overwrite it with the looping continuation animation.
 portmaster_patch_file(
     "source/funkin/play/notes/NoteHoldCover.hx",
-    """    if (animationName.startsWith('holdCoverStart'))
+    """    if (animationName.startsWith('holdCoverStart') && !isEnding)
     {
-      playContinue();
-    }""",
-    """    if (animationName.startsWith('holdCoverStart'))
-    {
-      // Ignore stale start callbacks after release; otherwise they restart
-      // the looping holdCover animation on top of holdCoverEnd.
-      if (!isEnding && portmasterHoldCoverActive && holdNote != null && holdNote.exists && holdNote.alive && !holdNote.missedNote)
+      if (holdNote.alive && !holdNote.missedNote && holdNote.sustainLength > 0)
+      {
         playContinue();
-      else if (!isEnding)
-        this.kill();
+      }
+      else
+      {
+        playEnd();
+      }
     }""",
-    "prevent released hold cover from restarting its loop"
+    """    if (animationName.startsWith('holdCoverStart') && !isEnding)
+    {
+      // The pooled cover may have been released or reassigned before this
+      // one-shot start animation finishes. Never revive a stale continuation.
+      if (portmasterHoldCoverActive && holdNote != null && holdNote.exists && holdNote.alive
+        && !holdNote.missedNote && holdNote.cover == this)
+      {
+        if (holdNote.sustainLength > 0) playContinue();
+        else playEnd();
+      }
+      else
+      {
+        this.kill();
+      }
+    }""",
+    "prevent stale hold-start callbacks after release or pool reuse"
 )
 
 portmaster_patch_file(
