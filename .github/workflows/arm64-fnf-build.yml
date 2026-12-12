@@ -354,6 +354,7 @@ jobs:
           # Keep default assets lazy; LoadingState explicitly warms the active song's assets.
           # CI also validates the PortMaster shader, note-pool, results, and mod-audio patches.
           # The patch step is strict: every source and asset anchor must match the pinned FNF 0.8.6 tree.
+          # Keep this job attached to the latest LED and HUD lifecycle corrections.
           timeout 5100 haxelib run lime build linux -release -DNO_FEATURE_VIDEO_PLAYBACK -DPORTMASTER_GLES2 -DPORTMASTER_SQUARE_VIEW -DNO_PRELOAD_ALL -Ddisable_preload_default_library=1 2>&1 | tee /tmp/ci-logs/fnf-build.log
           BIN_DIR="export/release/linux/bin"
           test -d "$BIN_DIR"
