@@ -5592,3 +5592,120 @@ portmaster_patch_file(
     #end""",
     "align health fill hitbox with scaled health bar frame"
 )
+
+
+# Mods and Pico Mixes can register their song audio in a library that is not
+# loaded yet, or use a namespaced library different from the default "songs".
+# Search the owning library first, load it if necessary, then fall back through
+# the standard game libraries before allowing the transition to continue.
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """        var songAssetLibrary = Assets.getLibrary(libraryName);
+        if (songAssetLibrary == null || !songAssetLibrary.exists(symbolPath, cast lime.utils.AssetType.SOUND))
+        {
+          Sys.println('[PortMaster][Loading][ERROR] audio asset missing in library ' + libraryName + ': ' + symbolPath);
+          finishSongAssetLoad();
+          return;
+        }
+
+        Sys.println('[PortMaster][Loading] retrying audio asset via library ' + libraryName + ':' + symbolPath);
+        var libraryLoadFuture = songAssetLibrary.loadAudioBuffer(symbolPath);
+        libraryLoadFuture.onComplete(function(buffer)
+        {
+          if (buffer != null)
+          {
+            var sound = openfl.media.Sound.fromAudioBuffer(buffer);
+            Assets.cache.setSound(path, sound);
+            Sys.println('[PortMaster][Loading] library audio retry succeeded: ' + path);
+          }
+          else
+          {
+            Sys.println('[PortMaster][Loading][ERROR] library audio retry returned an empty buffer: ' + path);
+          }
+          finishSongAssetLoad();
+        });
+        libraryLoadFuture.onError(function(retryError)
+        {
+          Sys.println('[PortMaster][Loading][ERROR] library audio retry failed for ' + path + ': ' + Std.string(retryError));
+          finishSongAssetLoad();
+        });""",
+    """        var libraryCandidates:Array<String> = [libraryName];
+        for (fallbackLibrary in ['songs', 'default', 'shared'])
+        {
+          if (!libraryCandidates.contains(fallbackLibrary)) libraryCandidates.push(fallbackLibrary);
+        }
+
+        var loadCandidate:Dynamic = null;
+        var tryLibraryAt:Dynamic = null;
+
+        loadCandidate = function(index:Int, candidateLibrary:openfl.utils.AssetLibrary):Void
+        {
+          if (candidateLibrary == null || !candidateLibrary.exists(symbolPath, cast lime.utils.AssetType.SOUND))
+          {
+            tryLibraryAt(index + 1);
+            return;
+          }
+
+          var candidateName:String = libraryCandidates[index];
+          Sys.println('[PortMaster][Loading] retrying audio asset via library ' + candidateName + ':' + symbolPath);
+          var libraryLoadFuture = candidateLibrary.loadAudioBuffer(symbolPath);
+          libraryLoadFuture.onComplete(function(buffer)
+          {
+            if (buffer != null)
+            {
+              var sound = openfl.media.Sound.fromAudioBuffer(buffer);
+              Assets.cache.setSound(path, sound);
+              Sys.println('[PortMaster][Loading] library audio retry succeeded: ' + path + ' via ' + candidateName);
+              finishSongAssetLoad();
+            }
+            else
+            {
+              Sys.println('[PortMaster][Loading][WARN] empty audio buffer in ' + candidateName + ':' + symbolPath);
+              tryLibraryAt(index + 1);
+            }
+          });
+          libraryLoadFuture.onError(function(retryError)
+          {
+            Sys.println('[PortMaster][Loading][WARN] audio retry failed in ' + candidateName + ':' + symbolPath + ': ' + Std.string(retryError));
+            tryLibraryAt(index + 1);
+          });
+        };
+
+        tryLibraryAt = function(index:Int):Void
+        {
+          if (index >= libraryCandidates.length)
+          {
+            Sys.println('[PortMaster][Loading][ERROR] audio asset not found in any candidate library: ' + path);
+            finishSongAssetLoad();
+            return;
+          }
+
+          var candidateName:String = libraryCandidates[index];
+          var candidateLibrary = Assets.getLibrary(candidateName);
+          if (candidateLibrary != null)
+          {
+            loadCandidate(index, candidateLibrary);
+            return;
+          }
+
+          if (LimeAssets.libraryPaths.exists(candidateName))
+          {
+            Sys.println('[PortMaster][Loading] loading audio library on demand: ' + candidateName);
+            Assets.loadLibrary(candidateName).onComplete(function(loadedLibrary)
+            {
+              loadCandidate(index, loadedLibrary);
+            }).onError(function(libraryError)
+            {
+              Sys.println('[PortMaster][Loading][WARN] could not load audio library ' + candidateName + ': ' + Std.string(libraryError));
+              tryLibraryAt(index + 1);
+            });
+          }
+          else
+          {
+            tryLibraryAt(index + 1);
+          }
+        };
+
+        tryLibraryAt(0);""",
+    "load mod and Pico Mix audio from the owning library or safe fallbacks"
+)
