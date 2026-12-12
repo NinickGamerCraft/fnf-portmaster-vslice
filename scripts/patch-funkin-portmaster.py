@@ -5804,10 +5804,31 @@ portmaster_patch_file(
 # losing ownership of the currently held direction.
 portmaster_patch_file(
     "source/funkin/util/PortMasterLed.hx",
-    """    pulse(pulseColor, pulseDuration);""",
+    """    if (feedbackMode == 'whiteBeat' || isChord)
+    {
+      pulse('White', pulseDuration);
+      return;
+    }""",
     """    var resetMode:String = activeHoldDirections.length > 0
       ? holdColor(activeHoldDirections[activeHoldDirections.length - 1])
       : 'OFF';
-    pulse(pulseColor, pulseDuration, resetMode);""",
-    "restore active sustain color after tap-note pulse"
+    if (feedbackMode == 'whiteBeat' || isChord)
+    {
+      pulse('White', pulseDuration, resetMode);
+      return;
+    }""",
+    "restore active hold after white chord feedback"
+)
+
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    """      case LEFT: pulse('Purple', pulseDuration);
+      case DOWN: pulse('Cyan', pulseDuration);
+      case UP: pulse('Green', pulseDuration);
+      case RIGHT: pulse('Red', pulseDuration);""",
+    """      case LEFT: pulse('Purple', pulseDuration, resetMode);
+      case DOWN: pulse('Cyan', pulseDuration, resetMode);
+      case UP: pulse('Green', pulseDuration, resetMode);
+      case RIGHT: pulse('Red', pulseDuration, resetMode);""",
+    "restore active hold after tap-note lane feedback"
 )
