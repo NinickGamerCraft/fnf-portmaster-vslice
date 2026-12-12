@@ -5051,3 +5051,13 @@ portmaster_patch_file(
         #end""",
     "synchronize Game Over cyan LED pulse with music beats"
 )
+
+
+# Note feedback follows the short boyfriend hit animation, not the sustain's
+# chart duration. Passing note.length kept the LED lit for entire long holds.
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    PortMasterLed.note(note.noteData.getDirection(), note.length);""",
+    """    PortMasterLed.note(note.noteData.getDirection());""",
+    "limit note LED feedback to the hit animation pulse"
+)
