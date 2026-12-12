@@ -5742,3 +5742,50 @@ portmaster_patch_file(
         - cursors.main.height / 2;""",
     "align immediate character cursor snap with normal movement"
 )
+
+
+# PopUpStuff is a FlxTypedGroup, so its camera assignment is not inherited by
+# each child sprite. Explicitly bind judgement and combo sprites to camHUD;
+# otherwise they can render through the world camera and appear offset/duplicated.
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    """import funkin.play.notes.notestyle.NoteStyle;""",
+    """import funkin.play.notes.notestyle.NoteStyle;
+import funkin.play.PlayState;""",
+    "import the active gameplay HUD camera for popup alignment"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    """    rating.zIndex = 1000;
+
+    rating.x = (FlxG.width * 0.474);
+    rating.x -= rating.width / 2;
+    rating.y = (FlxG.camera.height * 0.45 - 60);""",
+    """    rating.zIndex = 1000;
+
+    var popupCamera = PlayState.instance == null ? null : PlayState.instance.camHUD;
+    if (popupCamera != null) rating.cameras = [popupCamera];
+    rating.scrollFactor.set(0, 0);
+    var popupWidth:Float = popupCamera != null ? popupCamera.width : FlxG.width;
+    var popupHeight:Float = popupCamera != null ? popupCamera.height : FlxG.camera.height;
+
+    rating.x = (popupWidth * 0.474);
+    rating.x -= rating.width / 2;
+    rating.y = (popupHeight * 0.45 - 60);""",
+    "anchor judgement rating to the HUD camera"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    """      numScore.x = (FlxG.width * 0.507) - (36 * daLoop) - 65;
+      numScore.y = (FlxG.camera.height * 0.44);""",
+    """      var popupCamera = PlayState.instance == null ? null : PlayState.instance.camHUD;
+      if (popupCamera != null) numScore.cameras = [popupCamera];
+      numScore.scrollFactor.set(0, 0);
+      var popupWidth:Float = popupCamera != null ? popupCamera.width : FlxG.width;
+      var popupHeight:Float = popupCamera != null ? popupCamera.height : FlxG.camera.height;
+      numScore.x = (popupWidth * 0.507) - (36 * daLoop) - 65;
+      numScore.y = (popupHeight * 0.44);""",
+    "anchor combo digits to the HUD camera"
+)
