@@ -5140,7 +5140,7 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/util/PortMasterLed.hx",
     """    var pulseDuration:Float = Math.max(240, durationMs + 120);""",
-    """    if (feedbackMode == 'whiteBeat' || activeHoldDirections.length > 0) return;
+    """    if (feedbackMode == 'whiteBeat') return;
     var pulseDuration:Float = Math.min(500, Math.max(180, durationMs));""",
     "avoid short note pulses cancelling active sustain feedback"
 )
@@ -5796,4 +5796,18 @@ portmaster_patch_file(
       if (popupCamera != null) numScore.cameras = [popupCamera];
       numScore.scrollFactor.set(0, 0);""",
     "bind combo digit sprites to the HUD camera"
+)
+
+
+# A tap on another lane during a sustain should briefly show that lane, then
+# restore the active hold color. This keeps note feedback responsive without
+# losing ownership of the currently held direction.
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    """    pulse(pulseColor, pulseDuration);""",
+    """    var resetMode:String = activeHoldDirections.length > 0
+      ? holdColor(activeHoldDirections[activeHoldDirections.length - 1])
+      : 'OFF';
+    pulse(pulseColor, pulseDuration, resetMode);""",
+    "restore active sustain color after tap-note pulse"
 )
