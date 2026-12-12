@@ -3107,6 +3107,7 @@ class PortMasterLed
   static function workerLoop():Void
   {
     var lastMode:String = '';
+    var lastAppliedAt:Float = 0;
     var lastFailure:String = '';
     while (true)
     {
@@ -3115,7 +3116,11 @@ class PortMasterLed
       var request:Null<PortMasterLedRequest> = pending;
       pending = null;
       mutex.release();
-      if (request == null || request.mode == lastMode) continue;
+      if (request == null) continue;
+      var requestTime:Float = haxe.Timer.stamp();
+      // Reassert occasionally in case ArkOS or another service changed the MCU
+      // state behind our back; avoid spawning mcu_led for every same-color note.
+      if (request.mode == lastMode && requestTime - lastAppliedAt < 0.35) continue;
 
       var succeeded:Bool = backend.setPreset(request.mode);
       var fallbackModes:Array<String> = switch (request.mode)
@@ -3145,12 +3150,17 @@ class PortMasterLed
       if (succeeded)
       {
         lastMode = request.mode;
+        lastAppliedAt = haxe.Timer.stamp();
         lastFailure = '';
       }
       else
       {
         // Never leave a stale color glowing when a requested preset is unknown.
-        if (request.mode != 'OFF' && backend.setPreset('OFF')) lastMode = 'OFF';
+        if (request.mode != 'OFF' && backend.setPreset('OFF'))
+        {
+          lastMode = 'OFF';
+          lastAppliedAt = haxe.Timer.stamp();
+        }
         if (lastFailure != request.mode)
         {
           Sys.println('[PortMaster][LED] preset failed; cleared LED: ' + request.mode);
