@@ -3145,11 +3145,11 @@ class PortMasterLed
     }
   }
 
-  static function pulse(mode:String, durationMs:Float):Void
+  static function pulse(mode:String, durationMs:Float, resetMode:String = 'OFF'):Void
   {
     if (!isEnabled()) return;
     enqueue({mode: mode});
-    scheduleReset(Math.max(70, durationMs), 'OFF');
+    scheduleReset(Math.max(70, durationMs), resetMode);
   }
   #end
 
@@ -3355,7 +3355,7 @@ portmaster_patch_file(
     """    #if PORTMASTER_GLES2
     funkin.util.PortMasterLed.initialize();
     createPrefItemCheckbox('Dynamic RGB Console Colors',
-      'Enable reactive console LED colors for note hits, misses, menu beats, loading, and selections.',
+      'Enable reactive console LED colors for note hits, misses, menu beats, loading, confirmations, and Game Over.',
       function(value:Bool):Void
       {
         funkin.util.PortMasterLed.setEnabled(value);
@@ -4709,8 +4709,8 @@ print("Applied Results missing-art guards.")
 
 portmaster_patch_file(
     "source/funkin/ui/options/PreferencesMenu.hx",
-    """'Choose between per-lane dynamic colors or white BPM-synchronized flashes.'""",
-    """'White BPM flashes during songs and Freeplay previews; menu and title colors keep their own palette.'""",
+    """'Dynamic Colors follows notes and holds. White Beat flashes only on song and preview beats.'""",
+    """'White Beat flashes only on song and Freeplay preview beats; Dynamic Colors follows notes and holds.'""",
     "clarify white beat mode scope"
 )
 
@@ -5111,8 +5111,8 @@ portmaster_patch_file(
   public static function holdEnd(direction:NoteDirection):Void
   {
     #if PORTMASTER_GLES2
-    if (feedbackMode == 'whiteBeat') return;
     activeHoldDirections.remove(direction);
+    if (feedbackMode == 'whiteBeat') return;
     refreshHoldLed();
     #end
   }
@@ -5126,7 +5126,7 @@ portmaster_patch_file(
     "source/funkin/util/PortMasterLed.hx",
     """    var pulseDuration:Float = Math.max(240, durationMs + 120);""",
     """    if (feedbackMode == 'whiteBeat' || activeHoldDirections.length > 0) return;
-    var pulseDuration:Float = Math.max(190, durationMs + 80);""",
+    var pulseDuration:Float = Math.min(500, Math.max(180, durationMs));""",
     "avoid short note pulses cancelling active sustain feedback"
 )
 
@@ -5135,10 +5135,12 @@ portmaster_patch_file(
     """    var now:Float = haxe.Timer.stamp();
     var isChord:Bool = lastNotePulseTime >= 0 && now - lastNotePulseTime <= 0.008;
     var duration:Float = isChord ? Math.max(260, lastNotePulseDuration) : 260;""",
-    """    if (feedbackMode == 'whiteBeat' || activeHoldDirections.length > 0) return;
-    var now:Float = haxe.Timer.stamp();
-    var isChord:Bool = lastNotePulseTime >= 0 && now - lastNotePulseTime <= 0.008;
-    var duration:Float = isChord ? Math.max(190, lastNotePulseDuration) : 190;""",
+    """    if (feedbackMode == 'whiteBeat') return;
+    var duration:Float = 190;
+    var resetMode:String = activeHoldDirections.length > 0
+      ? holdColor(activeHoldDirections[activeHoldDirections.length - 1])
+      : 'OFF';
+    pulse('Purple', duration, resetMode);""",
     "keep miss flashes from interrupting held-note LEDs"
 )
 
@@ -5160,7 +5162,7 @@ portmaster_patch_file(
     }
     else
     {
-      PortMasterLed.note(note.noteData.getDirection());
+      PortMasterLed.note(note.noteData.getDirection(), Conductor.instance.stepLengthMs * 4);
     }""",
     "tie sustain LED lifetime to the actual held note"
 )
@@ -5365,7 +5367,13 @@ portmaster_patch_file(
   {
     if (!isEnabled()) return;
     cancelIdleTimer();
-    if (feedbackMode == 'whiteBeat' || activeHoldDirections.length == 0)
+    if (feedbackMode == 'whiteBeat')
+    {
+      activeHoldDirections = [];
+      enqueue({mode: 'OFF'});
+      return;
+    }
+    if (activeHoldDirections.length == 0)
     {
       enqueue({mode: 'OFF'});
       return;
