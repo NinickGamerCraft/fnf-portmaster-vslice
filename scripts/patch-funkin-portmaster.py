@@ -5323,3 +5323,26 @@ portmaster_patch_file(
     refreshHoldLed();""",
     "count overlapping sustains on the same lane independently"
 )
+
+
+portmaster_patch_file(
+    "source/funkin/play/notes/Strumline.hx",
+    """    for (holdNote in holdNotes.members)
+    {
+      if (holdNote == null) continue;
+      holdNote.kill();
+    }""",
+    """    for (holdNote in holdNotes.members)
+    {
+      if (holdNote == null) continue;
+      #if PORTMASTER_GLES2
+      if (isPlayer && holdNote.portmasterLedActive)
+      {
+        funkin.util.PortMasterLed.holdEnd(holdNote.noteDirection);
+        holdNote.portmasterLedActive = false;
+      }
+      #end
+      holdNote.kill();
+    }""",
+    "release active sustain LEDs when the strumline is reset or cleaned"
+)
