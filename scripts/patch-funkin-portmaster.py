@@ -3101,15 +3101,28 @@ class PortMasterLed
       mutex.release();
       if (request == null || request.mode == lastMode) continue;
 
-      if (backend.setPreset(request.mode))
+      var succeeded:Bool = backend.setPreset(request.mode);
+      if (!succeeded && request.mode.indexOf('Breathing_') == 0)
+      {
+        var fallbackMode:String = request.mode.substr('Breathing_'.length);
+        succeeded = backend.setPreset(fallbackMode);
+        if (succeeded) Sys.println('[PortMaster][LED] using preset alias ' + fallbackMode + ' for ' + request.mode);
+      }
+
+      if (succeeded)
       {
         lastMode = request.mode;
         lastFailure = '';
       }
-      else if (lastFailure != request.mode)
+      else
       {
-        Sys.println('[PortMaster][LED] preset failed: ' + request.mode);
-        lastFailure = request.mode;
+        // Never leave a stale color glowing when a requested preset is unknown.
+        if (request.mode != 'OFF' && backend.setPreset('OFF')) lastMode = 'OFF';
+        if (lastFailure != request.mode)
+        {
+          Sys.println('[PortMaster][LED] preset failed; cleared LED: ' + request.mode);
+          lastFailure = request.mode;
+        }
       }
     }
   }
@@ -3185,7 +3198,7 @@ class PortMasterLed
     stopLoadingPulse();
     pulse('Breathing_White', 180);
     loadingTimer = new haxe.Timer(420);
-    loadingTimer.run = function() pulse('Breathing_White', 180);
+    loadingTimer.run = function()\n    {\n      pulse('Breathing_White', 180);\n    };
     #end
   }
 
@@ -4592,14 +4605,32 @@ portmaster_patch_file(
 
 portmaster_patch_file(
     "source/funkin/ui/transition/LoadingState.hx",
-    """  function onLoad():Void
-  {
+    """    funkin.FunkinMemory.cacheSound(Paths.music('breakfast/breakfast'));
+    #end
+
     // Stop the instrumental.""",
-    """  function onLoad():Void
-  {
+    """    funkin.FunkinMemory.cacheSound(Paths.music('breakfast/breakfast'));
+    #end
     #if PORTMASTER_GLES2
     funkin.util.PortMasterLed.stopLoadingPulse();
     #end
+
     // Stop the instrumental.""",
     "stop loading LED oscillation when assets finish loading"
 )
+
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """    cameraScroll.canvas.rotation = -3.8;""",
+    """    if (cameraScroll.canvas != null)
+    {
+      cameraScroll.canvas.rotation = -3.8;
+    }
+    else
+    {
+      Sys.println('[PortMaster][Results][WARN] scroll camera canvas unavailable');
+    }""",
+    "guard results scroll camera canvas before rotation"
+)
+
+print("Applied LED stale-color fallback and results camera guard.")
