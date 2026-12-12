@@ -2227,7 +2227,7 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/ui/transition/LoadingState.hx",
     """      if (!LimeAssets.libraryPaths.exists(library)) throw 'Missing library: ' + library;""",
-    """      if (!LimeAssets.libraryPaths.exists(library))
+    """      if (library == null || library == '')
       {
         if (optional)
         {
@@ -3208,9 +3208,7 @@ class PortMasterLed
     var now:Float = haxe.Timer.stamp();
     var isChord:Bool = lastNotePulseTime >= 0 && now - lastNotePulseTime <= 0.008;
     var duration:Float = isChord ? Math.max(260, lastNotePulseDuration) : 260;
-    lastNotePulseTime = now;
-    lastNotePulseDuration = duration;
-    pulse((feedbackMode == 'whiteBeat' || isChord) ? 'White' : 'Purple', duration);
+    // The miss pulse and sustain restoration were handled above.
     #end
   }
 
@@ -5731,7 +5729,7 @@ portmaster_patch_file(
             return;
           }
 
-          if (LimeAssets.libraryPaths.exists(candidateName))
+          if (candidateName != null && candidateName != '')
           {
             Sys.println('[PortMaster][Loading] loading audio library on demand: ' + candidateName);
             Assets.loadLibrary(candidateName).onComplete(function(loadedLibrary)
