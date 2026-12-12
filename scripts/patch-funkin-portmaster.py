@@ -2946,6 +2946,8 @@ class PortMasterLed
   static var idleTimer:Null<haxe.Timer> = null;
   static var titleBeatIndex:Int = 0;
   static var loadingTimer:Null<haxe.Timer> = null;
+  static var lastNotePulseTime:Float = -1;
+  static var lastNotePulseDuration:Float = 240;
   #end
 
   public static function initialize():Void
@@ -2973,6 +2975,7 @@ class PortMasterLed
     var savedMode:Dynamic = Reflect.field(options, 'dynamicRgbMode');
     feedbackMode = savedMode == 'whiteBeat' ? 'whiteBeat' : 'dynamic';
     if (available) Sys.println('[PortMaster][LED] backend=mcu_led enabled=' + enabled + ' mode=' + feedbackMode);
+    else Sys.println('[PortMaster][LED] no supported backend; Null backend active');
     #end
   }
 
@@ -3102,11 +3105,28 @@ class PortMasterLed
       if (request == null || request.mode == lastMode) continue;
 
       var succeeded:Bool = backend.setPreset(request.mode);
-      if (!succeeded && request.mode.indexOf('Breathing_') == 0)
+      var fallbackModes:Array<String> = switch (request.mode)
       {
-        var fallbackMode:String = request.mode.substr('Breathing_'.length);
-        succeeded = backend.setPreset(fallbackMode);
-        if (succeeded) Sys.println('[PortMaster][LED] using preset alias ' + fallbackMode + ' for ' + request.mode);
+        case 'Breathing_White': ['White', 'Breathing_Red_Green_Blue'];
+        case 'Breathing_Orange': ['Orange', 'Breathing_Red_Green'];
+        case 'Breathing_Cyan': ['Cyan', 'Breathing_Green_Blue'];
+        case 'Breathing_Purple': ['Purple', 'Breathing_Red_Blue'];
+        case 'Breathing_Blue': ['Blue'];
+        case 'Breathing_Red': ['Red'];
+        case 'Breathing_Green': ['Green'];
+        default: request.mode.indexOf('Breathing_') == 0 ? [request.mode.substr('Breathing_'.length)] : [];
+      };
+      if (!succeeded)
+      {
+        for (fallbackMode in fallbackModes)
+        {
+          if (backend.setPreset(fallbackMode))
+          {
+            succeeded = true;
+            Sys.println('[PortMaster][LED] using preset alias ' + fallbackMode + ' for ' + request.mode);
+            break;
+          }
+        }
       }
 
       if (succeeded)
@@ -3139,7 +3159,12 @@ class PortMasterLed
   {
     #if PORTMASTER_GLES2
     var pulseDuration:Float = Math.max(240, durationMs + 120);
-    if (feedbackMode == 'whiteBeat')
+    var now:Float = haxe.Timer.stamp();
+    var isChord:Bool = lastNotePulseTime >= 0 && now - lastNotePulseTime <= 0.008;
+    if (isChord) pulseDuration = Math.max(pulseDuration, lastNotePulseDuration);
+    lastNotePulseTime = now;
+    lastNotePulseDuration = pulseDuration;
+    if (feedbackMode == 'whiteBeat' || isChord)
     {
       pulse('Breathing_White', pulseDuration);
       return;
@@ -3157,14 +3182,33 @@ class PortMasterLed
   public static function miss():Void
   {
     #if PORTMASTER_GLES2
-    pulse(feedbackMode == 'whiteBeat' ? 'Breathing_White' : 'Breathing_Purple', 260);
+    var now:Float = haxe.Timer.stamp();
+    var isChord:Bool = lastNotePulseTime >= 0 && now - lastNotePulseTime <= 0.008;
+    var duration:Float = isChord ? Math.max(260, lastNotePulseDuration) : 260;
+    lastNotePulseTime = now;
+    lastNotePulseDuration = duration;
+    pulse((feedbackMode == 'whiteBeat' || isChord) ? 'Breathing_White' : 'Breathing_Purple', duration);
     #end
   }
 
   public static function menuBeat():Void
   {
     #if PORTMASTER_GLES2
+    pulse('Breathing_Orange', 140);
+    #end
+  }
+
+  public static function previewBeat():Void
+  {
+    #if PORTMASTER_GLES2
     pulse(feedbackMode == 'whiteBeat' ? 'Breathing_White' : 'Breathing_Orange', 140);
+    #end
+  }
+
+  public static function songBeat():Void
+  {
+    #if PORTMASTER_GLES2
+    if (feedbackMode == 'whiteBeat') pulse('Breathing_White', 140);
     #end
   }
 
@@ -3172,11 +3216,6 @@ class PortMasterLed
   {
     #if PORTMASTER_GLES2
     if (!isEnabled()) return;
-    if (feedbackMode == 'whiteBeat')
-    {
-      pulse('Breathing_White', 160);
-      return;
-    }
     var colors:Array<String> = ['Breathing_Purple', 'Breathing_Blue', 'Breathing_White'];
     var color:String = colors[titleBeatIndex % colors.length];
     titleBeatIndex++;
@@ -3214,6 +3253,13 @@ class PortMasterLed
   }
 
   public static function confirm():Void
+  {
+    #if PORTMASTER_GLES2
+    pulse('Breathing_White', 180);
+    #end
+  }
+
+  public static function selection():Void
   {
     #if PORTMASTER_GLES2
     pulse('Breathing_White', 180);
@@ -4664,3 +4710,236 @@ portmaster_patch_file(
 )
 
 print("Applied Results missing-art guards.")
+
+portmaster_patch_file(
+    "source/funkin/ui/options/PreferencesMenu.hx",
+    """'Choose between per-lane dynamic colors or white BPM-synchronized flashes.'""",
+    """'White BPM flashes during songs and Freeplay previews; menu and title colors keep their own palette.'""",
+    "clarify white beat mode scope"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    """  var previewTimers:Array<FlxTimer> = [];""",
+    """  var previewTimers:Array<FlxTimer> = [];
+  #if PORTMASTER_GLES2
+  var portmasterPreviewPlaying:Bool = false;
+  #end""",
+    "track Freeplay audio preview for LED beat mode"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    """  public function clearPreviews()
+  {
+    for (timer in previewTimers)""",
+    """  public function clearPreviews()
+  {
+    #if PORTMASTER_GLES2
+    portmasterPreviewPlaying = false;
+    #end
+    for (timer in previewTimers)""",
+    "clear preview LED state when preview audio stops"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    """    if (curSelected == 0)
+    {
+      FunkinSound.playMusic('freeplayRandom', {""",
+    """    if (curSelected == 0)
+    {
+      #if PORTMASTER_GLES2
+      portmasterPreviewPlaying = true;
+      #end
+      FunkinSound.playMusic('freeplayRandom', {""",
+    "mark random Freeplay preview as active"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    """      FunkinSound.playMusic(previewSong.id, {""",
+    """      #if PORTMASTER_GLES2
+      portmasterPreviewPlaying = true;
+      #end
+      FunkinSound.playMusic(previewSong.id, {""",
+    "mark selected Freeplay preview as active"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    """    funkin.util.PortMasterLed.menuBeat();""",
+    """    if (portmasterPreviewPlaying) funkin.util.PortMasterLed.previewBeat();
+    else funkin.util.PortMasterLed.menuBeat();""",
+    "use white beat mode only while a Freeplay song preview is playing"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    if (isGamePaused) return false;
+
+    if (generatedMusic)""",
+    """    if (isGamePaused) return false;
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterLed.songBeat();
+    #end
+
+    if (generatedMusic)""",
+    "white beat mode follows gameplay BPM"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/mainmenu/MainMenuState.hx",
+    """  function onMenuItemChange(selected:MenuListItem)
+  {
+    if (#if mobile""",
+    """  function onMenuItemChange(selected:MenuListItem)
+  {
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterLed.selection();
+    #end
+    if (#if mobile""",
+    "flash white LED when Main Menu selection changes"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/freeplay/FreeplayState.hx",
+    """    if (curSelected != prevSelected)
+    {
+      FunkinSound.playOnce(Paths.sound('scrollMenu'), 0.4);
+      HapticUtil.vibrate(0, 0.01, 0.5);""",
+    """    if (curSelected != prevSelected)
+    {
+      #if PORTMASTER_GLES2
+      funkin.util.PortMasterLed.selection();
+      #end
+      FunkinSound.playOnce(Paths.sound('scrollMenu'), 0.4);
+      HapticUtil.vibrate(0, 0.01, 0.5);""",
+    "flash white LED when Freeplay selection changes"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/story/StoryMenuState.hx",
+    """    if (currentIndex != prevIndex) FunkinSound.playOnce(Paths.sound('scrollMenu'), 0.4);""",
+    """    if (currentIndex != prevIndex)
+    {
+      #if PORTMASTER_GLES2
+      funkin.util.PortMasterLed.selection();
+      #end
+      FunkinSound.playOnce(Paths.sound('scrollMenu'), 0.4);
+    }""",
+    "flash white LED when Story week selection changes"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/story/StoryMenuState.hx",
+    """    if (hasChanged)
+    {
+      buildDifficultySprite();""",
+    """    if (hasChanged)
+    {
+      #if PORTMASTER_GLES2
+      funkin.util.PortMasterLed.selection();
+      #end
+      buildDifficultySprite();""",
+    "flash white LED when Story difficulty changes"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/charSelect/CharSelectSubState.hx",
+    """        holdTmrRight = 0;
+        selectSound.play(true);
+      }
+
+      if (controls.UI_UP) holdTmrUp += elapsed;""",
+    """        holdTmrRight = 0;
+        selectSound.play(true);
+      }
+      #if PORTMASTER_GLES2
+      if (controls.UI_UP_P || controls.UI_DOWN_P || controls.UI_LEFT_P || controls.UI_RIGHT_P)
+        funkin.util.PortMasterLed.selection();
+      #end
+
+      if (controls.UI_UP) holdTmrUp += elapsed;""",
+    "flash white LED when Character Select cursor changes"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    else if (notesInDirection.length == 0)
+    {
+      // Press a key with no penalty.""",
+    """    else if (notesInDirection.length == 0)
+    {
+      #if PORTMASTER_GLES2
+      PortMasterLed.miss();
+      #end
+      // Press a key with no penalty.""",
+    "show LED miss feedback for wrong keys even with ghost tapping enabled"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    portmasterHudScale = Math.min(1.20, (FlxG.width - 48) / healthBarBG.width);""",
+    """    portmasterHudScale = Math.min(1.30, (FlxG.width - 48) / healthBarBG.width);""",
+    "slightly enlarge centered health bar and score"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    iconP1.scale.set(1.15, 1.15);""",
+    """    iconP1.scale.set(1.20, 1.20);""",
+    "slightly enlarge player health icon"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    iconP2.scale.set(1.15, 1.15);""",
+    """    iconP2.scale.set(1.20, 1.20);""",
+    "slightly enlarge opponent health icon"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """        if (songAssetLibrary == null || !songAssetLibrary.exists(symbolPath))""",
+    """        if (songAssetLibrary == null || !songAssetLibrary.exists(symbolPath, cast lime.utils.AssetType.SOUND))""",
+    "check audio library assets using the required Lime asset type"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """        var libraryLoadFuture = songAssetLibrary.loadSound(symbolPath);
+        libraryLoadFuture.onComplete(function(_)
+        {
+          Sys.println('[PortMaster][Loading] library audio retry succeeded: ' + path);
+          finishSongAssetLoad();
+        });
+        libraryLoadFuture.onError(function(retryError)
+        {
+          Sys.println('[PortMaster][Loading][ERROR] library audio retry failed for ' + path + ': ' + Std.string(retryError));
+          finishSongAssetLoad();
+        });""",
+    """        var libraryLoadFuture = songAssetLibrary.loadAudioBuffer(symbolPath);
+        libraryLoadFuture.onComplete(function(buffer)
+        {
+          if (buffer != null)
+          {
+            var sound = openfl.media.Sound.fromAudioBuffer(buffer);
+            Assets.cache.setSound(path, sound);
+            Sys.println('[PortMaster][Loading] library audio retry succeeded: ' + path);
+          }
+          else
+          {
+            Sys.println('[PortMaster][Loading][ERROR] library audio retry returned an empty buffer: ' + path);
+          }
+          finishSongAssetLoad();
+        });
+        libraryLoadFuture.onError(function(retryError)
+        {
+          Sys.println('[PortMaster][Loading][ERROR] library audio retry failed for ' + path + ': ' + Std.string(retryError));
+          finishSongAssetLoad();
+        });""",
+    "load mod audio through Lime AudioBuffer and cache the OpenFL Sound"
+)
+
+print("Applied follow-up LED, preview, wrong-key, HUD, and audio API fixes.")

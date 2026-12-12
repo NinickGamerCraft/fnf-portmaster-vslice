@@ -68,6 +68,7 @@ if [ -x "/usr/local/bin/console_detect" ]; then
 fi
 
 LED_LOG="$CONFDIR/fnf-runtime.log"
+: > "$LED_LOG"
 {
   echo "[FNF][LED] detected LED_TYPE=${LED_TYPE:-<empty>}"
   echo "[FNF][LED] mcu_led binary=${MCU_LED_BIN:-<not-found>}"
@@ -112,10 +113,27 @@ if [ "$LED_TYPE" = "mcu_led" ] && [ -n "$MCU_LED_BIN" ]; then
   fi
 else
   unset FNF_MCU_LED_BIN FNF_MCU_LED_SUDO FNF_MCU_LED_ROOT
-  echo "[FNF][LED] no compatible mcu_led hardware detected; other handhelds unchanged." >> "$LED_LOG"
+  if [ "$LED_TYPE" = "ws2812" ]; then
+    echo "[FNF][LED] ws2812 detected; using safe Null backend until a verified backend is available." >> "$LED_LOG"
+  else
+    echo "[FNF][LED] no supported LED backend detected; using safe Null backend." >> "$LED_LOG"
+  fi
 fi
 
-pm_platform_helper "$GAME_DIR/Funkin"
-./run_fnf.sh
+cleanup_led() {
+  if [ "$LED_TYPE" = "mcu_led" ] && [ -n "$MCU_LED_BIN" ]; then
+    if [ "${FNF_MCU_LED_ROOT:-}" = "1" ]; then
+      "$MCU_LED_BIN" OFF >> "$LED_LOG" 2>&1 || true
+    elif [ "${FNF_MCU_LED_SUDO:-}" = "1" ] && command -v sudo >/dev/null 2>&1; then
+      sudo -n "$MCU_LED_BIN" OFF >> "$LED_LOG" 2>&1 || true
+    fi
+  fi
+}
+trap cleanup_led EXIT
 
+echo "[FNF] launching runtime" >> "$LED_LOG"
+pm_platform_helper "$GAME_DIR/Funkin" >> "$LED_LOG" 2>&1
+./run_fnf.sh >> "$LED_LOG" 2>&1
+GAME_EXIT_CODE=$?
+echo "[FNF] runtime exited with code $GAME_EXIT_CODE" >> "$LED_LOG"
 pm_finish

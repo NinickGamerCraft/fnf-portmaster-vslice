@@ -31,3 +31,12 @@ On a square KMSDRM display, the game uses a square logical canvas for menus, HUD
 - Native video playback/cutscenes remain disabled because the PortMaster runtime does not provide the upstream VLC dependency.
 
 The CI build verifies the ARM64 binaries and launcher syntax. It cannot replace a visual/runtime test on the handheld; the square layout and performance changes still need an on-device confirmation.
+
+
+## PortMaster runtime feedback and diagnostics
+
+- The R36T Max uses the detected `mcu_led` backend; devices without a verified LED backend use a safe no-op backend.
+- `Dynamic RGB Console Colors` can be disabled in Preferences. The LED feedback mode offers lane/dynamic colors or white BPM pulses during gameplay and Freeplay previews.
+- Menu beats retain the yellow/orange preset, the title screen cycles purple/blue/white, and loading/selection feedback uses white.
+- Runtime diagnostics (audio fallback, LED preset errors, slow-frame reports, and Results warnings) are written to `fnfslice/conf/fnf-runtime.log` on each launch.
+- Only mods compatible with FNF V-Slice 0.8.6 and its Polymod format are supported; mods for other engines are not interchangeable.
