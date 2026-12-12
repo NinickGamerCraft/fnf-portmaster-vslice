@@ -4605,16 +4605,10 @@ portmaster_patch_file(
 
 portmaster_patch_file(
     "source/funkin/ui/transition/LoadingState.hx",
-    """    funkin.FunkinMemory.cacheSound(Paths.music('breakfast/breakfast'));
-    #end
-
-    // Stop the instrumental.""",
-    """    funkin.FunkinMemory.cacheSound(Paths.music('breakfast/breakfast'));
-    #end
-    #if PORTMASTER_GLES2
+    """    // Stop the instrumental.""",
+    """    #if PORTMASTER_GLES2
     funkin.util.PortMasterLed.stopLoadingPulse();
     #end
-
     // Stop the instrumental.""",
     "stop loading LED oscillation when assets finish loading"
 )
@@ -4634,3 +4628,39 @@ portmaster_patch_file(
 )
 
 print("Applied LED stale-color fallback and results camera guard.")
+
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """    var diffSpr:String = 'diff_${params?.difficultyId ?? Constants.DEFAULT_DIFFICULTY}';
+    difficulty.loadGraphic(Paths.image("resultScreen/" + diffSpr));""",
+    """    var diffSpr:String = 'diff_${params?.difficultyId ?? Constants.DEFAULT_DIFFICULTY}';
+    var difficultyImagePath:String = Paths.image("resultScreen/" + diffSpr);
+    if (!Assets.exists(difficultyImagePath))
+    {
+      Sys.println('[PortMaster][Results][WARN] missing difficulty art ' + difficultyImagePath + '; using default difficulty art');
+      difficultyImagePath = Paths.image('resultScreen/diff_normal');
+    }
+    difficulty.loadGraphic(difficultyImagePath);""",
+    "fallback when a mod difficulty has no results artwork"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """      if (animData == null) continue;
+
+      if (animData.filter != "both")""",
+    """      if (animData == null) continue;
+
+      // Mod characters may omit optional results atlases. Skip missing art
+      // instead of letting an optional celebration animation crash Results.
+      if (animData.scriptClass == null && (animData.assetPath == null || !Assets.exists(animData.assetPath)))
+      {
+        Sys.println('[PortMaster][Results][WARN] skipping missing results animation asset ' + Std.string(animData.assetPath));
+        continue;
+      }
+
+      if (animData.filter != "both")""",
+    "skip missing optional mod character results animation assets"
+)
+
+print("Applied Results missing-art guards.")
