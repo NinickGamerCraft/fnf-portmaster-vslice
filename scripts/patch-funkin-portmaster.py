@@ -3009,7 +3009,7 @@ class PortMasterLed
     if (enabled)
     {
       cancelIdleTimer();
-      enqueue({mode: feedbackMode == 'whiteBeat' ? 'OFF' : 'Breathing_Cyan'});
+      enqueue({mode: 'OFF'});
     }
     #end
   }
@@ -3025,7 +3025,7 @@ class PortMasterLed
     Reflect.setField(options, 'dynamicRgbInitialized', true);
     Save.instance.setModOptions('portmaster', options);
 
-    if (value) enqueue({mode: feedbackMode == 'whiteBeat' ? 'OFF' : 'Breathing_Cyan'});
+    if (value) enqueue({mode: 'OFF'});
     else
     {
       stopLoadingPulse();
@@ -3166,15 +3166,15 @@ class PortMasterLed
     lastNotePulseDuration = pulseDuration;
     if (feedbackMode == 'whiteBeat' || isChord)
     {
-      pulse('Breathing_White', pulseDuration);
+      pulse('White', pulseDuration);
       return;
     }
     switch (direction)
     {
-      case LEFT: pulse('Breathing_Purple', pulseDuration);
-      case DOWN: pulse('Breathing_Cyan', pulseDuration);
-      case UP: pulse('Breathing_Green', pulseDuration);
-      case RIGHT: pulse('Breathing_Red', pulseDuration);
+      case LEFT: pulse('Purple', pulseDuration);
+      case DOWN: pulse('Cyan', pulseDuration);
+      case UP: pulse('Green', pulseDuration);
+      case RIGHT: pulse('Red', pulseDuration);
     }
     #end
   }
@@ -3187,28 +3187,28 @@ class PortMasterLed
     var duration:Float = isChord ? Math.max(260, lastNotePulseDuration) : 260;
     lastNotePulseTime = now;
     lastNotePulseDuration = duration;
-    pulse((feedbackMode == 'whiteBeat' || isChord) ? 'Breathing_White' : 'Breathing_Purple', duration);
+    pulse((feedbackMode == 'whiteBeat' || isChord) ? 'White' : 'Purple', duration);
     #end
   }
 
   public static function menuBeat():Void
   {
     #if PORTMASTER_GLES2
-    pulse('Breathing_Orange', 140);
+    pulse('Orange', 140);
     #end
   }
 
   public static function previewBeat():Void
   {
     #if PORTMASTER_GLES2
-    pulse(feedbackMode == 'whiteBeat' ? 'Breathing_White' : 'Breathing_Orange', 140);
+    pulse(feedbackMode == 'whiteBeat' ? 'White' : 'Orange', 140);
     #end
   }
 
   public static function songBeat():Void
   {
     #if PORTMASTER_GLES2
-    if (feedbackMode == 'whiteBeat') pulse('Breathing_White', 140);
+    if (feedbackMode == 'whiteBeat') pulse('White', 140);
     #end
   }
 
@@ -3216,7 +3216,7 @@ class PortMasterLed
   {
     #if PORTMASTER_GLES2
     if (!isEnabled()) return;
-    var colors:Array<String> = ['Breathing_Purple', 'Breathing_Blue', 'Breathing_White'];
+    var colors:Array<String> = ['Purple', 'Blue', 'White'];
     var color:String = colors[titleBeatIndex % colors.length];
     titleBeatIndex++;
     pulse(color, 160);
@@ -3226,7 +3226,7 @@ class PortMasterLed
   public static function loadingBeat():Void
   {
     #if PORTMASTER_GLES2
-    pulse('Breathing_White', 150);
+    pulse('White', 150);
     #end
   }
 
@@ -3235,9 +3235,9 @@ class PortMasterLed
     #if PORTMASTER_GLES2
     if (!isEnabled()) return;
     stopLoadingPulse();
-    pulse('Breathing_White', 180);
+    pulse('White', 180);
     loadingTimer = new haxe.Timer(420);
-    loadingTimer.run = function()\n    {\n      pulse('Breathing_White', 180);\n    };
+    loadingTimer.run = function()\n    {\n      pulse('White', 180);\n    };
     #end
   }
 
@@ -3255,14 +3255,14 @@ class PortMasterLed
   public static function confirm():Void
   {
     #if PORTMASTER_GLES2
-    pulse('Breathing_White', 180);
+    pulse('White', 180);
     #end
   }
 
   public static function selection():Void
   {
     #if PORTMASTER_GLES2
-    pulse('Breathing_White', 180);
+    pulse('White', 180);
     #end
   }
 
@@ -3272,7 +3272,7 @@ class PortMasterLed
     stopLoadingPulse();
     if (!isEnabled()) return;
     cancelIdleTimer();
-    enqueue({mode: feedbackMode == 'whiteBeat' ? 'OFF' : 'Breathing_Cyan'});
+    enqueue({mode: 'OFF'});
     #end
   }
 
