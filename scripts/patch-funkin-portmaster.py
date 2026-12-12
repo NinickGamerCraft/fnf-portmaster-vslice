@@ -4943,3 +4943,36 @@ portmaster_patch_file(
 )
 
 print("Applied follow-up LED, preview, wrong-key, HUD, and audio API fixes.")
+
+
+# A sustain can be released while its start-cover animation is still playing.
+# SustainTrail.kill() starts the end animation, but the delayed start onFinish
+# callback used to overwrite it with the looping continuation animation.
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """    if (animationName.startsWith('holdCoverStart'))
+    {
+      playContinue();
+    }""",
+    """    if (animationName.startsWith('holdCoverStart'))
+    {
+      // Ignore stale start callbacks after release; otherwise they restart
+      // the looping holdCover animation on top of holdCoverEnd.
+      if (!isEnding && portmasterHoldCoverActive && holdNote != null && holdNote.exists && holdNote.alive && !holdNote.missedNote)
+        playContinue();
+      else if (!isEnding)
+        this.kill();
+    }""",
+    "prevent released hold cover from restarting its loop"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """    if (animationName.startsWith('holdCoverEnd'))
+    {
+      // *lightning* *zap* *crackle*""",
+    """    if (animationName.startsWith('holdCoverEnd') && isEnding)
+    {
+      // *lightning* *zap* *crackle*""",
+    "ignore stale hold end callbacks"
+)
