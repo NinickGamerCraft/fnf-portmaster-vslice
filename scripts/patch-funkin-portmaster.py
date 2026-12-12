@@ -5212,3 +5212,64 @@ portmaster_patch_file(
       holdNoteSprite.missedNote = false;""",
     "reset sustain LED ownership when a pooled hold is reused"
 )
+
+
+# Do not silently discard chart notes when a slow frame crosses their render
+# window. Spawn overdue notes so PlayState.processNotes can judge them as misses.
+# Intentional song seeks remain efficient: handleSkippedNotes advances the chart
+# cursor directly to the first note inside the current hit window.
+portmaster_patch_file(
+    "source/funkin/play/notes/Strumline.hx",
+    """      if (note.time < songStart || note.time < hitWindowStart)
+      {
+        // Note is in the past, skip it.
+        nextNoteIndex = noteIndex + 1;
+        continue;
+      }""",
+    """      if (note.time < songStart)
+      {
+        // Notes before the actual song start are not playable.
+        nextNoteIndex = noteIndex + 1;
+        continue;
+      }""",
+    "spawn overdue notes instead of silently skipping them after a hitch"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/notes/Strumline.hx",
+    """    // By calling clean(), we remove all existing notes so they can be re-added.
+    clean();
+    // By setting noteIndex to 0, the next update will skip past all the notes that are in the past.
+    nextNoteIndex = 0;""",
+    """    // By calling clean(), we remove all existing notes so they can be re-added.
+    clean();
+    // Seeking is intentional, so skip chart entries that are already outside
+    // the hit window. Normal frame hitches do not call this method and overdue
+    // notes are spawned for ordinary miss judgement instead of disappearing.
+    nextNoteIndex = 0;
+    var skipBefore:Float = conductorInUse.songPosition - Constants.HIT_WINDOW_MS;
+    while (nextNoteIndex < noteData.length)
+    {
+      var skippedNote:Null<SongNoteData> = noteData[nextNoteIndex];
+      if (skippedNote == null || skippedNote.time < skipBefore)
+      {
+        nextNoteIndex++;
+        continue;
+      }
+      break;
+    }""",
+    "preserve seek behavior while recovering notes missed by frame hitches"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/notes/Strumline.hx",
+    """      var note:Null<SongNoteData> = noteData[noteIndex];
+      if (note == null) continue; // Note is blank""",
+    """      var note:Null<SongNoteData> = noteData[noteIndex];
+      if (note == null)
+      {
+        nextNoteIndex = noteIndex + 1;
+        continue;
+      } // Note is blank""",
+    "advance past blank chart entries without rescanning them every frame"
+)
