@@ -1944,6 +1944,7 @@ class PortMasterExitSubState extends MusicBeatSubState
   public static var isOpen:Bool = false;
 
   var selected:Int = 1;
+  var inputUnlockTime:Float = 0;
   var yesText:AtlasText;
   var noText:AtlasText;
 
@@ -1951,6 +1952,7 @@ class PortMasterExitSubState extends MusicBeatSubState
   {
     super.create();
     isOpen = true;
+    inputUnlockTime = haxe.Timer.stamp() + 0.25;
 
     var background = new FlxSprite(0, 0);
     background.loadGraphic(Paths.image('menuBG'));
@@ -1980,6 +1982,19 @@ class PortMasterExitSubState extends MusicBeatSubState
     noText = new AtlasText(0, panel.y + panel.height * 0.62, 'NO', AtlasFont.BOLD);
     yesText.x = panel.x + panel.width * 0.25 - yesText.width * 0.5;
     noText.x = panel.x + panel.width * 0.75 - noText.width * 0.5;
+
+    // Use one top-most camera for the whole dialog overlay. This avoids the
+    // gameplay world/HUD/other camera stack drawing the modal multiple times.
+    var overlayCamera = FlxG.cameras.list.length > 0
+      ? FlxG.cameras.list[FlxG.cameras.list.length - 1]
+      : FlxG.camera;
+    background.cameras = [overlayCamera];
+    shade.cameras = [overlayCamera];
+    panel.cameras = [overlayCamera];
+    prompt.cameras = [overlayCamera];
+    yesText.cameras = [overlayCamera];
+    noText.cameras = [overlayCamera];
+
     add(yesText);
     add(noText);
     updateSelection();
@@ -1988,6 +2003,7 @@ class PortMasterExitSubState extends MusicBeatSubState
   override public function update(elapsed:Float):Void
   {
     super.update(elapsed);
+    if (haxe.Timer.stamp() < inputUnlockTime) return;
     if (controls.UI_LEFT_P || controls.UI_RIGHT_P || controls.UI_UP_P || controls.UI_DOWN_P)
     {
       selected = 1 - selected;
@@ -2014,7 +2030,6 @@ class PortMasterExitSubState extends MusicBeatSubState
       }
       else close();
     }
-    else if (controls.BACK_P) close();
   }
 
   function updateSelection():Void
