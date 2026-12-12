@@ -4267,3 +4267,222 @@ portmaster_patch_file(
 )
 
 print("Applied follow-up fixes: note-only face-button mapping, beat-synced LED scenes, square character selector, and aligned menus/HUD/popups.")
+
+
+# Stabilize hold-cover lifecycle. Start and end clips are one-shots; the
+# sustain clip loops only while the underlying hold note is still alive.
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """    if (isEnding || holdNote == null || glow == null) return;
+    var direction:NoteDirection = holdNote.noteDirection;
+    glow.animation.play('holdCover${direction.colorName.toTitleCase()}');""",
+    """    if (isEnding || holdNote == null || glow == null) return;
+    if (!holdNote.alive || holdNote.missedNote || holdNote.sustainLength <= 0)
+    {
+      playEnd();
+      return;
+    }
+    var direction:NoteDirection = holdNote.noteDirection;
+    glow.animation.play('holdCover${direction.colorName.toTitleCase()}', true);
+    if (glow.animation.curAnim != null) glow.animation.curAnim.looped = true;""",
+    "loop hold-cover animation only while sustain remains active"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """    if (animationName.startsWith('holdCoverStart') && !isEnding)
+    {
+      playContinue();
+    }""",
+    """    if (animationName.startsWith('holdCoverStart') && !isEnding)
+    {
+      if (holdNote.alive && !holdNote.missedNote && holdNote.sustainLength > 0)
+      {
+        playContinue();
+      }
+      else
+      {
+        playEnd();
+      }
+    }""",
+    "prevent delayed start callback from restarting released hold"
+)
+portmaster_patch_file(
+    "source/funkin/play/notes/NoteHoldCover.hx",
+    """      if (holdNote == null || !holdNote.exists || !holdNote.alive || holdNote.missedNote
+        || (holdNote.hitNote && holdNote.sustainLength <= 0))
+      {
+        portmasterHoldCoverActive = false;
+        this.kill();
+        return;
+      }""",
+    """      if (holdNote == null || !holdNote.exists || !holdNote.alive || holdNote.missedNote
+        || holdNote.cover != this)
+      {
+        portmasterHoldCoverActive = false;
+        this.kill();
+        return;
+      }
+
+      // A completed sustain should play its one-shot end clip, not be killed
+      // while the looping hold animation is still visible.
+      if (holdNote.hitNote && holdNote.sustainLength <= 0)
+      {
+        playEnd();
+        return;
+      }""",
+    "end completed hold covers instead of leaving a looping glow"
+)
+
+# GLES2's results mask shaders are decorative. Avoid compiling two custom
+# fragment shaders on the handheld and keep the rest of the results UI intact.
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """  final maskShaderSongName:LeftMaskShader = new LeftMaskShader();
+  final maskShaderDifficulty:LeftMaskShader = new LeftMaskShader();""",
+    """  #if !PORTMASTER_GLES2
+  final maskShaderSongName:LeftMaskShader = new LeftMaskShader();
+  final maskShaderDifficulty:LeftMaskShader = new LeftMaskShader();
+  #end""",
+    "skip decorative result mask shader construction on GLES2"
+)
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """    songName.shader = maskShaderSongName;
+    difficulty.shader = maskShaderDifficulty;
+
+    maskShaderDifficulty.swagMaskX = difficulty.x - 30;""",
+    """    #if !PORTMASTER_GLES2
+    songName.shader = maskShaderSongName;
+    difficulty.shader = maskShaderDifficulty;
+    maskShaderDifficulty.swagMaskX = difficulty.x - 30;
+    #else
+    Sys.println('[PortMaster][Results] using GLES2 shader-free text reveal');
+    #end""",
+    "disable decorative result text shaders on GLES2"
+)
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """    maskShaderDifficulty.swagSprX = difficulty.x;""",
+    """    #if !PORTMASTER_GLES2
+    maskShaderDifficulty.swagSprX = difficulty.x;
+    #end""",
+    "guard results shader updates on GLES2"
+)
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """      var musicPath = getMusicPath(playerCharacter, rank);
+      var introMusic:String = Paths.music('${musicPath}/${musicPath}-intro');""",
+    """      var musicPath = getMusicPath(playerCharacter, rank);
+      var resultsLoopPath:String = Paths.music('${musicPath}/${musicPath}');
+      if (!Assets.exists(resultsLoopPath))
+      {
+        Sys.println('[PortMaster][Results] missing character results music ' + resultsLoopPath + '; falling back to resultsNORMAL');
+        musicPath = 'resultsNORMAL';
+      }
+      var introMusic:String = Paths.music('${musicPath}/${musicPath}-intro');""",
+    "fallback to default results music when a mod character asset is missing"
+)
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """    super.create();
+  }
+
+  override public function destroy():Void""",
+    """    super.create();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Results] create complete');
+    #end
+  }
+
+  override public function destroy():Void""",
+    "log completion of results screen creation"
+)
+
+# Retry failed audio loads through their owning asset library. This covers
+# namespaced mod libraries and alternate instrumentals such as Pico Mixes.
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """      var songLoadFuture = Assets.loadSound(path);
+      songLoadFuture.onComplete(function(_)
+      {
+        if (callback != null) callback();
+      });
+      songLoadFuture.onError(function(error)
+      {
+        Sys.println('[PortMaster][Loading][ERROR] failed song audio asset ' + path + ': ' + Std.string(error));
+        if (callback != null) callback();
+      });""",
+    """      var callbackFinished:Bool = false;
+      var finishSongAssetLoad = function():Void
+      {
+        if (callbackFinished) return;
+        callbackFinished = true;
+        if (callback != null) callback();
+      };
+
+      var retrySongAssetLoad = function(error:Dynamic):Void
+      {
+        var pathParts:Array<String> = path.split(':');
+        var libraryName:String = pathParts.length > 1 ? pathParts[0] : 'songs';
+        var symbolPath:String = pathParts[pathParts.length - 1];
+        Sys.println('[PortMaster][Loading][WARN] primary audio load failed for ' + path + ': ' + Std.string(error));
+
+        var songAssetLibrary = Assets.getLibrary(libraryName);
+        if (songAssetLibrary == null || !songAssetLibrary.exists(symbolPath))
+        {
+          Sys.println('[PortMaster][Loading][ERROR] audio asset missing in library ' + libraryName + ': ' + symbolPath);
+          finishSongAssetLoad();
+          return;
+        }
+
+        Sys.println('[PortMaster][Loading] retrying audio asset via library ' + libraryName + ':' + symbolPath);
+        var libraryLoadFuture = songAssetLibrary.loadSound(symbolPath);
+        libraryLoadFuture.onComplete(function(_)
+        {
+          Sys.println('[PortMaster][Loading] library audio retry succeeded: ' + path);
+          finishSongAssetLoad();
+        });
+        libraryLoadFuture.onError(function(retryError)
+        {
+          Sys.println('[PortMaster][Loading][ERROR] library audio retry failed for ' + path + ': ' + Std.string(retryError));
+          finishSongAssetLoad();
+        });
+      };
+
+      try
+      {
+        var songLoadFuture = Assets.loadSound(path);
+        songLoadFuture.onComplete(function(_)
+        {
+          finishSongAssetLoad();
+        });
+        songLoadFuture.onError(retrySongAssetLoad);
+      }
+      catch (loadError:Dynamic)
+      {
+        retrySongAssetLoad(loadError);
+      }""",
+    "retry mod and alternate instrumental audio through its asset library"
+)
+
+# Asset prewarming can happen before a GLES context exists on some devices.
+# Keep CPU-side cache preparation, but never dereference a missing context.
+portmaster_patch_file(
+    "source/funkin/FunkinMemory.hx",
+    """    graphic.bitmap?.getTexture(FlxG.stage.context3D); // Just in case that didn't work...""",
+    """    if (FlxG.stage != null && FlxG.stage.context3D != null)
+    {
+      graphic.bitmap?.getTexture(FlxG.stage.context3D); // Just in case that didn't work...
+    }""",
+    "guard texture upload when GLES context is unavailable"
+)
+
+# Capture near-60-FPS frame drops instead of only severe 25ms stalls.
+portmaster_patch_file(
+    "source/funkin/util/PortMasterPerf.hx",
+    """    if (elapsed < 0.025) return;""",
+    """    if (elapsed < 0.018) return;""",
+    "log frame times that miss the 60 FPS budget"
+)
+
+print("Applied hold lifecycle, GLES2 results fallback, mod-audio retry, and texture-context safety.")
