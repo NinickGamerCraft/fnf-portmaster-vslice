@@ -5061,3 +5061,154 @@ portmaster_patch_file(
     """    PortMasterLed.note(note.noteData.getDirection());""",
     "limit note LED feedback to the hit animation pulse"
 )
+
+
+# Sustain LED feedback is stateful: keep the matching lane color lit for the
+# actual BF hold animation, then clear it exactly when the sustain is released
+# or completed. Multiple simultaneous holds are tracked independently.
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    """  static var lastNotePulseDuration:Float = 240;""",
+    """  static var lastNotePulseDuration:Float = 240;
+  static var activeHoldDirections:Array<NoteDirection> = [];""",
+    "track active sustain LED directions"
+)
+
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    """  public static function note(direction:NoteDirection, durationMs:Float = 0):Void
+  {""",
+    """  static function holdColor(direction:NoteDirection):String
+  {
+    return switch (direction)
+    {
+      case LEFT: 'Purple';
+      case DOWN: 'Cyan';
+      case UP: 'Green';
+      case RIGHT: 'Red';
+    };
+  }
+
+  static function refreshHoldLed():Void
+  {
+    if (!isEnabled()) return;
+    cancelIdleTimer();
+    if (activeHoldDirections.length == 0)
+    {
+      enqueue({mode: 'OFF'});
+      return;
+    }
+    var direction:NoteDirection = activeHoldDirections[activeHoldDirections.length - 1];
+    enqueue({mode: feedbackMode == 'whiteBeat' ? 'White' : holdColor(direction)});
+  }
+
+  public static function holdStart(direction:NoteDirection):Void
+  {
+    #if PORTMASTER_GLES2
+    if (!isEnabled()) return;
+    if (activeHoldDirections.indexOf(direction) < 0) activeHoldDirections.push(direction);
+    refreshHoldLed();
+    #end
+  }
+
+  public static function holdEnd(direction:NoteDirection):Void
+  {
+    #if PORTMASTER_GLES2
+    activeHoldDirections.remove(direction);
+    refreshHoldLed();
+    #end
+  }
+
+  public static function note(direction:NoteDirection, durationMs:Float = 0):Void
+  {""",
+    "keep lane LED active for the lifetime of a held note"
+)
+
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    """    var pulseDuration:Float = Math.max(240, durationMs + 120);""",
+    """    if (activeHoldDirections.length > 0) return;
+    var pulseDuration:Float = Math.max(180, durationMs + 80);""",
+    "avoid short note pulses cancelling active sustain feedback"
+)
+
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    """    var now:Float = haxe.Timer.stamp();
+    var isChord:Bool = lastNotePulseTime >= 0 && now - lastNotePulseTime <= 0.008;
+    var duration:Float = isChord ? Math.max(260, lastNotePulseDuration) : 260;""",
+    """    if (activeHoldDirections.length > 0) return;
+    var now:Float = haxe.Timer.stamp();
+    var isChord:Bool = lastNotePulseTime >= 0 && now - lastNotePulseTime <= 0.008;
+    var duration:Float = isChord ? Math.max(220, lastNotePulseDuration) : 220;""",
+    "keep miss flashes from interrupting held-note LEDs"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/notes/SustainTrail.hx",
+    """  public var cover:NoteHoldCover = null;""",
+    """  public var cover:NoteHoldCover = null;
+  public var portmasterLedActive:Bool = false;""",
+    "remember whether a pooled sustain owns an active LED"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    PortMasterLed.note(note.noteData.getDirection());""",
+    """    if (note.isHoldNote && note.holdNoteSprite != null)
+    {
+      note.holdNoteSprite.portmasterLedActive = true;
+      PortMasterLed.holdStart(note.noteData.getDirection());
+    }
+    else
+    {
+      PortMasterLed.note(note.noteData.getDirection());
+    }""",
+    "tie sustain LED lifetime to the actual held note"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/notes/Strumline.hx",
+    """        if (isPlayer && !isKeyHeld(holdNote.noteDirection))
+        {
+          // Stopped pressing the hold note.""",
+    """        if (isPlayer && !isKeyHeld(holdNote.noteDirection))
+        {
+          #if PORTMASTER_GLES2
+          if (holdNote.portmasterLedActive)
+          {
+            funkin.util.PortMasterLed.holdEnd(holdNote.noteDirection);
+            holdNote.portmasterLedActive = false;
+          }
+          #end
+          // Stopped pressing the hold note.""",
+    "turn off sustain LED on early release"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/notes/Strumline.hx",
+    """      else if (holdNote.hitNote && holdNote.sustainLength <= 0)
+      {
+        if (isPlayer)""",
+    """      else if (holdNote.hitNote && holdNote.sustainLength <= 0)
+      {
+        #if PORTMASTER_GLES2
+        if (isPlayer && holdNote.portmasterLedActive)
+        {
+          funkin.util.PortMasterLed.holdEnd(holdNote.noteDirection);
+          holdNote.portmasterLedActive = false;
+        }
+        #end
+        if (isPlayer)""",
+    "turn off sustain LED when the hold reaches its final frame"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/notes/Strumline.hx",
+    """      holdNoteSprite.sustainLength = note.length;
+      holdNoteSprite.missedNote = false;""",
+    """      holdNoteSprite.sustainLength = note.length;
+      holdNoteSprite.portmasterLedActive = false;
+      holdNoteSprite.missedNote = false;""",
+    "reset sustain LED ownership when a pooled hold is reused"
+)
