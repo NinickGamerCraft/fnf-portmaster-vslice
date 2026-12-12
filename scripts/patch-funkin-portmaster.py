@@ -5040,15 +5040,15 @@ portmaster_patch_file(
 
 portmaster_patch_file(
     "source/funkin/play/GameOverSubState.hx",
-    """        Conductor.instance.update(gameOverMusic.time);""",
-    """        Conductor.instance.update(gameOverMusic.time);
-        #if PORTMASTER_GLES2
-        if (Conductor.instance.currentBeat != portmasterLastGameOverBeat)
-        {
-          portmasterLastGameOverBeat = Conductor.instance.currentBeat;
-          funkin.util.PortMasterLed.gameOverBeat();
-        }
-        #end""",
+    """      Conductor.instance.update(gameOverMusic.time);""",
+    """      Conductor.instance.update(gameOverMusic.time);
+      #if PORTMASTER_GLES2
+      if (Conductor.instance.currentBeat != portmasterLastGameOverBeat)
+      {
+        portmasterLastGameOverBeat = Conductor.instance.currentBeat;
+        funkin.util.PortMasterLed.gameOverBeat();
+      }
+      #end""",
     "synchronize Game Over cyan LED pulse with music beats"
 )
 
