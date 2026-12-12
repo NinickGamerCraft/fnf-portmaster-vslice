@@ -4371,9 +4371,9 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/play/ResultState.hx",
     """      var musicPath = getMusicPath(playerCharacter, rank);
-      var introMusic:String = Paths.music('${musicPath}/${musicPath}-intro');""",
+      var introMusic:String = Paths.music('$musicPath/$musicPath-intro');""",
     """      var musicPath = getMusicPath(playerCharacter, rank);
-      var resultsLoopPath:String = Paths.music('${musicPath}/${musicPath}');
+      var resultsLoopPath:String = Paths.music('$musicPath/$musicPath');
       if (!Assets.exists(resultsLoopPath))
       {
         Sys.println('[PortMaster][Results] missing character results music ' + resultsLoopPath + '; falling back to resultsNORMAL');
