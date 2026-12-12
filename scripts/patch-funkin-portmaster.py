@@ -5461,3 +5461,107 @@ portmaster_patch_file(
     var diffSpr:String""",
     "continue results screen after an optional animation fails"
 )
+
+
+# The first gameplay frames used to allocate note sprites and splash/hold
+# effects on demand. Prebuild small reusable pools in the Strumline constructor
+# (before countdown/GO) so dense charts do not pay that allocation cost mid-song.
+portmaster_patch_file(
+    "source/funkin/play/notes/Strumline.hx",
+    """    this.noteSplashes = new FlxTypedSpriteGroup<NoteSplash>(0, 0, NOTE_SPLASH_CAP);
+    this.noteSplashes.zIndex = 50;
+    this.add(this.noteSplashes);""",
+    """    this.noteSplashes = new FlxTypedSpriteGroup<NoteSplash>(0, 0, NOTE_SPLASH_CAP);
+    this.noteSplashes.zIndex = 50;
+    this.add(this.noteSplashes);
+
+    #if PORTMASTER_GLES2
+    var portmasterPoolWarmupStart:Float = haxe.Timer.stamp();
+    var warmedNotes:Int = 0;
+    var warmedHolds:Int = 0;
+    var warmedSplashes:Int = 0;
+    var warmedCovers:Int = 0;
+
+    try
+    {
+      for (i in 0...32)
+      {
+        var warmNote = new NoteSprite(noteStyle);
+        warmNote.kill();
+        this.notes.add(warmNote);
+        warmedNotes++;
+      }
+      for (i in 0...8)
+      {
+        var warmHold = new SustainTrail(0, 0, noteStyle);
+        warmHold.kill();
+        this.holdNotes.add(warmHold);
+        warmedHolds++;
+      }
+    }
+    catch (notePoolError:Dynamic)
+    {
+      Sys.println('[PortMaster][Prewarm][WARN] note pool warmup was partial: ' + Std.string(notePoolError));
+    }
+
+    if (noteStyle.isNoteSplashEnabled())
+    {
+      try
+      {
+        for (i in 0...NOTE_SPLASH_CAP)
+        {
+          var warmSplash = new NoteSplash(noteStyle);
+          warmSplash.kill();
+          this.noteSplashes.add(warmSplash);
+          warmedSplashes++;
+        }
+      }
+      catch (splashPoolError:Dynamic)
+      {
+        Sys.println('[PortMaster][Prewarm][WARN] splash pool warmup was partial: ' + Std.string(splashPoolError));
+      }
+    }
+
+    if (noteStyle.isHoldNoteCoverEnabled())
+    {
+      try
+      {
+        for (i in 0...4)
+        {
+          var warmCover = new NoteHoldCover(noteStyle);
+          warmCover.kill();
+          this.noteHoldCovers.add(warmCover);
+          warmedCovers++;
+        }
+      }
+      catch (coverPoolError:Dynamic)
+      {
+        Sys.println('[PortMaster][Prewarm][WARN] hold-cover pool warmup was partial: ' + Std.string(coverPoolError));
+      }
+    }
+
+    Sys.println('[PortMaster][Prewarm] strumline pools notes=' + warmedNotes
+      + ' holds=' + warmedHolds + ' splashes=' + warmedSplashes + ' covers=' + warmedCovers
+      + ' in ' + Math.round((haxe.Timer.stamp() - portmasterPoolWarmupStart) * 1000) + 'ms');
+    #end""",
+    "prewarm note, hold, splash, and cover pools before GO"
+)
+
+# The Philly rain post-process is a full-screen fragment shader. Its four
+# independent rain layers dominate avoidable fragment work on Mali-G31; keep
+# the three main layers and drop only the finest far-detail layer on PortMaster.
+portmaster_patch_file(
+    "assets/preload/shaders/rain.frag",
+    """\tconst int numLayers = 4;
+\tfloat scales[4];
+\tscales[0] = 1.0;
+\tscales[1] = 1.8;
+\tscales[2] = 2.6;
+\tscales[3] = 4.8;""",
+    """\tconst int numLayers = 3;
+\tfloat scales[3];
+\tscales[0] = 1.0;
+\tscales[1] = 1.8;
+\tscales[2] = 2.6;""",
+    "reduce full-screen rain shader cost on Mali-G31"
+)
