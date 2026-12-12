@@ -5780,35 +5780,20 @@ import funkin.play.PlayState;""",
 
 portmaster_patch_file(
     "source/funkin/play/components/PopUpStuff.hx",
+    """    rating.zIndex = 1000;""",
     """    rating.zIndex = 1000;
-
-    rating.x = (FlxG.width * 0.474);
-    rating.x -= rating.width / 2;
-    rating.y = (FlxG.camera.height * 0.45 - 60);""",
-    """    rating.zIndex = 1000;
-
     var popupCamera = PlayState.instance == null ? null : PlayState.instance.camHUD;
     if (popupCamera != null) rating.cameras = [popupCamera];
-    rating.scrollFactor.set(0, 0);
-    var popupWidth:Float = popupCamera != null ? popupCamera.width : FlxG.width;
-    var popupHeight:Float = popupCamera != null ? popupCamera.height : FlxG.camera.height;
-
-    rating.x = (popupWidth * 0.474);
-    rating.x -= rating.width / 2;
-    rating.y = (popupHeight * 0.45 - 60);""",
-    "anchor judgement rating to the HUD camera"
+    rating.scrollFactor.set(0, 0);""",
+    "bind judgement rating sprite to the HUD camera"
 )
 
 portmaster_patch_file(
     "source/funkin/play/components/PopUpStuff.hx",
-    """      numScore.x = (FlxG.width * 0.507) - (36 * daLoop) - 65;
-      numScore.y = (FlxG.camera.height * 0.44);""",
-    """      var popupCamera = PlayState.instance == null ? null : PlayState.instance.camHUD;
+    """      if (numScore == null) continue;""",
+    """      if (numScore == null) continue;
+      var popupCamera = PlayState.instance == null ? null : PlayState.instance.camHUD;
       if (popupCamera != null) numScore.cameras = [popupCamera];
-      numScore.scrollFactor.set(0, 0);
-      var popupWidth:Float = popupCamera != null ? popupCamera.width : FlxG.width;
-      var popupHeight:Float = popupCamera != null ? popupCamera.height : FlxG.camera.height;
-      numScore.x = (popupWidth * 0.507) - (36 * daLoop) - 65;
-      numScore.y = (popupHeight * 0.44);""",
-    "anchor combo digits to the HUD camera"
+      numScore.scrollFactor.set(0, 0);""",
+    "bind combo digit sprites to the HUD camera"
 )
