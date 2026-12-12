@@ -1994,6 +1994,11 @@ class PortMasterExitSubState extends MusicBeatSubState
       updateSelection();
       FunkinSound.playOnce(Paths.sound('scrollMenu'), 0.4);
     }
+    if (controls.BACK_P)
+    {
+      close();
+      return;
+    }
     if (controls.ACCEPT_P)
     {
       FunkinSound.playOnce(Paths.sound('confirmMenu'), 0.7);
@@ -2050,9 +2055,7 @@ portmaster_patch_file(
     super();
   }
 
-  var exitChordWasDown:Bool = false;
-  var exitChordTapCount:Int = 0;
-  var lastExitChordTap:Float = 0;""",
+  var exitChordWasDown:Bool = false;""",
     "exit chord input state"
 )
 portmaster_patch_file(
@@ -2068,28 +2071,23 @@ portmaster_patch_file(
 
     #if PORTMASTER_GLES2
     var gamepad = FlxG.gamepads.lastActive;
-    var exitChordDown:Bool = gamepad != null && gamepad.pressed.START && gamepad.pressed.BACK;
+    // Select + Start, or the dedicated FN/Guide button + Start.
+    var exitModifierDown:Bool = gamepad != null && (gamepad.pressed.BACK || gamepad.pressed.GUIDE);
+    var exitChordDown:Bool = gamepad != null && gamepad.pressed.START && exitModifierDown;
     if (exitChordDown && !exitChordWasDown)
     {
-      var now:Float = haxe.Timer.stamp();
-      if (now - lastExitChordTap <= 0.8) exitChordTapCount++;
-      else exitChordTapCount = 1;
-      lastExitChordTap = now;
-
-      if (exitChordTapCount >= 2)
+      if (FlxG.state != null && !funkin.ui.PortMasterExitSubState.isOpen)
       {
-        exitChordTapCount = 0;
-        if (FlxG.state != null && FlxG.state.subState == null && !funkin.ui.PortMasterExitSubState.isOpen)
-        {
-          FlxG.state.openSubState(new funkin.ui.PortMasterExitSubState());
-        }
+        var exitDialog = new funkin.ui.PortMasterExitSubState();
+        if (FlxG.state.subState != null) FlxG.state.subState.openSubState(exitDialog);
+        else FlxG.state.openSubState(exitDialog);
       }
     }
     exitChordWasDown = exitChordDown;
     #end
 
     if (FlxG.keys.justPressed.F4)""",
-    "Start Select double-chord exit dialog"
+    "single Select or FN plus Start exit confirmation"
 )
 
 print("PortMaster refinements applied: selective stage prewarm, square HUD/lanes/menus, FPS option, hitch logs, and exit confirmation.")
