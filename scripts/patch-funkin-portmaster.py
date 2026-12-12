@@ -2934,6 +2934,7 @@ class PortMasterLed
   static var initialized:Bool = false;
   static var available:Bool = false;
   static var enabled:Bool = false;
+  static var feedbackMode:String = 'dynamic';
   static var backend:PortMasterLedBackend = new NullPortMasterLedBackend();
 
   #if PORTMASTER_GLES2
@@ -2944,6 +2945,7 @@ class PortMasterLed
   static var resetToken:Int = 0;
   static var idleTimer:Null<haxe.Timer> = null;
   static var titleBeatIndex:Int = 0;
+  static var loadingTimer:Null<haxe.Timer> = null;
   #end
 
   public static function initialize():Void
@@ -2968,7 +2970,9 @@ class PortMasterLed
       Save.instance.setModOptions('portmaster', options);
     }
     enabled = available && Reflect.field(options, 'dynamicRgbEnabled') != false;
-    if (available) Sys.println('[PortMaster][LED] backend=mcu_led enabled=' + enabled);
+    var savedMode:Dynamic = Reflect.field(options, 'dynamicRgbMode');
+    feedbackMode = savedMode == 'whiteBeat' ? 'whiteBeat' : 'dynamic';
+    if (available) Sys.println('[PortMaster][LED] backend=mcu_led enabled=' + enabled + ' mode=' + feedbackMode);
     #end
   }
 
@@ -2984,6 +2988,29 @@ class PortMasterLed
     return available && enabled;
   }
 
+  public static function getModeKey():String
+  {
+    initialize();
+    return feedbackMode == 'whiteBeat' ? 'White Beat' : 'Dynamic Colors';
+  }
+
+  public static function setMode(mode:String):Void
+  {
+    initialize();
+    #if PORTMASTER_GLES2
+    if (!available) return;
+    feedbackMode = mode == 'whiteBeat' ? 'whiteBeat' : 'dynamic';
+    var options:Dynamic = Save.instance.getModOptions('portmaster');
+    Reflect.setField(options, 'dynamicRgbMode', feedbackMode);
+    Save.instance.setModOptions('portmaster', options);
+    if (enabled)
+    {
+      cancelIdleTimer();
+      enqueue({mode: feedbackMode == 'whiteBeat' ? 'OFF' : 'Breathing_Cyan'});
+    }
+    #end
+  }
+
   public static function setEnabled(value:Bool):Void
   {
     initialize();
@@ -2995,9 +3022,10 @@ class PortMasterLed
     Reflect.setField(options, 'dynamicRgbInitialized', true);
     Save.instance.setModOptions('portmaster', options);
 
-    if (value) enqueue({mode: 'Breathing_Cyan'});
+    if (value) enqueue({mode: feedbackMode == 'whiteBeat' ? 'OFF' : 'Breathing_Cyan'});
     else
     {
+      stopLoadingPulse();
       cancelIdleTimer();
       enqueue({mode: 'OFF'}, true);
     }
@@ -3098,6 +3126,11 @@ class PortMasterLed
   {
     #if PORTMASTER_GLES2
     var pulseDuration:Float = Math.max(240, durationMs + 120);
+    if (feedbackMode == 'whiteBeat')
+    {
+      pulse('Breathing_White', pulseDuration);
+      return;
+    }
     switch (direction)
     {
       case LEFT: pulse('Breathing_Purple', pulseDuration);
@@ -3111,14 +3144,14 @@ class PortMasterLed
   public static function miss():Void
   {
     #if PORTMASTER_GLES2
-    pulse('Breathing_Purple', 260);
+    pulse(feedbackMode == 'whiteBeat' ? 'Breathing_White' : 'Breathing_Purple', 260);
     #end
   }
 
   public static function menuBeat():Void
   {
     #if PORTMASTER_GLES2
-    pulse('Breathing_Orange', 140);
+    pulse(feedbackMode == 'whiteBeat' ? 'Breathing_White' : 'Breathing_Orange', 140);
     #end
   }
 
@@ -3126,6 +3159,11 @@ class PortMasterLed
   {
     #if PORTMASTER_GLES2
     if (!isEnabled()) return;
+    if (feedbackMode == 'whiteBeat')
+    {
+      pulse('Breathing_White', 160);
+      return;
+    }
     var colors:Array<String> = ['Breathing_Purple', 'Breathing_Blue', 'Breathing_White'];
     var color:String = colors[titleBeatIndex % colors.length];
     titleBeatIndex++;
@@ -3140,6 +3178,28 @@ class PortMasterLed
     #end
   }
 
+  public static function startLoadingPulse():Void
+  {
+    #if PORTMASTER_GLES2
+    if (!isEnabled()) return;
+    stopLoadingPulse();
+    pulse('Breathing_White', 180);
+    loadingTimer = new haxe.Timer(420);
+    loadingTimer.run = function() pulse('Breathing_White', 180);
+    #end
+  }
+
+  public static function stopLoadingPulse():Void
+  {
+    #if PORTMASTER_GLES2
+    if (loadingTimer != null)
+    {
+      loadingTimer.stop();
+      loadingTimer = null;
+    }
+    #end
+  }
+
   public static function confirm():Void
   {
     #if PORTMASTER_GLES2
@@ -3150,9 +3210,10 @@ class PortMasterLed
   public static function idle():Void
   {
     #if PORTMASTER_GLES2
+    stopLoadingPulse();
     if (!isEnabled()) return;
     cancelIdleTimer();
-    enqueue({mode: 'Breathing_Cyan'});
+    enqueue({mode: feedbackMode == 'whiteBeat' ? 'OFF' : 'Breathing_Cyan'});
     #end
   }
 
@@ -3161,6 +3222,7 @@ class PortMasterLed
     #if PORTMASTER_GLES2
     initialize();
     if (!available) return;
+    stopLoadingPulse();
     cancelIdleTimer();
     enqueue({mode: 'OFF'}, true);
     #end
@@ -4486,3 +4548,58 @@ portmaster_patch_file(
 )
 
 print("Applied hold lifecycle, GLES2 results fallback, mod-audio retry, and texture-context safety.")
+
+portmaster_patch_file(
+    "source/funkin/ui/options/PreferencesMenu.hx",
+    """    #end
+    createPrefItemPercentage('Strumline Background'""",
+    """    #end
+    #if PORTMASTER_GLES2
+    if (funkin.util.PortMasterLed.isAvailable())
+    {
+      createPrefItemEnum('LED Feedback Mode', 'Choose between per-lane dynamic colors or white BPM-synchronized flashes.', [
+        "Dynamic Colors" => "dynamic",
+        "White Beat" => "whiteBeat",
+      ], function(key:String, value:String):Void
+      {
+        funkin.util.PortMasterLed.setMode(value);
+      }, funkin.util.PortMasterLed.getModeKey());
+    }
+    #end
+    createPrefItemPercentage('Strumline Background'""",
+    "LED Dynamic/White Beat mode selector"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """    add(loadBar);
+    #if PORTMASTER_SQUARE_VIEW
+    loadBar.visible = false;
+    #end
+
+    initSongsManifest()""",
+    """    add(loadBar);
+    #if PORTMASTER_SQUARE_VIEW
+    loadBar.visible = false;
+    #end
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterLed.startLoadingPulse();
+    #end
+
+    initSongsManifest()""",
+    "start white LED oscillation during loading"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """  function onLoad():Void
+  {
+    // Stop the instrumental.""",
+    """  function onLoad():Void
+  {
+    #if PORTMASTER_GLES2
+    funkin.util.PortMasterLed.stopLoadingPulse();
+    #end
+    // Stop the instrumental.""",
+    "stop loading LED oscillation when assets finish loading"
+)
