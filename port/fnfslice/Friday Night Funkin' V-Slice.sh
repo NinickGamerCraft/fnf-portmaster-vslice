@@ -73,6 +73,11 @@ LED_LOG="$CONFDIR/fnf-runtime.log"
   echo "[FNF][LED] detected LED_TYPE=${LED_TYPE:-<empty>}"
   echo "[FNF][LED] mcu_led binary=${MCU_LED_BIN:-<not-found>}"
   echo "[FNF][LED] launcher uid=$(id -u)"
+  echo "[FNF][Boot] kernel=$(uname -srmo 2>/dev/null || uname -a)"
+  if [ -r /proc/meminfo ]; then
+    awk '/^(MemTotal|MemAvailable|MemFree|SwapTotal|SwapFree):/ { print "[FNF][Memory] " $0 }' /proc/meminfo
+  fi
+  echo "[FNF][Boot] SDL_VIDEODRIVER=${SDL_VIDEODRIVER:-<auto>} SDL_AUDIODRIVER=${SDL_AUDIODRIVER:-<auto>}"
 } >> "$LED_LOG"
 
 if [ "$LED_TYPE" = "mcu_led" ] && [ -n "$MCU_LED_BIN" ]; then
@@ -136,4 +141,10 @@ pm_platform_helper "$GAME_DIR/Funkin" >> "$LED_LOG" 2>&1
 ./run_fnf.sh >> "$LED_LOG" 2>&1
 GAME_EXIT_CODE=$?
 echo "[FNF] runtime exited with code $GAME_EXIT_CODE" >> "$LED_LOG"
+if [ "$GAME_EXIT_CODE" -ne 0 ]; then
+  echo "[FNF][Crash] collecting recent kernel OOM/segfault evidence." >> "$LED_LOG"
+  if command -v dmesg >/dev/null 2>&1; then
+    dmesg 2>&1 | tail -n 100 | grep -Ei 'oom|out of memory|killed process|segfault|Funkin|ld-linux|memory cgroup' >> "$LED_LOG" || true
+  fi
+fi
 pm_finish
