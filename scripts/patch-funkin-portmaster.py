@@ -145,7 +145,102 @@ if "this.window.fullscreen = true;" not in source:
 
 project.write_text(source)
 
-# Keep shared assets ready for InitState; load song/stage libraries on demand.
+# Emit release-safe boot checkpoints. The upstream trace feature is disabled on
+# PortMaster, so these Sys.println breadcrumbs locate startup crashes without
+# enabling verbose tracing or adding per-frame I/O.
+portmaster_patch_file(
+    "source/funkin/InitState.hx",
+    """  override public function create():Void
+  {
+    // Setup a bunch of important Flixel stuff.""",
+    """  override public function create():Void
+  {
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] InitState.create begin');
+    #end
+    // Setup a bunch of important Flixel stuff.""",
+    "log InitState entry"
+)
+portmaster_patch_file(
+    "source/funkin/InitState.hx",
+    """    setupShit();
+
+    // Load player options from save data.""",
+    """    setupShit();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] setupShit complete');
+    #end
+
+    // Load player options from save data.""",
+    "log core setup completion"
+)
+portmaster_patch_file(
+    "source/funkin/InitState.hx",
+    """    PlayerSettings.init();
+
+    startGame();""",
+    """    PlayerSettings.init();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] preferences and controls ready');
+    #end
+
+    startGame();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] startGame dispatched');
+    #end""",
+    "log preferences and initial state dispatch"
+)
+portmaster_patch_file(
+    "source/funkin/InitState.hx",
+    """    trace('Parsing game data...');""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] parsing registries begin');
+    #end
+    trace('Parsing game data...');""",
+    "log registry parsing start"
+)
+portmaster_patch_file(
+    "source/funkin/InitState.hx",
+    """    CharacterDataParser.loadCharacterCache();
+
+    NoteKindManager.initialize();""",
+    """    CharacterDataParser.loadCharacterCache();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] registries and character cache ready');
+    #end
+
+    NoteKindManager.initialize();""",
+    "log registry and character cache completion"
+)
+portmaster_patch_file(
+    "source/funkin/InitState.hx",
+    """    ModuleHandler.callOnCreate();
+
+    funkin.input.Cursor.hide();""",
+    """    ModuleHandler.callOnCreate();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] module callbacks ready');
+    #end
+
+    funkin.input.Cursor.hide();""",
+    "log module initialization completion"
+)
+portmaster_patch_file(
+    "source/funkin/InitState.hx",
+    """    funkin.FunkinMemory.initialCache();
+    #end""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] initial asset cache begin');
+    #end
+    funkin.FunkinMemory.initialCache();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] initial asset cache complete');
+    #end
+    #end""",
+    "log initial cache boundaries"
+)
+
+# Keep shared assets ready for InitState; load song/stage libraries on demand."
 # Cache the selected note style while the loading screen is visible.
 loading = root / "source/funkin/ui/transition/LoadingState.hx"
 if not loading.is_file():
