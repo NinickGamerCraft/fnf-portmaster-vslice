@@ -578,21 +578,56 @@ jobs:
           chmod +x "$PKG/run_fnf.sh" "$PKG/Funkin" "$PKG/ld-aarch64.so" "$PKG/glibc/ld-linux-aarch64.so.1"
           sh -n "$PKG/run_fnf.sh"
           du -sh "$PKG"
-          # Assemble a local PortMaster package. Official game assets stay user-supplied.
-          PORT="$RUNNER_TEMP/pkg/port/fnfslice"
+          # PortMaster's manifest installs the launcher at /roms/ports and the
+          # game payload in /roms/ports/fnfslice. Keep that exact two-item layout.
+          PORT_ROOT="$RUNNER_TEMP/pkg/port"
+          PORT="$PORT_ROOT/fnfslice"
           mkdir -p "$PORT"
           cp -a "$PKG/." "$PORT/"
-          cp -a "$GITHUB_WORKSPACE/portmaster/port/fnfslice/." "$PORT/"
-          chmod +x "$PORT/Friday Night Funkin' V-Slice.sh"
-          bash -n "$PORT/Friday Night Funkin' V-Slice.sh"
+          cp "$GITHUB_WORKSPACE/portmaster/port/fnfslice/Friday Night Funkin' V-Slice.sh" "$PORT_ROOT/"
+          cp "$GITHUB_WORKSPACE/portmaster/port/fnfslice/README.md" "$PORT/README_PORTMASTER.md"
+          chmod +x "$PORT_ROOT/Friday Night Funkin' V-Slice.sh"
+          bash -n "$PORT_ROOT/Friday Night Funkin' V-Slice.sh"
           test -f "$PORT/Funkin"
-          (cd "$PORT" && zip -qr "$GITHUB_WORKSPACE/fnfslice.zip" .)
+          test -f "$PORT/run_fnf.sh"
+          test -f "$PORT/ld-aarch64.so"
+          test -f "$PORT/glibc/libc.so.6"
+          test ! -e "$PORT/assets"
+          (cd "$PORT_ROOT" && zip -qr "$GITHUB_WORKSPACE/fnfslice.zip" "Friday Night Funkin' V-Slice.sh" fnfslice)
+          python3 - "$GITHUB_WORKSPACE/portmaster/port/fnfslice/port.json" "$GITHUB_WORKSPACE/fnfslice.zip" <<'PY'
+          import json
+          import sys
+          import zipfile
+          from pathlib import PurePosixPath
+
+          manifest_path, archive_path = sys.argv[1:]
+          manifest = json.load(open(manifest_path, encoding="utf-8"))
+          with zipfile.ZipFile(archive_path) as archive:
+              names = set(archive.namelist())
+          top_level = {PurePosixPath(name).parts[0] for name in names if name}
+          expected = set(manifest["items"])
+          if not expected.issubset(top_level):
+              raise SystemExit(f"PortMaster package root mismatch: expected {expected}, got {top_level}")
+          required = {
+              "fnfslice/Funkin",
+              "fnfslice/lime.ndll",
+              "fnfslice/run_fnf.sh",
+              "fnfslice/ld-aarch64.so",
+              "fnfslice/glibc/libc.so.6",
+          }
+          missing = required - names
+          if missing:
+              raise SystemExit(f"PortMaster package is missing required files: {sorted(missing)}")
+          if any(name.startswith("fnfslice/assets/") for name in names):
+              raise SystemExit("Proprietary game assets must not be included in the package.")
+          print(f"Validated PortMaster package items: {sorted(expected)}")
+          PY
           ls -lh "$GITHUB_WORKSPACE/fnfslice.zip"
 
       - name: Upload package (without assets)
         uses: actions/upload-artifact@v4
         with:
-          name: fnf-0.8.6-linux-arm64-bundled
+          name: fnfslice-portmaster
           path: fnfslice.zip
           if-no-files-found: error
           retention-days: 7
