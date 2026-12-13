@@ -25,7 +25,7 @@ checks.append(("rain shader uses three layers on Mali", "const int numLayers = 3
 
 project = read("project.hxp")
 init_state = read("source/funkin/InitState.hx")
-checks.append(("shared library is registered without preloading", 'addAssetLibrary("shared", false, false)' in project and 'addAssetPath("assets/shared", "assets", "shared", ["*"], exclude, false, "assets")' in project))
+checks.append(("shared library is registered without preloading", 'addAssetLibrary("shared", false, false)' in project and 'addAssetPath("assets/shared", "assets/shared", "shared", ["*"], exclude, false, "assets")' in project))
 checks.append(("InitState asynchronously loads the shared manifest", "openfl.utils.Assets.loadLibrary('shared')" in init_state and "shared library manifest load complete" in init_state))
 checks.append(("core setup begins only after shared manifest registration", init_state.find("shared library manifest load complete") < init_state.find("initializePortMasterGame();") and "function initializePortMasterGame():Void" in init_state))
 
