@@ -5496,26 +5496,20 @@ portmaster_patch_file(
   {
     if (!isEnabled()) return;
     cancelIdleTimer();
-    if (activeHoldDirections.length == 0)
+    if (feedbackMode == 'whiteBeat' || activeHoldDirections.length == 0)
     {
       enqueue({mode: 'OFF'});
       return;
     }
     var direction:NoteDirection = activeHoldDirections[activeHoldDirections.length - 1];
-    enqueue({mode: feedbackMode == 'whiteBeat' ? 'White' : holdColor(direction)});
+    enqueue({mode: holdColor(direction)});
   }""",
     """  #if PORTMASTER_GLES2
   static function refreshHoldLed():Void
   {
     if (!isEnabled()) return;
     cancelIdleTimer();
-    if (feedbackMode == 'whiteBeat')
-    {
-      activeHoldDirections = [];
-      enqueue({mode: 'OFF'});
-      return;
-    }
-    if (activeHoldDirections.length == 0)
+    if (feedbackMode == 'whiteBeat' || activeHoldDirections.length == 0)
     {
       enqueue({mode: 'OFF'});
       return;
