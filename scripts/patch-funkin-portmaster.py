@@ -269,6 +269,46 @@ portmaster_patch_file(
     "log title intro and menu music startup"
 )
 
+# FNF's desktop onExit handler unconditionally calls Sys.exit(0). Its
+# uncaught/critical crash handlers close the window, which routes through that
+# callback and masks fatal startup exceptions as successful exits. Preserve the
+# crash state so PortMaster and CI can distinguish a fatal error from a normal quit.
+portmaster_patch_file(
+    "source/funkin/util/logging/CrashHandler.hx",
+    "  public static final LOG_FOLDER = 'logs';",
+    """  public static var didCrash(default, null):Bool = false;
+  public static final LOG_FOLDER = 'logs';""",
+    "expose fatal crash state to the application exit handler"
+)
+portmaster_patch_file(
+    "source/funkin/util/logging/CrashHandler.hx",
+    """  static function onUncaughtError(error:UncaughtErrorEvent):Void
+  {
+    try""",
+    """  static function onUncaughtError(error:UncaughtErrorEvent):Void
+  {
+    didCrash = true;
+    try""",
+    "mark uncaught exceptions as fatal before logging"
+)
+portmaster_patch_file(
+    "source/funkin/util/logging/CrashHandler.hx",
+    """  static function onCriticalError(message:String):Void
+  {
+    try""",
+    """  static function onCriticalError(message:String):Void
+  {
+    didCrash = true;
+    try""",
+    "mark critical runtime failures before logging"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    "      Sys.exit(0);",
+    "      Sys.exit(CrashHandler.didCrash ? 1 : 0);",
+    "preserve nonzero exit status for fatal game errors"
+)
+
 # Keep shared assets ready for InitState; load song/stage libraries on demand."
 # Cache the selected note style while the loading screen is visible.
 loading = root / "source/funkin/ui/transition/LoadingState.hx"
