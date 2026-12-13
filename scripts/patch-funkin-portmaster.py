@@ -5288,6 +5288,24 @@ portmaster_patch_file(
 )
 
 
+# White Beat must stay beat-driven even on the loading screen. Keep the
+# loading BPM flash inside the same visible OFF window as other beat callbacks,
+# and suppress the independent 420ms loading animation in White Beat mode.
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    "    pulse('White', 150);",
+    "    pulse('White', beatPulseDuration(140));",
+    "clamp loading BPM pulses to preserve a visible OFF gap"
+)
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    """    if (!isEnabled()) return;
+    stopLoadingPulse();""",
+    """    if (!isEnabled() || feedbackMode == 'whiteBeat') return;
+    stopLoadingPulse();""",
+    "suppress non-BPM loading flashes in White Beat mode"
+)
+
 # Note feedback follows the short boyfriend hit animation, not the sustain's
 # chart duration. Passing note.length kept the LED lit for entire long holds.
 portmaster_patch_file(
