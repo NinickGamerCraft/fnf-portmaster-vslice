@@ -3047,7 +3047,7 @@ class PortMasterLed
 
   #if PORTMASTER_GLES2
   static var workerStarted:Bool = false;
-  static var pending:Null<PortMasterLedRequest> = null;
+  static var pending:Array<PortMasterLedRequest> = [];
   static var mutex:Mutex = new Mutex();
   static var wake:Lock = new Lock();
   static var resetToken:Int = 0;
@@ -3155,8 +3155,13 @@ class PortMasterLed
     }
 
     mutex.acquire();
-    var shouldWake:Bool = pending == null;
-    pending = request;
+    var shouldWake:Bool = pending.length == 0;
+    if (pending.length >= 12)
+    {
+      if (request.mode == 'OFF') pending.splice(0, pending.length);
+      else pending.shift();
+    }
+    pending.push(request);
     mutex.release();
     if (shouldWake) wake.release();
   }
@@ -3178,8 +3183,10 @@ class PortMasterLed
       {
         resetToken++;
         idleTimer = null;
-        shouldWakeReset = pending == null;
-        pending = {mode: resetMode};
+        shouldWakeReset = pending.length == 0;
+        // OFF is safety-critical: discard stale queued colors before clearing.
+        if (pending.length >= 12) pending.splice(0, pending.length);
+        pending.push({mode: resetMode});
       }
       mutex.release();
       if (shouldWakeReset) wake.release();
@@ -3207,12 +3214,15 @@ class PortMasterLed
     while (true)
     {
       wake.wait();
-      mutex.acquire();
-      var request:Null<PortMasterLedRequest> = pending;
-      pending = null;
-      mutex.release();
-      if (request == null) continue;
-      var requestTime:Float = haxe.Timer.stamp();
+      // Drain the bounded FIFO before sleeping again. A single-slot mailbox
+      // silently overwrote fast note/beat/OFF transitions and left stale colors.
+      while (true)
+      {
+        mutex.acquire();
+        var request:Null<PortMasterLedRequest> = pending.length > 0 ? pending.shift() : null;
+        mutex.release();
+        if (request == null) break;
+        var requestTime:Float = haxe.Timer.stamp();
       // Reassert occasionally in case ArkOS or another service changed the MCU
       // state behind our back; avoid spawning mcu_led for every same-color note.
       if (request.mode == lastMode && requestTime - lastAppliedAt < 0.35) continue;
@@ -3260,6 +3270,7 @@ class PortMasterLed
         {
           Sys.println('[PortMaster][LED] preset failed; cleared LED: ' + request.mode);
           lastFailure = request.mode;
+        }
         }
       }
     }
