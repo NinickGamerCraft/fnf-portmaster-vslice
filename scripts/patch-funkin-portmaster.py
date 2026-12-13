@@ -240,6 +240,35 @@ portmaster_patch_file(
     "log initial cache boundaries"
 )
 
+# Add a second startup boundary after InitState: this distinguishes failures in
+# the loading cache from failures while the title screen initializes and starts.
+portmaster_patch_file(
+    "source/funkin/ui/title/TitleState.hx",
+    """  override public function create():Void
+  {
+    super.create();""",
+    """  override public function create():Void
+  {
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] TitleState.create begin');
+    #end
+    super.create();""",
+    "log title screen state entry"
+)
+portmaster_patch_file(
+    "source/funkin/ui/title/TitleState.hx",
+    """  function startIntro():Void
+  {
+    if (!initialized || FlxG.sound.music == null) playMenuMusic();""",
+    """  function startIntro():Void
+  {
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] title intro begin');
+    #end
+    if (!initialized || FlxG.sound.music == null) playMenuMusic();""",
+    "log title intro and menu music startup"
+)
+
 # Keep shared assets ready for InitState; load song/stage libraries on demand."
 # Cache the selected note style while the loading screen is visible.
 loading = root / "source/funkin/ui/transition/LoadingState.hx"
