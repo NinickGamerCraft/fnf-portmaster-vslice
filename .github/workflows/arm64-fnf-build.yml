@@ -101,7 +101,7 @@ jobs:
             libegl1-mesa-dev libgles-dev libibus-1.0-dev libdbus-1-dev libdecor-0-dev \
             libudev-dev libgbm-dev libdrm-dev libxfixes-dev libxcursor-dev \
             libxss-dev libxt-dev libxtst-dev libxv-dev libxxf86vm-dev \
-            libpipewire-0.3-dev
+            libpipewire-0.3-dev xvfb xauth libgl1-mesa-dri
           g++ --version | head -n 1
           for lib in libEGL.so libGLESv2.so; do
             resolved="$(g++ -print-file-name="$lib")"
@@ -398,6 +398,30 @@ jobs:
               readelf -d "$ELF" | grep NEEDED
             done
           } 2>&1 | tee /tmp/ci-logs/binary-verification.log
+
+      - name: Smoke-test native game startup under Xvfb
+        working-directory: upstream/export/release/linux/bin
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          SMOKE_LOG=/tmp/ci-logs/fnf-startup-smoke.log
+          set +e
+          timeout --signal=TERM --kill-after=5s 45s xvfb-run -a \
+            -s "-screen 0 1280x720x24 +extension GLX +render -noreset" \
+            env SDL_VIDEODRIVER=x11 SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null \
+              LIBGL_ALWAYS_SOFTWARE=1 ./Funkin > "$SMOKE_LOG" 2>&1
+          smoke_status=$?
+          set -e
+          cat "$SMOKE_LOG"
+          if [ "$smoke_status" -ne 0 ] && [ "$smoke_status" -ne 124 ] && [ "$smoke_status" -ne 143 ]; then
+            echo "::error::FNF exited before the startup smoke-test timeout (status=$smoke_status)."
+            exit 1
+          fi
+          grep -Fq "[PortMaster][Boot] title intro begin" "$SMOKE_LOG" || {
+            echo "::error::FNF did not reach the title intro during the startup smoke test."
+            exit 1
+          }
+          echo "FNF reached TitleState.startIntro under a software-rendered X11 display."
 
       - name: Assemble package (game binaries + bundled glibc runtime, no assets)
         run: |
