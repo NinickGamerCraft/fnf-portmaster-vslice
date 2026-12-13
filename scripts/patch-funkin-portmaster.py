@@ -5239,7 +5239,7 @@ portmaster_patch_file(
       return;
     }
     var direction:NoteDirection = activeHoldDirections[activeHoldDirections.length - 1];
-    enqueue({mode: feedbackMode == 'whiteBeat' ? 'White' : holdColor(direction)});
+    enqueue({mode: holdColor(direction)});
   }
 
   public static function holdStart(direction:NoteDirection):Void
