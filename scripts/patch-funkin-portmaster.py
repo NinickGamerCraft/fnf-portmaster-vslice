@@ -5937,6 +5937,39 @@ portmaster_patch_file(
 )
 
 # The Philly rain post-process is a full-screen fragment shader. Its four
+# DropShadowShader is used by animated character sprites and samples three
+# neighboring texels per output pixel just to estimate its AA threshold. On the
+# Mali-G31, keep the rim/shadow effect but use a small fixed transition width;
+# the center and offset shadow samples remain, while three dependent reads go.
+portmaster_patch_file(
+    "source/funkin/graphics/shaders/DropShadowShader.hx",
+    """      // Used as Difference Based AA.
+      // Return value range (0.0, 2.0)
+      float lwidth_manual(float center, vec2 uv, vec2 px)
+      {
+        vec3 p2x1 = getTexRGBA(uv + vec2( 1.0,  0.0) * px).rgb;
+        vec3 p1x2 = getTexRGBA(uv + vec2( 0.0,  1.0) * px).rgb;
+        vec3 p2x2 = getTexRGBA(uv + vec2( 1.0,  1.0) * px).rgb;
+
+        float right     = getLumaRGB(p2x1);
+        float down      = getLumaRGB(p1x2);
+        float diagonal  = getLumaRGB(p2x2);
+
+        float dx = abs(right - center);
+        float dy = abs(down - center);
+        float dd = abs(diagonal - center);
+
+        return ((dx + dy + dd * 0.7) / (1.0 + 1.0 + 0.7)) * 2.0;
+      }""",
+    """      // PortMaster low-cost AA: avoid three dependent neighbor texture reads
+      // on every character pixel. The fixed transition keeps the rim edge soft.
+      float lwidth_manual(float center, vec2 uv, vec2 px)
+      {
+        return 0.035;
+      }""",
+    "reduce per-pixel DropShadowShader texture fetches on Mali-G31"
+)
+
 # independent rain layers dominate avoidable fragment work on Mali-G31; keep
 # the three main layers and drop only the finest far-detail layer on PortMaster.
 portmaster_patch_file(
