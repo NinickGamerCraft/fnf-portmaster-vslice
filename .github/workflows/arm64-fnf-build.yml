@@ -624,6 +624,61 @@ jobs:
           PY
           ls -lh "$GITHUB_WORKSPACE/fnfslice.zip"
 
+      - name: Smoke-test packaged loader and MCU LED backend
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          PKG="$RUNNER_TEMP/pkg/port/fnfslice"
+          ASSETS="$GITHUB_WORKSPACE/upstream/export/release/linux/bin/assets"
+          test -x "$PKG/run_fnf.sh"
+          test -d "$ASSETS"
+          mkdir -p "$PKG/conf"
+          ln -s "$ASSETS" "$PKG/assets"
+
+          LED_STUB="$RUNNER_TEMP/mcu_led_stub"
+          LED_STUB_LOG="$RUNNER_TEMP/mcu_led_requests.log"
+          cat > "$LED_STUB" <<'SH'
+          #!/bin/sh
+          printf '%s\n' "$1" >> "$LED_STUB_LOG"
+          exit 0
+          SH
+          chmod +x "$LED_STUB"
+
+          SMOKE_LOG=/tmp/ci-logs/fnf-packaged-smoke.log
+          set +e
+          timeout --signal=TERM --kill-after=5s 45s xvfb-run -a \
+            -s "-screen 0 1280x720x24 +extension GLX +render -noreset" \
+            env SDL_VIDEODRIVER=x11 SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null \
+              LIBGL_ALWAYS_SOFTWARE=1 XDG_CONFIG_HOME="$PKG/conf" XDG_DATA_HOME="$PKG/conf" \
+              FNF_MCU_LED_BIN="$LED_STUB" FNF_MCU_LED_ROOT=1 LED_STUB_LOG="$LED_STUB_LOG" \
+              "$PKG/run_fnf.sh" > "$SMOKE_LOG" 2>&1
+          smoke_status=$?
+          set -e
+          rm -f "$PKG/assets"
+          cat "$SMOKE_LOG" || true
+          cat "$PKG/conf/fnf-runtime.log" 2>/dev/null || true
+          for crashlog in "$PKG"/logs/crash*.log; do
+            [ -f "$crashlog" ] || continue
+            cat "$crashlog"
+          done
+          if [ "$smoke_status" -ne 0 ] && [ "$smoke_status" -ne 124 ] && [ "$smoke_status" -ne 143 ]; then
+            echo "::error::Bundled PortMaster runtime exited before the smoke-test timeout (status=$smoke_status)."
+            exit 1
+          fi
+          grep -Fq "[PortMaster][Boot] title intro begin" "$PKG/conf/fnf-runtime.log" || {
+            echo "::error::Bundled runtime did not reach TitleState.startIntro."
+            exit 1
+          }
+          grep -Fq "White" "$LED_STUB_LOG" || {
+            echo "::error::LED backend did not issue a White loading/beat command."
+            exit 1
+          }
+          grep -Fq "OFF" "$LED_STUB_LOG" || {
+            echo "::error::LED backend did not return to OFF after a pulse."
+            exit 1
+          }
+          echo "Bundled runtime reached TitleState.startIntro and exercised MCU LED command/reset."
+
       - name: Upload package (without assets)
         uses: actions/upload-artifact@v4
         with:
