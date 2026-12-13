@@ -33,7 +33,7 @@
 - White Beat is strictly BPM-only: title/menu/loading/preview/song/Game Over beat callbacks flash white; note hits, misses, sustained-lane colors, and non-beat confirmations are suppressed. Dynamic Colors retains directional hits, purple miss feedback, and cyan Game Over beats.
 - Tap flashes now scale from the current step duration and are clamped to 150–240 ms to avoid lingering across multiple beats.
 - LED transitions use a bounded FIFO; OFF requests supersede stale queued colors. Idle/exit cleanup requests OFF.
-- The ArkOS `mcu_led` interface exposes named presets, not arbitrary hex values. The R36T Max ring therefore approximates the software palette; do not claim exact hex reproduction on the MCU path. Exact SDL LED colors apply only to controllers that expose the SDL LED API.
+- The ArkOS `mcu_led` interface exposes named presets, not arbitrary hex values. The R36T Max ring therefore approximates the software palette; do not claim exact hex reproduction on the MCU path. The current abstraction has `McuPortMasterLedBackend` plus a safe `NullPortMasterLedBackend`; a generic SDL gamepad RGB backend is not implemented in this pinned Lime build.
 
 ## Gameplay, UI, and performance changes already present in the patch set
 
