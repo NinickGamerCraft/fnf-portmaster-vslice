@@ -89,6 +89,12 @@ jobs:
           set -euxo pipefail
           python3 "$GITHUB_WORKSPACE/portmaster/scripts/patch-funkin-portmaster.py" "$PWD"
 
+      - name: Verify PortMaster LED behavior contract
+        working-directory: upstream
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/portmaster/scripts/verify-portmaster-led.py" "$PWD"
+
       - name: Install Linux build dependencies
         run: |
           set -euxo pipefail
