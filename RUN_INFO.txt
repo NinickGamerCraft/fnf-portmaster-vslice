@@ -1,0 +1,3 @@
+run_number=253
+commit=67bf15743cf5e628c22c2c258baf378a5688e8d7
+job_status=failure

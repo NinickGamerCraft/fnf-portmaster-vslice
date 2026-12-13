@@ -1,0 +1,10 @@
+total 102784
+drwxr-xr-x  4 runner runner     4096 Dec 13 18:53 .
+drwxr-xr-x  5 runner runner     4096 Dec 13 18:42 ..
+-rw-r--r--  1 runner runner   234993 Dec 13 18:42 CHANGELOG.md
+-rwxr-xr-x  1 runner runner 92187160 Dec 13 18:53 Funkin
+-rw-r--r--  1 runner runner    11835 Dec 13 18:42 LICENSE.md
+drwxr-xr-x 20 runner runner     4096 Dec 13 18:42 assets
+-rw-r--r--  1 runner runner     4492 Dec 13 18:42 do NOT readme.txt
+-rw-r--r--  1 runner runner 12785904 Dec 13 18:42 lime.ndll
+drwxr-xr-x  2 runner runner     4096 Dec 13 18:42 manifest

@@ -1,0 +1,53 @@
++ for ELF in Funkin lime.ndll
++ echo '=== Funkin ==='
+=== Funkin ===
++ file Funkin
+Funkin: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (GNU/Linux), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=39d8dc7138b29acbc686ed7f19f36a62e95bffb7, for GNU/Linux 3.7.0, not stripped
++ echo '-- highest GLIBC / GLIBCXX required (informational):'
+-- highest GLIBC / GLIBCXX required (informational):
++ objdump -T Funkin
++ grep -o 'GLIBC_[0-9.]*'
++ sort -uV
++ tail -n 1
+GLIBC_2.38
++ objdump -T Funkin
++ grep -o 'GLIBCXX_[0-9.]*'
++ sort -uV
++ tail -n 1
+GLIBCXX_3.4.30
++ echo '-- NEEDED libraries:'
+-- NEEDED libraries:
++ readelf -d Funkin
++ grep NEEDED
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-aarch64.so.1]
++ for ELF in Funkin lime.ndll
++ echo '=== lime.ndll ==='
+=== lime.ndll ===
++ file lime.ndll
+lime.ndll: ELF 64-bit LSB shared object, ARM aarch64, version 1 (GNU/Linux), dynamically linked, BuildID[sha1]=51da47480c531aac01405c2d94d701b09a2d5070, not stripped
++ echo '-- highest GLIBC / GLIBCXX required (informational):'
+-- highest GLIBC / GLIBCXX required (informational):
++ objdump -T lime.ndll
++ grep -o 'GLIBC_[0-9.]*'
++ sort -uV
++ tail -n 1
+GLIBC_2.38
++ objdump -T lime.ndll
++ grep -o 'GLIBCXX_[0-9.]*'
++ sort -uV
++ tail -n 1
+GLIBCXX_3.4.32
++ echo '-- NEEDED libraries:'
+-- NEEDED libraries:
++ readelf -d lime.ndll
++ grep NEEDED
+ 0x0000000000000001 (NEEDED)             Shared library: [libudev.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-aarch64.so.1]
