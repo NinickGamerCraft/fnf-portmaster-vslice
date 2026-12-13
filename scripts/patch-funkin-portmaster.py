@@ -3156,10 +3156,14 @@ class PortMasterLed
 
     mutex.acquire();
     var shouldWake:Bool = pending.length == 0;
-    if (pending.length >= 12)
+    if (request.mode == 'OFF')
     {
-      if (request.mode == 'OFF') pending.splice(0, pending.length);
-      else pending.shift();
+      // An explicit clear supersedes every queued color transition.
+      pending.splice(0, pending.length);
+    }
+    else if (pending.length >= 12)
+    {
+      pending.shift();
     }
     pending.push(request);
     mutex.release();
@@ -3184,8 +3188,8 @@ class PortMasterLed
         resetToken++;
         idleTimer = null;
         shouldWakeReset = pending.length == 0;
-        // OFF is safety-critical: discard stale queued colors before clearing.
-        if (pending.length >= 12) pending.splice(0, pending.length);
+        // A reset to OFF supersedes queued colors; sustain restoration stays ordered.
+        if (resetMode == 'OFF' || pending.length >= 12) pending.splice(0, pending.length);
         pending.push({mode: resetMode});
       }
       mutex.release();
