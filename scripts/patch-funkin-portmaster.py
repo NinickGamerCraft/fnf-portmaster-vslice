@@ -47,8 +47,8 @@ patches = (
         '    addAssetLibrary("shared", false, false); // PortMaster: register shared metadata lazily; do not preload the library.',
     ),
     (
-        '    addAssetPath("assets/shared", "assets", "shared", ["*"], exclude, shouldEmbed, "assets");',
-        '    addAssetPath("assets/shared", "assets", "shared", ["*"], exclude, false, "assets"); // PortMaster: load shared assets on demand.',
+        '    addAssetPath("assets/shared", "assets/shared", "shared", ["*"], exclude, shouldEmbed, "assets");',
+        '    addAssetPath("assets/shared", "assets/shared", "shared", ["*"], exclude, false, "assets"); // PortMaster: load shared assets on demand.',
     ),
     (
         "    FEATURE_DEBUG_FUNCTIONS.apply(this, isDebug() || GITHUB_BUILD.isEnabled(this));",
