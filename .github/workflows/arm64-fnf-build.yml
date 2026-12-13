@@ -415,8 +415,8 @@ jobs:
           upstream_repository=FunkinCrew/Funkin
           upstream_commit=ee9d492becfc1178b2c80487167d09a880f90146
           target=R36T Max / ArkOS / AArch64 / KMSDRM / GLES2
-          build_flags=-release -DNO_FEATURE_VIDEO_PLAYBACK -DPORTMASTER_GLES2 -DPORTMASTER_SQUARE_VIEW -DNO_PRELOAD_ALL
-          preload_policy=NO_PRELOAD_ALL; default/shared preloaded; song and stage libraries load on demand
+          build_flags=-release -DNO_FEATURE_VIDEO_PLAYBACK -DPORTMASTER_GLES2 -DPORTMASTER_SQUARE_VIEW -DNO_PRELOAD_ALL -Ddisable_preload_default_library=1
+          preload_policy=shared preloaded for InitState.initialCache; default library lazy; song and stage libraries load on demand
           EOF
           sha256sum "$GITHUB_WORKSPACE/portmaster/scripts/patch-lime-gles2.py" \
                     "$GITHUB_WORKSPACE/portmaster/scripts/patch-openfl-gles2.py" \
@@ -501,11 +501,40 @@ jobs:
           if [ -r /proc/meminfo ]; then
             grep -E '^(MemAvailable|SwapFree):' /proc/meminfo || true
           fi
+          echo "[FNF][Boot] entering bundled ARM64 loader"
           "$D/ld-aarch64.so" \
             --library-path "$D/glibc" \
-            "$D/Funkin" "$@"
+            "$D/Funkin" "$@" &
+          GAME_PID=$!
+          echo "[FNF][Boot] game pid=$GAME_PID"
+          # Sample resident memory while the preloader and InitState are active.
+          # This distinguishes low-memory kills from ordinary application exits.
+          (
+            while kill -0 "$GAME_PID" 2>/dev/null; do
+              if [ -r "/proc/$GAME_PID/status" ]; then
+                printf '[FNF][Memory] '
+                awk '/^(VmRSS|VmHWM|VmSize):/ {printf "%s=%s%s ", $1, $2, $3} END {print ""}' "/proc/$GAME_PID/status"
+              fi
+              if [ -r /proc/meminfo ]; then
+                awk '/^(MemAvailable|SwapFree):/ {printf "%s=%s%s ", $1, $2, $3} END {print ""}' /proc/meminfo | sed 's/^/[FNF][SystemMemory] /'
+              fi
+              sleep 3
+            done
+          ) &
+          MONITOR_PID=$!
+          wait "$GAME_PID"
           status=$?
+          kill "$MONITOR_PID" 2>/dev/null || true
+          wait "$MONITOR_PID" 2>/dev/null || true
           printf '[FNF] Process exit status: %s\n' "$status"
+          case "$status" in
+            137) echo '[FNF][CrashHint] exit 137: likely SIGKILL; inspect kernel OOM killer logs.' ;;
+            139) echo '[FNF][CrashHint] exit 139: SIGSEGV/native segmentation fault.' ;;
+            134) echo '[FNF][CrashHint] exit 134: SIGABRT/native abort.' ;;
+          esac
+          if command -v dmesg >/dev/null 2>&1; then
+            dmesg 2>/dev/null | grep -Ei 'out of memory|killed process|oom-kill|segfault' | tail -n 12 | sed 's/^/[FNF][Kernel] /' || true
+          fi
           printf '[FNF] Ended: %s\n' "$(date -Iseconds 2>/dev/null || date)"
           exit "$status"
           EOS
