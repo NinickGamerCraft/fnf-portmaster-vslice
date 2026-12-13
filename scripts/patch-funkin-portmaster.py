@@ -5233,7 +5233,7 @@ portmaster_patch_file(
   {
     if (!isEnabled()) return;
     cancelIdleTimer();
-    if (activeHoldDirections.length == 0)
+    if (feedbackMode == 'whiteBeat' || activeHoldDirections.length == 0)
     {
       enqueue({mode: 'OFF'});
       return;
@@ -5245,8 +5245,8 @@ portmaster_patch_file(
   public static function holdStart(direction:NoteDirection):Void
   {
     #if PORTMASTER_GLES2
-    if (!isEnabled() || feedbackMode == 'whiteBeat') return;
-    if (activeHoldDirections.indexOf(direction) < 0) activeHoldDirections.push(direction);
+    if (!isEnabled()) return;
+    activeHoldDirections.push(direction);
     refreshHoldLed();
     #end
   }
@@ -5255,7 +5255,6 @@ portmaster_patch_file(
   {
     #if PORTMASTER_GLES2
     activeHoldDirections.remove(direction);
-    if (feedbackMode == 'whiteBeat') return;
     refreshHoldLed();
     #end
   }
@@ -5458,7 +5457,7 @@ portmaster_patch_file(
 
 portmaster_patch_file(
     "source/funkin/util/PortMasterLed.hx",
-    """    if (activeHoldDirections.indexOf(direction) < 0) activeHoldDirections.push(direction);
+    """    activeHoldDirections.push(direction);
     refreshHoldLed();""",
     """    activeHoldDirections.push(direction);
     refreshHoldLed();""",
