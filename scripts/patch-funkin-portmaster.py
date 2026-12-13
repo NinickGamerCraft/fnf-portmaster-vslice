@@ -5268,7 +5268,8 @@ portmaster_patch_file(
     "source/funkin/util/PortMasterLed.hx",
     """    var pulseDuration:Float = Math.max(240, durationMs + 120);""",
     """    if (feedbackMode == 'whiteBeat') return;
-    var pulseDuration:Float = Math.min(500, Math.max(180, durationMs));""",
+    // Match the short BF hit animation and avoid carrying a tap flash across beats.
+    var pulseDuration:Float = Math.min(240, Math.max(150, durationMs));""",
     "avoid short note pulses cancelling active sustain feedback"
 )
 
@@ -5304,7 +5305,7 @@ portmaster_patch_file(
     }
     else
     {
-      PortMasterLed.note(note.noteData.getDirection(), Conductor.instance.stepLengthMs * 4);
+      PortMasterLed.note(note.noteData.getDirection(), Conductor.instance.stepLengthMs * 1.5);
     }""",
     "tie sustain LED lifetime to the actual held note"
 )
