@@ -8,6 +8,10 @@ source_path = root / "source/funkin/util/PortMasterLed.hx"
 if not source_path.is_file():
     raise SystemExit(f"Generated LED controller not found: {source_path}")
 source = source_path.read_text()
+play_state_path = root / "source/funkin/play/PlayState.hx"
+if not play_state_path.is_file():
+    raise SystemExit(f"Generated PlayState not found: {play_state_path}")
+play_state = play_state_path.read_text()
 
 def method(name: str, next_name: str) -> str:
     start_marker = f"public static function {name}("
@@ -36,7 +40,7 @@ checks = [
     ("sustain LED is suppressed in White Beat", "feedbackMode == 'whiteBeat' || activeHoldDirections.length == 0" in source),
     ("tap pulse is bounded to 150-240ms", "Math.min(240, Math.max(150, durationMs))" in method("note", "miss")),
     ("miss flashes Purple and restores active sustain color", "pulse('Purple', duration, resetMode);" in method("miss", "menuBeat")),
-    ("wrong-direction ghost presses call miss feedback", "PortMasterLed.miss();" in source),
+    ("wrong-direction ghost presses call miss feedback", "PortMasterLed.miss();" in play_state),
     ("cursor movement remains silent", "Cursor movement is intentionally silent" in method("selection", "idle")),
     ("bounded queue exists", "static var pending:Array<PortMasterLedRequest> = [];" in source and "pending.length >= 12" in source),
     ("OFF supersedes queued colors", "if (request.mode == 'OFF')" in source and "pending.splice(0, pending.length);" in source),
