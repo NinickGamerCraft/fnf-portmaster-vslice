@@ -69,10 +69,17 @@ fi
 
 LED_LOG="$CONFDIR/fnf-runtime.log"
 : > "$LED_LOG"
+RUN_START_MARKER="$CONFDIR/.fnf-launch-start"
+: > "$RUN_START_MARKER"
 {
   echo "[FNF][LED] detected LED_TYPE=${LED_TYPE:-<empty>}"
   echo "[FNF][LED] mcu_led binary=${MCU_LED_BIN:-<not-found>}"
   echo "[FNF][LED] launcher uid=$(id -u)"
+  echo "[FNF][Boot] kernel=$(uname -srmo 2>/dev/null || uname -a)"
+  if [ -r /proc/meminfo ]; then
+    awk '/^(MemTotal|MemAvailable|MemFree|SwapTotal|SwapFree):/ { print "[FNF][Memory] " $0 }' /proc/meminfo
+  fi
+  echo "[FNF][Boot] SDL_VIDEODRIVER=${SDL_VIDEODRIVER:-<auto>} SDL_AUDIODRIVER=${SDL_AUDIODRIVER:-<auto>}"
 } >> "$LED_LOG"
 
 if [ "$LED_TYPE" = "mcu_led" ] && [ -n "$MCU_LED_BIN" ]; then
@@ -91,18 +98,18 @@ if [ "$LED_TYPE" = "mcu_led" ] && [ -n "$MCU_LED_BIN" ]; then
     done
     echo out > "$GPIO_DIR/direction" 2>/dev/null || true
     echo 1 > "$GPIO_DIR/value" 2>/dev/null || true
-    if "$MCU_LED_BIN" Breathing_Cyan >> "$LED_LOG" 2>&1; then
+    if "$MCU_LED_BIN" OFF >> "$LED_LOG" 2>&1; then
       export FNF_MCU_LED_ROOT=1
-      echo "[FNF][LED] initialized as root using Breathing_Cyan." >> "$LED_LOG"
+      echo "[FNF][LED] initialized as root with OFF (no breathing)." >> "$LED_LOG"
     else
       echo "[FNF][LED] mcu_led initial preset failed as root." >> "$LED_LOG"
       unset FNF_MCU_LED_BIN FNF_MCU_LED_SUDO FNF_MCU_LED_ROOT
     fi
   elif command -v sudo >/dev/null 2>&1; then
     if sudo -n sh -c 'GPIO_NUM=65; GPIO_DIR="/sys/class/gpio/gpio$GPIO_NUM"; [ -d "$GPIO_DIR" ] || echo "$GPIO_NUM" > /sys/class/gpio/export; for attempt in 1 2 3 4 5; do [ -d "$GPIO_DIR" ] && break; sleep 0.02; done; echo out > "$GPIO_DIR/direction"; echo 1 > "$GPIO_DIR/value"' >/dev/null 2>&1 &&
-       sudo -n "$MCU_LED_BIN" Breathing_Cyan >> "$LED_LOG" 2>&1; then
+       sudo -n "$MCU_LED_BIN" OFF >> "$LED_LOG" 2>&1; then
       export FNF_MCU_LED_SUDO=1
-      echo "[FNF][LED] initialized through sudo using Breathing_Cyan." >> "$LED_LOG"
+      echo "[FNF][LED] initialized through sudo with OFF (no breathing)." >> "$LED_LOG"
     else
       echo "[FNF][LED] sudo initialization failed; continuing without LED feedback." >> "$LED_LOG"
       unset FNF_MCU_LED_BIN FNF_MCU_LED_SUDO FNF_MCU_LED_ROOT
@@ -136,4 +143,20 @@ pm_platform_helper "$GAME_DIR/Funkin" >> "$LED_LOG" 2>&1
 ./run_fnf.sh >> "$LED_LOG" 2>&1
 GAME_EXIT_CODE=$?
 echo "[FNF] runtime exited with code $GAME_EXIT_CODE" >> "$LED_LOG"
+if [ -d "$GAME_DIR/logs" ]; then
+  for crashlog in "$GAME_DIR"/logs/crash*.log; do
+    [ -f "$crashlog" ] || continue
+    [ "$crashlog" -nt "$RUN_START_MARKER" ] || continue
+    echo "[FNF][CrashReport] $crashlog" >> "$LED_LOG"
+    cat "$crashlog" >> "$LED_LOG"
+    echo >> "$LED_LOG"
+  done
+fi
+rm -f "$RUN_START_MARKER"
+if [ "$GAME_EXIT_CODE" -ne 0 ]; then
+  echo "[FNF][Crash] collecting recent kernel OOM/segfault evidence." >> "$LED_LOG"
+  if command -v dmesg >/dev/null 2>&1; then
+    dmesg 2>&1 | tail -n 100 | grep -Ei 'oom|out of memory|killed process|segfault|Funkin|ld-linux|memory cgroup' >> "$LED_LOG" || true
+  fi
+fi
 pm_finish

@@ -21,6 +21,9 @@ on:
       - "scripts/patch-lime-gles2.py"
       - "scripts/patch-openfl-gles2.py"
       - "scripts/patch-funkin-portmaster.py"
+      - "scripts/verify-portmaster-led.py"
+      - "scripts/verify-portmaster-performance.py"
+      - "port/fnfslice/**"
   pull_request:
     branches:
       - main
@@ -28,6 +31,7 @@ on:
       - ".github/workflows/arm64-fnf-build.yml"
       - "scripts/patch-lime-gles2.py"
       - "scripts/patch-funkin-portmaster.py"
+      - "port/fnfslice/**"
 
 permissions:
   contents: read
@@ -87,6 +91,18 @@ jobs:
           set -euxo pipefail
           python3 "$GITHUB_WORKSPACE/portmaster/scripts/patch-funkin-portmaster.py" "$PWD"
 
+      - name: Verify PortMaster LED behavior contract
+        working-directory: upstream
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/portmaster/scripts/verify-portmaster-led.py" "$PWD"
+
+      - name: Verify PortMaster performance and startup diagnostics
+        working-directory: upstream
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/portmaster/scripts/verify-portmaster-performance.py" "$PWD"
+
       - name: Install Linux build dependencies
         run: |
           set -euxo pipefail
@@ -101,7 +117,7 @@ jobs:
             libegl1-mesa-dev libgles-dev libibus-1.0-dev libdbus-1-dev libdecor-0-dev \
             libudev-dev libgbm-dev libdrm-dev libxfixes-dev libxcursor-dev \
             libxss-dev libxt-dev libxtst-dev libxv-dev libxxf86vm-dev \
-            libpipewire-0.3-dev
+            libpipewire-0.3-dev xvfb xauth libgl1-mesa-dri
           g++ --version | head -n 1
           for lib in libEGL.so libGLESv2.so; do
             resolved="$(g++ -print-file-name="$lib")"
@@ -351,7 +367,11 @@ jobs:
           # FNF enables hxvlc video playback by default on Linux desktop builds.
           # PortMaster devices do not provide VLC; disable this optional feature so
           # the executable has no hard libvlc dependency at process startup.
-          timeout 5100 haxelib run lime build linux -release -DNO_FEATURE_VIDEO_PLAYBACK -DPORTMASTER_GLES2 -DPORTMASTER_SQUARE_VIEW -DNO_PRELOAD_ALL 2>&1 | tee /tmp/ci-logs/fnf-build.log
+          # Keep default assets lazy; LoadingState explicitly warms the active song's assets.
+          # CI also validates the PortMaster shader, note-pool, results, and mod-audio patches.
+          # The patch step is strict: every source and asset anchor must match the pinned FNF 0.8.6 tree.
+          # Keep this job attached to the latest LED and HUD lifecycle corrections.
+          timeout 5100 haxelib run lime build linux -release -DNO_FEATURE_VIDEO_PLAYBACK -DPORTMASTER_GLES2 -DPORTMASTER_SQUARE_VIEW -DNO_PRELOAD_ALL -Ddisable_preload_default_library=1 2>&1 | tee /tmp/ci-logs/fnf-build.log
           BIN_DIR="export/release/linux/bin"
           test -d "$BIN_DIR"
           test -f "$BIN_DIR/Funkin"
@@ -411,8 +431,8 @@ jobs:
           upstream_repository=FunkinCrew/Funkin
           upstream_commit=ee9d492becfc1178b2c80487167d09a880f90146
           target=R36T Max / ArkOS / AArch64 / KMSDRM / GLES2
-          build_flags=-release -DNO_FEATURE_VIDEO_PLAYBACK -DPORTMASTER_GLES2 -DPORTMASTER_SQUARE_VIEW -DNO_PRELOAD_ALL
-          preload_policy=NO_PRELOAD_ALL; default/shared preloaded; song and stage libraries load on demand
+          build_flags=-release -DNO_FEATURE_VIDEO_PLAYBACK -DPORTMASTER_GLES2 -DPORTMASTER_SQUARE_VIEW -DNO_PRELOAD_ALL -Ddisable_preload_default_library=1
+          preload_policy=shared preloaded for InitState.initialCache; default library lazy; song and stage libraries load on demand
           EOF
           sha256sum "$GITHUB_WORKSPACE/portmaster/scripts/patch-lime-gles2.py" \
                     "$GITHUB_WORKSPACE/portmaster/scripts/patch-openfl-gles2.py" \
@@ -497,11 +517,40 @@ jobs:
           if [ -r /proc/meminfo ]; then
             grep -E '^(MemAvailable|SwapFree):' /proc/meminfo || true
           fi
+          echo "[FNF][Boot] entering bundled ARM64 loader"
           "$D/ld-aarch64.so" \
             --library-path "$D/glibc" \
-            "$D/Funkin" "$@"
+            "$D/Funkin" "$@" &
+          GAME_PID=$!
+          echo "[FNF][Boot] game pid=$GAME_PID"
+          # Sample resident memory while the preloader and InitState are active.
+          # This distinguishes low-memory kills from ordinary application exits.
+          (
+            while kill -0 "$GAME_PID" 2>/dev/null; do
+              if [ -r "/proc/$GAME_PID/status" ]; then
+                printf '[FNF][Memory] '
+                awk '/^(VmRSS|VmHWM|VmSize):/ {printf "%s=%s%s ", $1, $2, $3} END {print ""}' "/proc/$GAME_PID/status"
+              fi
+              if [ -r /proc/meminfo ]; then
+                awk '/^(MemAvailable|SwapFree):/ {printf "%s=%s%s ", $1, $2, $3} END {print ""}' /proc/meminfo | sed 's/^/[FNF][SystemMemory] /'
+              fi
+              sleep 3
+            done
+          ) &
+          MONITOR_PID=$!
+          wait "$GAME_PID"
           status=$?
+          kill "$MONITOR_PID" 2>/dev/null || true
+          wait "$MONITOR_PID" 2>/dev/null || true
           printf '[FNF] Process exit status: %s\n' "$status"
+          case "$status" in
+            137) echo '[FNF][CrashHint] exit 137: likely SIGKILL; inspect kernel OOM killer logs.' ;;
+            139) echo '[FNF][CrashHint] exit 139: SIGSEGV/native segmentation fault.' ;;
+            134) echo '[FNF][CrashHint] exit 134: SIGABRT/native abort.' ;;
+          esac
+          if command -v dmesg >/dev/null 2>&1; then
+            dmesg 2>/dev/null | grep -Ei 'out of memory|killed process|oom-kill|segfault' | tail -n 12 | sed 's/^/[FNF][Kernel] /' || true
+          fi
           printf '[FNF] Ended: %s\n' "$(date -Iseconds 2>/dev/null || date)"
           exit "$status"
           EOS
@@ -519,21 +568,111 @@ jobs:
           chmod +x "$PKG/run_fnf.sh" "$PKG/Funkin" "$PKG/ld-aarch64.so" "$PKG/glibc/ld-linux-aarch64.so.1"
           sh -n "$PKG/run_fnf.sh"
           du -sh "$PKG"
-          # Assemble a local PortMaster package. Official game assets stay user-supplied.
-          PORT="$RUNNER_TEMP/pkg/port/fnfslice"
+          # PortMaster's manifest installs the launcher at /roms/ports and the
+          # game payload in /roms/ports/fnfslice. Keep that exact two-item layout.
+          PORT_ROOT="$RUNNER_TEMP/pkg/port"
+          PORT="$PORT_ROOT/fnfslice"
           mkdir -p "$PORT"
           cp -a "$PKG/." "$PORT/"
-          cp -a "$GITHUB_WORKSPACE/portmaster/port/fnfslice/." "$PORT/"
-          chmod +x "$PORT/Friday Night Funkin' V-Slice.sh"
-          bash -n "$PORT/Friday Night Funkin' V-Slice.sh"
+          cp "$GITHUB_WORKSPACE/portmaster/port/fnfslice/Friday Night Funkin' V-Slice.sh" "$PORT_ROOT/"
+          cp "$GITHUB_WORKSPACE/portmaster/port/fnfslice/README.md" "$PORT/README_PORTMASTER.md"
+          chmod +x "$PORT_ROOT/Friday Night Funkin' V-Slice.sh"
+          bash -n "$PORT_ROOT/Friday Night Funkin' V-Slice.sh"
           test -f "$PORT/Funkin"
-          (cd "$PORT" && zip -qr "$GITHUB_WORKSPACE/fnfslice.zip" .)
+          test -f "$PORT/run_fnf.sh"
+          test -f "$PORT/ld-aarch64.so"
+          test -f "$PORT/glibc/libc.so.6"
+          test ! -e "$PORT/assets"
+          (cd "$PORT_ROOT" && zip -qr "$GITHUB_WORKSPACE/fnfslice.zip" "Friday Night Funkin' V-Slice.sh" fnfslice)
+          python3 - "$GITHUB_WORKSPACE/portmaster/port/fnfslice/port.json" "$GITHUB_WORKSPACE/fnfslice.zip" <<'PY'
+          import json
+          import sys
+          import zipfile
+          from pathlib import PurePosixPath
+
+          manifest_path, archive_path = sys.argv[1:]
+          manifest = json.load(open(manifest_path, encoding="utf-8"))
+          with zipfile.ZipFile(archive_path) as archive:
+              names = set(archive.namelist())
+          top_level = {PurePosixPath(name).parts[0] for name in names if name}
+          expected = set(manifest["items"])
+          if not expected.issubset(top_level):
+              raise SystemExit(f"PortMaster package root mismatch: expected {expected}, got {top_level}")
+          required = {
+              "fnfslice/Funkin",
+              "fnfslice/lime.ndll",
+              "fnfslice/run_fnf.sh",
+              "fnfslice/ld-aarch64.so",
+              "fnfslice/glibc/libc.so.6",
+          }
+          missing = required - names
+          if missing:
+              raise SystemExit(f"PortMaster package is missing required files: {sorted(missing)}")
+          if any(name.startswith("fnfslice/assets/") for name in names):
+              raise SystemExit("Proprietary game assets must not be included in the package.")
+          print(f"Validated PortMaster package items: {sorted(expected)}")
+          PY
           ls -lh "$GITHUB_WORKSPACE/fnfslice.zip"
+
+      - name: Smoke-test packaged loader and MCU LED backend
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          PKG="$RUNNER_TEMP/pkg/port/fnfslice"
+          ASSETS="$GITHUB_WORKSPACE/upstream/export/release/linux/bin/assets"
+          test -x "$PKG/run_fnf.sh"
+          test -d "$ASSETS"
+          mkdir -p "$PKG/conf"
+          ln -s "$ASSETS" "$PKG/assets"
+
+          LED_STUB="$RUNNER_TEMP/mcu_led_stub"
+          LED_STUB_LOG="$RUNNER_TEMP/mcu_led_requests.log"
+          cat > "$LED_STUB" <<'SH'
+          #!/bin/sh
+          printf '%s\n' "$1" >> "$LED_STUB_LOG"
+          exit 0
+          SH
+          chmod +x "$LED_STUB"
+
+          SMOKE_LOG=/tmp/ci-logs/fnf-packaged-smoke.log
+          set +e
+          timeout --signal=TERM --kill-after=5s 90s xvfb-run -a \
+            -s "-screen 0 1280x720x24 +extension GLX +render -noreset" \
+            env SDL_VIDEODRIVER=x11 SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null \
+              LIBGL_ALWAYS_SOFTWARE=1 XDG_CONFIG_HOME="$PKG/conf" XDG_DATA_HOME="$PKG/conf" \
+              FNF_MCU_LED_BIN="$LED_STUB" FNF_MCU_LED_ROOT=1 LED_STUB_LOG="$LED_STUB_LOG" \
+              "$PKG/run_fnf.sh" > "$SMOKE_LOG" 2>&1
+          smoke_status=$?
+          set -e
+          rm -f "$PKG/assets"
+          cat "$SMOKE_LOG" || true
+          cat "$PKG/conf/fnf-runtime.log" 2>/dev/null || true
+          for crashlog in "$PKG"/logs/crash*.log; do
+            [ -f "$crashlog" ] || continue
+            cat "$crashlog"
+          done
+          if [ "$smoke_status" -ne 0 ] && [ "$smoke_status" -ne 124 ] && [ "$smoke_status" -ne 143 ]; then
+            echo "::error::Bundled PortMaster runtime exited before the smoke-test timeout (status=$smoke_status)."
+            exit 1
+          fi
+          grep -Fq "[PortMaster][Boot] title intro begin" "$PKG/conf/fnf-runtime.log" || {
+            echo "::error::Bundled runtime did not reach TitleState.startIntro."
+            exit 1
+          }
+          grep -Fq "White" "$LED_STUB_LOG" || {
+            echo "::error::LED backend did not issue a White loading/beat command."
+            exit 1
+          }
+          grep -Fq "OFF" "$LED_STUB_LOG" || {
+            echo "::error::LED backend did not return to OFF after a pulse."
+            exit 1
+          }
+          echo "Bundled runtime reached TitleState.startIntro and exercised MCU LED command/reset."
 
       - name: Upload package (without assets)
         uses: actions/upload-artifact@v4
         with:
-          name: fnf-0.8.6-linux-arm64-bundled
+          name: fnfslice-portmaster
           path: fnfslice.zip
           if-no-files-found: error
           retention-days: 7

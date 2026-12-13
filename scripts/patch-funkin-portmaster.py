@@ -145,7 +145,328 @@ if "this.window.fullscreen = true;" not in source:
 
 project.write_text(source)
 
-# Keep shared assets ready for InitState; load song/stage libraries on demand.
+# Emit release-safe boot checkpoints. The upstream trace feature is disabled on
+# PortMaster, so these Sys.println breadcrumbs locate startup crashes without
+# enabling verbose tracing or adding per-frame I/O.
+portmaster_patch_file(
+    "source/funkin/InitState.hx",
+    """  override public function create():Void
+  {
+    // Setup a bunch of important Flixel stuff.""",
+    """  override public function create():Void
+  {
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] InitState.create begin');
+    #end
+    // Setup a bunch of important Flixel stuff.""",
+    "log InitState entry"
+)
+portmaster_patch_file(
+    "source/funkin/InitState.hx",
+    """    setupShit();
+
+    // Load player options from save data.""",
+    """    setupShit();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] setupShit complete');
+    #end
+
+    // Load player options from save data.""",
+    "log core setup completion"
+)
+portmaster_patch_file(
+    "source/funkin/InitState.hx",
+    """    PlayerSettings.init();
+
+    startGame();""",
+    """    PlayerSettings.init();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] preferences and controls ready');
+    #end
+
+    startGame();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] startGame dispatched');
+    #end""",
+    "log preferences and initial state dispatch"
+)
+portmaster_patch_file(
+    "source/funkin/InitState.hx",
+    """    trace('Parsing game data...');""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] parsing registries begin');
+    #end
+    trace('Parsing game data...');""",
+    "log registry parsing start"
+)
+portmaster_patch_file(
+    "source/funkin/InitState.hx",
+    """    CharacterDataParser.loadCharacterCache();
+
+    NoteKindManager.initialize();""",
+    """    CharacterDataParser.loadCharacterCache();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] registries and character cache ready');
+    #end
+
+    NoteKindManager.initialize();""",
+    "log registry and character cache completion"
+)
+portmaster_patch_file(
+    "source/funkin/InitState.hx",
+    """    ModuleHandler.callOnCreate();
+
+    funkin.input.Cursor.hide();""",
+    """    ModuleHandler.callOnCreate();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] module callbacks ready');
+    #end
+
+    funkin.input.Cursor.hide();""",
+    "log module initialization completion"
+)
+portmaster_patch_file(
+    "source/funkin/InitState.hx",
+    """    funkin.FunkinMemory.initialCache();
+    #end""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] initial asset cache begin');
+    #end
+    funkin.FunkinMemory.initialCache();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] initial asset cache complete');
+    #end
+    #end""",
+    "log initial cache boundaries"
+)
+
+# Add a second startup boundary after InitState: this distinguishes failures in
+# the loading cache from failures while the title screen initializes and starts.
+portmaster_patch_file(
+    "source/funkin/ui/title/TitleState.hx",
+    """  override public function create():Void
+  {
+    super.create();""",
+    """  override public function create():Void
+  {
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] TitleState.create begin');
+    #end
+    super.create();""",
+    "log title screen state entry"
+)
+portmaster_patch_file(
+    "source/funkin/ui/title/TitleState.hx",
+    """  function startIntro():Void
+  {
+    if (!initialized || FlxG.sound.music == null) playMenuMusic();""",
+    """  function startIntro():Void
+  {
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] title intro begin');
+    #end
+    if (!initialized || FlxG.sound.music == null) playMenuMusic();""",
+    "log title intro and menu music startup"
+)
+
+# FNF's desktop onExit handler unconditionally calls Sys.exit(0). Its
+# uncaught/critical crash handlers close the window, which routes through that
+# callback and masks fatal startup exceptions as successful exits. Preserve the
+# crash state so PortMaster and CI can distinguish a fatal error from a normal quit.
+portmaster_patch_file(
+    "source/funkin/util/logging/CrashHandler.hx",
+    "  public static final LOG_FOLDER = 'logs';",
+    """  public static var didCrash(default, null):Bool = false;
+  public static function markCrash():Void
+  {
+    didCrash = true;
+  }
+  public static final LOG_FOLDER = 'logs';""",
+    "expose fatal crash state to the application exit handler"
+)
+portmaster_patch_file(
+    "source/funkin/util/logging/CrashHandler.hx",
+    """  static function onUncaughtError(error:UncaughtErrorEvent):Void
+  {
+    try""",
+    """  static function onUncaughtError(error:UncaughtErrorEvent):Void
+  {
+    didCrash = true;
+    try""",
+    "mark uncaught exceptions as fatal before logging"
+)
+portmaster_patch_file(
+    "source/funkin/util/logging/CrashHandler.hx",
+    """  static function onCriticalError(message:String):Void
+  {
+    try""",
+    """  static function onCriticalError(message:String):Void
+  {
+    didCrash = true;
+    try""",
+    "mark critical runtime failures before logging"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    "      Sys.exit(0);",
+    "      Sys.exit(CrashHandler.didCrash ? 1 : 0);",
+    "preserve nonzero exit status for fatal game errors"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    "    var context = stage.window.context.type;",
+    """    var context = stage.window.context.type;
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] renderer context=' + Std.string(context));
+    #end""",
+    "log actual graphics context before renderer validation"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    """      WindowUtil.showError('Failed to initialize $tech', desc);
+      System.exit(1);""",
+    """      #if PORTMASTER_GLES2
+      Sys.println('[PortMaster][Boot][FATAL] ' + desc);
+      CrashHandler.markCrash();
+      #else
+      WindowUtil.showError('Failed to initialize $tech', desc);
+      #end
+      System.exit(1);""",
+    "avoid blocking error dialogs on PortMaster and preserve fatal exit"
+)
+
+# The #242 startup smoke reached Main.init() and created an OpenGL ES context,
+# but never reached InitState.create(). Add boundaries around Main.setupGame()
+# so the next CI run identifies the exact constructor or setup call that stalls.
+portmaster_patch_file(
+    "source/Main.hx",
+    """    // Load mods to override assets.
+    // TODO: Replace with loadEnabledMods() once the user can configure the mod list.
+    funkin.modding.PolymodHandler.loadAllMods();""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] mod loading begin');
+    #end
+    // Load mods to override assets.
+    // TODO: Replace with loadEnabledMods() once the user can configure the mod list.
+    funkin.modding.PolymodHandler.loadAllMods();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] mod loading complete');
+    #end""",
+    "trace mod loading startup boundary"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    """    setupGame();
+  }
+
+  /**
+   * The debug display""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] Main.init setupGame begin');
+    #end
+    setupGame();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] Main.init setupGame complete');
+    #end
+  }
+
+  /**
+   * The debug display""",
+    "trace Main.init setupGame boundary"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    """  function setupGame():Void
+  {
+    #if FEATURE_HAXEUI""",
+    """  function setupGame():Void
+  {
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] setupGame begin');
+    #end
+    #if FEATURE_HAXEUI""",
+    "trace setupGame entry"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    """    Save.load();
+
+    #if hxvlc""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] Save.load begin');
+    #end
+    Save.load();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] Save.load complete');
+    #end
+
+    #if hxvlc""",
+    "trace save loading boundary"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    """    WindowUtil.setVSyncMode(funkin.Preferences.vsyncMode);
+
+    // Force a `FunkinCamera`""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] VSync setup begin');
+    #end
+    WindowUtil.setVSyncMode(funkin.Preferences.vsyncMode);
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] VSync setup complete');
+    #end
+
+    // Force a `FunkinCamera`""",
+    "trace VSync setup boundary"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    """    untyped FlxG.cameras = new funkin.graphics.FunkinCameraFrontEnd();
+
+    var framerate:Int""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] camera frontend begin');
+    #end
+    untyped FlxG.cameras = new funkin.graphics.FunkinCameraFrontEnd();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] camera frontend complete');
+    #end
+
+    var framerate:Int""",
+    "trace camera frontend construction"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    """    var game:FlxGame = new FlxGame(gameWidth, gameHeight, initialState, framerate, framerate, skipSplash,
+      (FlxG.stage.window.fullscreen || Preferences.autoFullscreen));""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] FlxGame construction begin');
+    #end
+    var game:FlxGame = new FlxGame(gameWidth, gameHeight, initialState, framerate, framerate, skipSplash,
+      (FlxG.stage.window.fullscreen || Preferences.autoFullscreen));
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] FlxGame construction complete');
+    #end""",
+    "trace FlxGame construction boundary"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    """    addChild(game);
+
+    #if FEATURE_DEBUG_FUNCTIONS""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] adding FlxGame to stage');
+    #end
+    addChild(game);
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] FlxGame attached to stage');
+    #end
+
+    #if FEATURE_DEBUG_FUNCTIONS""",
+    "trace Flixel stage attachment boundary"
+)
+
+# Keep shared assets ready for InitState; load song/stage libraries on demand."
 # Cache the selected note style while the loading screen is visible.
 loading = root / "source/funkin/ui/transition/LoadingState.hx"
 if not loading.is_file():
@@ -1944,6 +2265,7 @@ class PortMasterExitSubState extends MusicBeatSubState
   public static var isOpen:Bool = false;
 
   var selected:Int = 1;
+  var inputUnlockTime:Float = 0;
   var yesText:AtlasText;
   var noText:AtlasText;
 
@@ -1951,6 +2273,7 @@ class PortMasterExitSubState extends MusicBeatSubState
   {
     super.create();
     isOpen = true;
+    inputUnlockTime = haxe.Timer.stamp() + 0.25;
 
     var background = new FlxSprite(0, 0);
     background.loadGraphic(Paths.image('menuBG'));
@@ -1980,6 +2303,19 @@ class PortMasterExitSubState extends MusicBeatSubState
     noText = new AtlasText(0, panel.y + panel.height * 0.62, 'NO', AtlasFont.BOLD);
     yesText.x = panel.x + panel.width * 0.25 - yesText.width * 0.5;
     noText.x = panel.x + panel.width * 0.75 - noText.width * 0.5;
+
+    // Use one top-most camera for the whole dialog overlay. This avoids the
+    // gameplay world/HUD/other camera stack drawing the modal multiple times.
+    var overlayCamera = FlxG.cameras.list.length > 0
+      ? FlxG.cameras.list[FlxG.cameras.list.length - 1]
+      : FlxG.camera;
+    background.cameras = [overlayCamera];
+    shade.cameras = [overlayCamera];
+    panel.cameras = [overlayCamera];
+    prompt.cameras = [overlayCamera];
+    yesText.cameras = [overlayCamera];
+    noText.cameras = [overlayCamera];
+
     add(yesText);
     add(noText);
     updateSelection();
@@ -1988,11 +2324,17 @@ class PortMasterExitSubState extends MusicBeatSubState
   override public function update(elapsed:Float):Void
   {
     super.update(elapsed);
+    if (haxe.Timer.stamp() < inputUnlockTime) return;
     if (controls.UI_LEFT_P || controls.UI_RIGHT_P || controls.UI_UP_P || controls.UI_DOWN_P)
     {
       selected = 1 - selected;
       updateSelection();
       FunkinSound.playOnce(Paths.sound('scrollMenu'), 0.4);
+    }
+    if (controls.BACK_P)
+    {
+      close();
+      return;
     }
     if (controls.ACCEPT_P)
     {
@@ -2009,7 +2351,6 @@ class PortMasterExitSubState extends MusicBeatSubState
       }
       else close();
     }
-    else if (controls.BACK_P) close();
   }
 
   function updateSelection():Void
@@ -2050,9 +2391,7 @@ portmaster_patch_file(
     super();
   }
 
-  var exitChordWasDown:Bool = false;
-  var exitChordTapCount:Int = 0;
-  var lastExitChordTap:Float = 0;""",
+  var exitChordWasDown:Bool = false;""",
     "exit chord input state"
 )
 portmaster_patch_file(
@@ -2068,28 +2407,23 @@ portmaster_patch_file(
 
     #if PORTMASTER_GLES2
     var gamepad = FlxG.gamepads.lastActive;
-    var exitChordDown:Bool = gamepad != null && gamepad.pressed.START && gamepad.pressed.BACK;
+    // Select + Start, or the dedicated FN/Guide button + Start.
+    var exitModifierDown:Bool = gamepad != null && (gamepad.pressed.BACK || gamepad.pressed.GUIDE);
+    var exitChordDown:Bool = gamepad != null && gamepad.pressed.START && exitModifierDown;
     if (exitChordDown && !exitChordWasDown)
     {
-      var now:Float = haxe.Timer.stamp();
-      if (now - lastExitChordTap <= 0.8) exitChordTapCount++;
-      else exitChordTapCount = 1;
-      lastExitChordTap = now;
-
-      if (exitChordTapCount >= 2)
+      if (FlxG.state != null && !funkin.ui.PortMasterExitSubState.isOpen)
       {
-        exitChordTapCount = 0;
-        if (FlxG.state != null && FlxG.state.subState == null && !funkin.ui.PortMasterExitSubState.isOpen)
-        {
-          FlxG.state.openSubState(new funkin.ui.PortMasterExitSubState());
-        }
+        var exitDialog = new funkin.ui.PortMasterExitSubState();
+        if (FlxG.state.subState != null) FlxG.state.subState.openSubState(exitDialog);
+        else FlxG.state.openSubState(exitDialog);
       }
     }
     exitChordWasDown = exitChordDown;
     #end
 
     if (FlxG.keys.justPressed.F4)""",
-    "Start Select double-chord exit dialog"
+    "single Select or FN plus Start exit confirmation"
 )
 
 print("PortMaster refinements applied: selective stage prewarm, square HUD/lanes/menus, FPS option, hitch logs, and exit confirmation.")
@@ -2214,7 +2548,7 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/ui/transition/LoadingState.hx",
     """      if (!LimeAssets.libraryPaths.exists(library)) throw 'Missing library: ' + library;""",
-    """      if (!LimeAssets.libraryPaths.exists(library))
+    """      if (library == null || library == '')
       {
         if (optional)
         {
@@ -2560,7 +2894,7 @@ portmaster_patch_file(
     // Center the animation""",
     """    animation.curAnim.frameRate = splashFramerate + FlxG.random.int(-splashFramerateVariance, splashFramerateVariance);
     portmasterSplashElapsed = 0;
-    portmasterSplashLifetime = (animation.curAnim.numFrames / Math.max(animation.curAnim.frameRate, 1)) + 0.25;
+    portmasterSplashLifetime = Math.min(1.25, Math.max(0.15, (animation.curAnim.numFrames / Math.max(animation.curAnim.frameRate, 1)) + 0.25));
     portmasterSplashActive = true;
 
     // Center the animation""",
@@ -2939,7 +3273,7 @@ class PortMasterLed
 
   #if PORTMASTER_GLES2
   static var workerStarted:Bool = false;
-  static var pending:Null<PortMasterLedRequest> = null;
+  static var pending:Array<PortMasterLedRequest> = [];
   static var mutex:Mutex = new Mutex();
   static var wake:Lock = new Lock();
   static var resetToken:Int = 0;
@@ -3047,8 +3381,17 @@ class PortMasterLed
     }
 
     mutex.acquire();
-    var shouldWake:Bool = pending == null;
-    pending = request;
+    var shouldWake:Bool = pending.length == 0;
+    if (request.mode == 'OFF')
+    {
+      // An explicit clear supersedes every queued color transition.
+      pending.splice(0, pending.length);
+    }
+    else if (pending.length >= 12)
+    {
+      pending.shift();
+    }
+    pending.push(request);
     mutex.release();
     if (shouldWake) wake.release();
   }
@@ -3070,8 +3413,10 @@ class PortMasterLed
       {
         resetToken++;
         idleTimer = null;
-        shouldWakeReset = pending == null;
-        pending = {mode: resetMode};
+        shouldWakeReset = pending.length == 0;
+        // A reset to OFF supersedes queued colors; sustain restoration stays ordered.
+        if (resetMode == 'OFF' || pending.length >= 12) pending.splice(0, pending.length);
+        pending.push({mode: resetMode});
       }
       mutex.release();
       if (shouldWakeReset) wake.release();
@@ -3094,15 +3439,23 @@ class PortMasterLed
   static function workerLoop():Void
   {
     var lastMode:String = '';
+    var lastAppliedAt:Float = 0;
     var lastFailure:String = '';
     while (true)
     {
       wake.wait();
-      mutex.acquire();
-      var request:Null<PortMasterLedRequest> = pending;
-      pending = null;
-      mutex.release();
-      if (request == null || request.mode == lastMode) continue;
+      // Drain the bounded FIFO before sleeping again. A single-slot mailbox
+      // silently overwrote fast note/beat/OFF transitions and left stale colors.
+      while (true)
+      {
+        mutex.acquire();
+        var request:Null<PortMasterLedRequest> = pending.length > 0 ? pending.shift() : null;
+        mutex.release();
+        if (request == null) break;
+        var requestTime:Float = haxe.Timer.stamp();
+      // Reassert occasionally in case ArkOS or another service changed the MCU
+      // state behind our back; avoid spawning mcu_led for every same-color note.
+      if (request.mode == lastMode && requestTime - lastAppliedAt < 0.35) continue;
 
       var succeeded:Bool = backend.setPreset(request.mode);
       var fallbackModes:Array<String> = switch (request.mode)
@@ -3132,26 +3485,32 @@ class PortMasterLed
       if (succeeded)
       {
         lastMode = request.mode;
+        lastAppliedAt = haxe.Timer.stamp();
         lastFailure = '';
       }
       else
       {
         // Never leave a stale color glowing when a requested preset is unknown.
-        if (request.mode != 'OFF' && backend.setPreset('OFF')) lastMode = 'OFF';
+        if (request.mode != 'OFF' && backend.setPreset('OFF'))
+        {
+          lastMode = 'OFF';
+          lastAppliedAt = haxe.Timer.stamp();
+        }
         if (lastFailure != request.mode)
         {
           Sys.println('[PortMaster][LED] preset failed; cleared LED: ' + request.mode);
           lastFailure = request.mode;
         }
+        }
       }
     }
   }
 
-  static function pulse(mode:String, durationMs:Float):Void
+  static function pulse(mode:String, durationMs:Float, resetMode:String = 'OFF'):Void
   {
     if (!isEnabled()) return;
-    scheduleReset(Math.max(240, durationMs), 'OFF');
     enqueue({mode: mode});
+    scheduleReset(Math.max(70, durationMs), resetMode);
   }
   #end
 
@@ -3185,30 +3544,38 @@ class PortMasterLed
     var now:Float = haxe.Timer.stamp();
     var isChord:Bool = lastNotePulseTime >= 0 && now - lastNotePulseTime <= 0.008;
     var duration:Float = isChord ? Math.max(260, lastNotePulseDuration) : 260;
-    lastNotePulseTime = now;
-    lastNotePulseDuration = duration;
-    pulse((feedbackMode == 'whiteBeat' || isChord) ? 'White' : 'Purple', duration);
+    // The miss pulse and sustain restoration were handled above.
+    #end
+  }
+
+  static function beatPulseDuration(maxDurationMs:Float):Float
+  {
+    #if PORTMASTER_GLES2
+    var beatMs:Float = funkin.Conductor.instance.stepLengthMs * 4;
+    return Math.max(70, Math.min(maxDurationMs, beatMs * 0.62));
+    #else
+    return maxDurationMs;
     #end
   }
 
   public static function menuBeat():Void
   {
     #if PORTMASTER_GLES2
-    pulse('Orange', 140);
+    pulse('Orange', beatPulseDuration(140));
     #end
   }
 
   public static function previewBeat():Void
   {
     #if PORTMASTER_GLES2
-    pulse(feedbackMode == 'whiteBeat' ? 'White' : 'Orange', 140);
+    pulse(feedbackMode == 'whiteBeat' ? 'White' : 'Orange', beatPulseDuration(140));
     #end
   }
 
   public static function songBeat():Void
   {
     #if PORTMASTER_GLES2
-    if (feedbackMode == 'whiteBeat') pulse('White', 140);
+    if (feedbackMode == 'whiteBeat') pulse('White', beatPulseDuration(140));
     #end
   }
 
@@ -3216,10 +3583,12 @@ class PortMasterLed
   {
     #if PORTMASTER_GLES2
     if (!isEnabled()) return;
+    // The title screen always cycles the three requested colors, regardless
+    // of the selected in-song feedback mode.
     var colors:Array<String> = ['Purple', 'Blue', 'White'];
     var color:String = colors[titleBeatIndex % colors.length];
     titleBeatIndex++;
-    pulse(color, 160);
+    pulse(color, beatPulseDuration(160));
     #end
   }
 
@@ -3261,9 +3630,7 @@ class PortMasterLed
 
   public static function selection():Void
   {
-    #if PORTMASTER_GLES2
-    pulse('White', 180);
-    #end
+    // Cursor movement is intentionally silent; confirm() owns white flashes.
   }
 
   public static function idle():Void
@@ -3359,7 +3726,7 @@ portmaster_patch_file(
     """    #if PORTMASTER_GLES2
     funkin.util.PortMasterLed.initialize();
     createPrefItemCheckbox('Dynamic RGB Console Colors',
-      'Enable reactive console LED colors for note hits, misses, menu beats, loading, and selections.',
+      'Enable reactive console LED colors for note hits, misses, menu beats, loading, confirmations, and Game Over.',
       function(value:Bool):Void
       {
         funkin.util.PortMasterLed.setEnabled(value);
@@ -3567,8 +3934,9 @@ portmaster_patch_file(
       portmasterHoldCoverElapsed += elapsed;
       if (portmasterHoldCoverElapsed >= portmasterHoldCoverLifetime)
       {
-        portmasterHoldCoverActive = false;
-        this.kill();
+        // Safety watchdog: use the same finite end transition instead of
+        // abruptly killing or leaving a looping hold cover behind.
+        playEnd();
         return;
       }
     }
@@ -3595,7 +3963,7 @@ portmaster_patch_file(
     portmasterHoldCoverActive = true;
     portmasterHoldCoverElapsed = 0;
     var portmasterHoldDuration:Float = holdNote == null ? 0 : holdNote.fullSustainLength;
-    portmasterHoldCoverLifetime = Math.max(1.0, (portmasterHoldDuration / 1000) + 2.0);
+    portmasterHoldCoverLifetime = Math.max(0.75, (portmasterHoldDuration / 1000) + 0.75);
     glow.setPosition(this.x, this.y);""",
     "reset finite hold-cover release on reuse"
 )
@@ -3629,7 +3997,7 @@ portmaster_patch_file(
     }
 
     glow.animation.curAnim.looped = false;
-    portmasterHoldEndLifetime = (glow.animation.curAnim.numFrames / Math.max(glow.animation.curAnim.frameRate, 1)) + 0.25;
+    portmasterHoldEndLifetime = Math.min(1.0, Math.max(0.12, (glow.animation.curAnim.numFrames / Math.max(glow.animation.curAnim.frameRate, 1)) + 0.25));
   }""",
     "bound hold-cover end animation and kill missing clips"
 )
@@ -4233,19 +4601,19 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/ui/freeplay/SongMenuItem.hx",
     """    var intendedY:Float = (index * ((capsule.height * realScaled * scale.y * 0.92) + 8)) + 120;""",
-    """    var intendedY:Float = (index * ((capsule.height * realScaled * scale.y * 0.78) + 6)) + 120;""",
+    """    var intendedY:Float = (index * ((capsule.height * realScaled * scale.y * 0.92) + 6)) + 120;""",
     "compress Freeplay vertical spacing while enlarging capsules"
 )
 portmaster_patch_file(
     "source/funkin/ui/freeplay/SongMenuItem.hx",
     """    this.scale.set(1.15, 1.15);""",
-    """    this.scale.set(1.20, 1.20);""",
+    """    this.scale.set(1.25, 1.25);""",
     "increase Freeplay capsule scale"
 )
 portmaster_patch_file(
     "source/funkin/ui/freeplay/SongMenuItem.hx",
     """  public var realScaled:Float = 0.9;""",
-    """  public var realScaled:Float = 1.0;""",
+    """  public var realScaled:Float = 1.10;""",
     "increase Freeplay capsule artwork scale"
 )
 
@@ -4264,31 +4632,31 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/ui/story/LevelTitle.hx",
     """    title.scale.set(1.30, 1.30);""",
-    """    title.scale.set(1.45, 1.45);""",
+    """    title.scale.set(1.60, 1.60);""",
     "enlarge Story week title artwork"
 )
 portmaster_patch_file(
     "source/funkin/ui/story/LevelTitle.hx",
     """    lock.scale.set(1.30, 1.30);""",
-    """    lock.scale.set(1.45, 1.45);""",
+    """    lock.scale.set(1.60, 1.60);""",
     "enlarge Story week lock icon"
 )
 portmaster_patch_file(
     "source/funkin/ui/story/StoryMenuState.hx",
     """    tracklistText.setFormat('VCR OSD Mono', 32);""",
-    """    tracklistText.setFormat('VCR OSD Mono', 36);""",
+    """    tracklistText.setFormat('VCR OSD Mono', 40);""",
     "increase Story tracklist readability"
 )
 portmaster_patch_file(
     "source/funkin/ui/story/StoryMenuState.hx",
     """    scoreText.setFormat('VCR OSD Mono', 32);""",
-    """    scoreText.setFormat('VCR OSD Mono', 36);""",
+    """    scoreText.setFormat('VCR OSD Mono', 40);""",
     "increase Story score label readability"
 )
 portmaster_patch_file(
     "source/funkin/ui/story/StoryMenuState.hx",
     """    levelTitleText.setFormat('VCR OSD Mono', 32, FlxColor.WHITE, RIGHT);""",
-    """    levelTitleText.setFormat('VCR OSD Mono', 36, FlxColor.WHITE, RIGHT);""",
+    """    levelTitleText.setFormat('VCR OSD Mono', 40, FlxColor.WHITE, RIGHT);""",
     "increase Story level label readability"
 )
 
@@ -4436,17 +4804,16 @@ portmaster_patch_file(
         this.kill();
         return;
       }""",
-    """      if (holdNote == null || !holdNote.exists || !holdNote.alive || holdNote.missedNote
-        || holdNote.cover != this)
+    """      if (holdNote == null || !holdNote.exists || holdNote.cover != this)
       {
         portmasterHoldCoverActive = false;
         this.kill();
         return;
       }
 
-      // A completed sustain should play its one-shot end clip, not be killed
-      // while the looping hold animation is still visible.
-      if (holdNote.hitNote && holdNote.sustainLength <= 0)
+      // A released, missed, completed, or externally killed hold must enter
+      // its one-shot end animation. Never leave the looping cover on a receptor.
+      if (!holdNote.alive || holdNote.missedNote || holdNote.sustainLength <= 0)
       {
         playEnd();
         return;
@@ -4616,7 +4983,7 @@ portmaster_patch_file(
     #if PORTMASTER_GLES2
     if (funkin.util.PortMasterLed.isAvailable())
     {
-      createPrefItemEnum('LED Feedback Mode', 'Choose between per-lane dynamic colors or white BPM-synchronized flashes.', [
+      createPrefItemEnum('LED Feedback Mode', 'Dynamic Colors follows notes and holds. White Beat flashes only on song and preview beats.', [
         "Dynamic Colors" => "dynamic",
         "White Beat" => "whiteBeat",
       ], function(key:String, value:String):Void
@@ -4713,8 +5080,8 @@ print("Applied Results missing-art guards.")
 
 portmaster_patch_file(
     "source/funkin/ui/options/PreferencesMenu.hx",
-    """'Choose between per-lane dynamic colors or white BPM-synchronized flashes.'""",
-    """'White BPM flashes during songs and Freeplay previews; menu and title colors keep their own palette.'""",
+    """'Dynamic Colors follows notes and holds. White Beat flashes only on song and preview beats.'""",
+    """'White Beat flashes only on song and Freeplay preview beats; Dynamic Colors follows notes and holds.'""",
     "clarify white beat mode scope"
 )
 
@@ -5019,7 +5386,8 @@ portmaster_patch_file(
     """  public static function gameOverBeat():Void
   {
     #if PORTMASTER_GLES2
-    pulse('Cyan', 140);
+    pulse('Cyan', beatPulseDuration(140));
+    funkin.util.HapticUtil.vibrate(0, 0.06, 0.65);
     #end
   }
 
@@ -5052,6 +5420,24 @@ portmaster_patch_file(
     "synchronize Game Over cyan LED pulse with music beats"
 )
 
+
+# White Beat must stay beat-driven even on the loading screen. Keep the
+# loading BPM flash inside the same visible OFF window as other beat callbacks,
+# and suppress the independent 420ms loading animation in White Beat mode.
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    "    pulse('White', 150);",
+    "    pulse('White', beatPulseDuration(140));",
+    "clamp loading BPM pulses to preserve a visible OFF gap"
+)
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    """    if (!isEnabled()) return;
+    stopLoadingPulse();""",
+    """    if (!isEnabled()) return;
+    stopLoadingPulse();""",
+    "suppress non-BPM loading flashes in White Beat mode"
+)
 
 # Note feedback follows the short boyfriend hit animation, not the sustain's
 # chart duration. Passing note.length kept the LED lit for entire long holds.
@@ -5093,20 +5479,20 @@ portmaster_patch_file(
   {
     if (!isEnabled()) return;
     cancelIdleTimer();
-    if (activeHoldDirections.length == 0)
+    if (feedbackMode == 'whiteBeat' || activeHoldDirections.length == 0)
     {
       enqueue({mode: 'OFF'});
       return;
     }
     var direction:NoteDirection = activeHoldDirections[activeHoldDirections.length - 1];
-    enqueue({mode: feedbackMode == 'whiteBeat' ? 'White' : holdColor(direction)});
+    enqueue({mode: holdColor(direction)});
   }
 
   public static function holdStart(direction:NoteDirection):Void
   {
     #if PORTMASTER_GLES2
     if (!isEnabled()) return;
-    if (activeHoldDirections.indexOf(direction) < 0) activeHoldDirections.push(direction);
+    activeHoldDirections.push(direction);
     refreshHoldLed();
     #end
   }
@@ -5127,8 +5513,9 @@ portmaster_patch_file(
 portmaster_patch_file(
     "source/funkin/util/PortMasterLed.hx",
     """    var pulseDuration:Float = Math.max(240, durationMs + 120);""",
-    """    if (activeHoldDirections.length > 0) return;
-    var pulseDuration:Float = Math.max(180, durationMs + 80);""",
+    """    if (feedbackMode == 'whiteBeat') return;
+    // Match the short BF hit animation and avoid carrying a tap flash across beats.
+    var pulseDuration:Float = Math.min(240, Math.max(150, durationMs));""",
     "avoid short note pulses cancelling active sustain feedback"
 )
 
@@ -5137,10 +5524,12 @@ portmaster_patch_file(
     """    var now:Float = haxe.Timer.stamp();
     var isChord:Bool = lastNotePulseTime >= 0 && now - lastNotePulseTime <= 0.008;
     var duration:Float = isChord ? Math.max(260, lastNotePulseDuration) : 260;""",
-    """    if (activeHoldDirections.length > 0) return;
-    var now:Float = haxe.Timer.stamp();
-    var isChord:Bool = lastNotePulseTime >= 0 && now - lastNotePulseTime <= 0.008;
-    var duration:Float = isChord ? Math.max(220, lastNotePulseDuration) : 220;""",
+    """    if (feedbackMode == 'whiteBeat') return;
+    var duration:Float = 190;
+    var resetMode:String = activeHoldDirections.length > 0
+      ? holdColor(activeHoldDirections[activeHoldDirections.length - 1])
+      : 'OFF';
+    pulse('Purple', duration, resetMode);""",
     "keep miss flashes from interrupting held-note LEDs"
 )
 
@@ -5162,7 +5551,7 @@ portmaster_patch_file(
     }
     else
     {
-      PortMasterLed.note(note.noteData.getDirection());
+      PortMasterLed.note(note.noteData.getDirection(), Conductor.instance.stepLengthMs * 1.5);
     }""",
     "tie sustain LED lifetime to the actual held note"
 )
@@ -5315,7 +5704,7 @@ portmaster_patch_file(
 
 portmaster_patch_file(
     "source/funkin/util/PortMasterLed.hx",
-    """    if (activeHoldDirections.indexOf(direction) < 0) activeHoldDirections.push(direction);
+    """    activeHoldDirections.push(direction);
     refreshHoldLed();""",
     """    activeHoldDirections.push(direction);
     refreshHoldLed();""",
@@ -5354,26 +5743,26 @@ portmaster_patch_file(
   {
     if (!isEnabled()) return;
     cancelIdleTimer();
-    if (activeHoldDirections.length == 0)
+    if (feedbackMode == 'whiteBeat' || activeHoldDirections.length == 0)
     {
       enqueue({mode: 'OFF'});
       return;
     }
     var direction:NoteDirection = activeHoldDirections[activeHoldDirections.length - 1];
-    enqueue({mode: feedbackMode == 'whiteBeat' ? 'White' : holdColor(direction)});
+    enqueue({mode: holdColor(direction)});
   }""",
     """  #if PORTMASTER_GLES2
   static function refreshHoldLed():Void
   {
     if (!isEnabled()) return;
     cancelIdleTimer();
-    if (activeHoldDirections.length == 0)
+    if (feedbackMode == 'whiteBeat' || activeHoldDirections.length == 0)
     {
       enqueue({mode: 'OFF'});
       return;
     }
     var direction:NoteDirection = activeHoldDirections[activeHoldDirections.length - 1];
-    enqueue({mode: feedbackMode == 'whiteBeat' ? 'White' : holdColor(direction)});
+    enqueue({mode: holdColor(direction)});
   }
   #end""",
     "guard GLES2-only sustain LED worker access"
@@ -5390,4 +5779,457 @@ portmaster_patch_file(
     #end
     var options:Dynamic = Save.instance.getModOptions('portmaster');""",
     "guard optional sustain LED state during settings updates"
+)
+
+
+# Results must remain usable when optional mod character metadata or one result
+# atlas is missing/corrupt. Skip only the broken character animation and keep
+# score, judgement, difficulty, and navigation available.
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """    playerCharacterId = PlayerRegistry.instance.getCharacterOwnerId(params.characterId) ?? 'bf';
+    playerCharacter = PlayerRegistry.instance.fetchEntry(playerCharacterId);""",
+    """    try
+    {
+      playerCharacterId = PlayerRegistry.instance.getCharacterOwnerId(params.characterId) ?? 'bf';
+      playerCharacter = PlayerRegistry.instance.fetchEntry(playerCharacterId);
+    }
+    catch (characterLookupError:Dynamic)
+    {
+      Sys.println('[PortMaster][Results][WARN] character lookup failed; using BF: ' + Std.string(characterLookupError));
+      playerCharacterId = 'bf';
+      playerCharacter = PlayerRegistry.instance.fetchEntry('bf');
+    }""",
+    "fall back to BF when a mod result character cannot be resolved"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """    var playerAnimationDatas:Array<PlayerResultsAnimationData> = playerCharacter != null ? playerCharacter.getResultsAnimationDatas(rank) : [];""",
+    """    var playerAnimationDatas:Array<PlayerResultsAnimationData> = [];
+    try
+    {
+      if (playerCharacter != null) playerAnimationDatas = playerCharacter.getResultsAnimationDatas(rank);
+    }
+    catch (resultDataError:Dynamic)
+    {
+      Sys.println('[PortMaster][Results][WARN] result animation metadata unavailable: ' + Std.string(resultDataError));
+    }""",
+    "guard invalid mod result animation metadata"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """      switch (animData.renderType)
+      {""",
+    """      try
+      {
+        switch (animData.renderType)
+        {""",
+    "isolate optional result atlas construction"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/ResultState.hx",
+    """          // Add to the scene.
+          add(animation);
+      }
+    }
+
+    var diffSpr:String""",
+    """          // Add to the scene.
+          add(animation);
+        }
+      }
+      catch (resultAnimError:Dynamic)
+      {
+        Sys.println('[PortMaster][Results][WARN] skipped optional result animation ' + animPath + ': ' + Std.string(resultAnimError));
+      }
+    }
+
+    var diffSpr:String""",
+    "continue results screen after an optional animation fails"
+)
+
+
+# The first gameplay frames used to allocate note sprites and splash/hold
+# effects on demand. Prebuild small reusable pools in the Strumline constructor
+# (before countdown/GO) so dense charts do not pay that allocation cost mid-song.
+portmaster_patch_file(
+    "source/funkin/play/notes/Strumline.hx",
+    """    this.noteSplashes = new FlxTypedSpriteGroup<NoteSplash>(0, 0, NOTE_SPLASH_CAP);
+    this.noteSplashes.zIndex = 50;
+    this.add(this.noteSplashes);""",
+    """    this.noteSplashes = new FlxTypedSpriteGroup<NoteSplash>(0, 0, NOTE_SPLASH_CAP);
+    this.noteSplashes.zIndex = 50;
+    this.add(this.noteSplashes);
+
+    #if PORTMASTER_GLES2
+    var portmasterPoolWarmupStart:Float = haxe.Timer.stamp();
+    var warmedNotes:Int = 0;
+    var warmedHolds:Int = 0;
+    var warmedSplashes:Int = 0;
+    var warmedCovers:Int = 0;
+
+    try
+    {
+      for (i in 0...32)
+      {
+        var warmNote = new NoteSprite(noteStyle);
+        warmNote.kill();
+        this.notes.add(warmNote);
+        warmedNotes++;
+      }
+      for (i in 0...8)
+      {
+        var warmHold = new SustainTrail(0, 0, noteStyle);
+        warmHold.kill();
+        this.holdNotes.add(warmHold);
+        warmedHolds++;
+      }
+    }
+    catch (notePoolError:Dynamic)
+    {
+      Sys.println('[PortMaster][Prewarm][WARN] note pool warmup was partial: ' + Std.string(notePoolError));
+    }
+
+    if (noteStyle.isNoteSplashEnabled())
+    {
+      try
+      {
+        for (i in 0...NOTE_SPLASH_CAP)
+        {
+          var warmSplash = new NoteSplash(noteStyle);
+          warmSplash.kill();
+          this.noteSplashes.add(warmSplash);
+          warmedSplashes++;
+        }
+      }
+      catch (splashPoolError:Dynamic)
+      {
+        Sys.println('[PortMaster][Prewarm][WARN] splash pool warmup was partial: ' + Std.string(splashPoolError));
+      }
+    }
+
+    if (noteStyle.isHoldNoteCoverEnabled())
+    {
+      try
+      {
+        for (i in 0...4)
+        {
+          var warmCover = new NoteHoldCover(noteStyle);
+          warmCover.kill();
+          this.noteHoldCovers.add(warmCover);
+          warmedCovers++;
+        }
+      }
+      catch (coverPoolError:Dynamic)
+      {
+        Sys.println('[PortMaster][Prewarm][WARN] hold-cover pool warmup was partial: ' + Std.string(coverPoolError));
+      }
+    }
+
+    Sys.println('[PortMaster][Prewarm] strumline pools notes=' + warmedNotes
+      + ' holds=' + warmedHolds + ' splashes=' + warmedSplashes + ' covers=' + warmedCovers
+      + ' in ' + Math.round((haxe.Timer.stamp() - portmasterPoolWarmupStart) * 1000) + 'ms');
+    #end""",
+    "prewarm note, hold, splash, and cover pools before GO"
+)
+
+# The Philly rain post-process is a full-screen fragment shader. Its four
+# DropShadowShader is used by animated character sprites and samples three
+# neighboring texels per output pixel just to estimate its AA threshold. On the
+# Mali-G31, keep the rim/shadow effect but use a small fixed transition width;
+# the center and offset shadow samples remain, while three dependent reads go.
+portmaster_patch_file(
+    "source/funkin/graphics/shaders/DropShadowShader.hx",
+    """      // Used as Difference Based AA.
+      // Return value range (0.0, 2.0)
+      float lwidth_manual(float center, vec2 uv, vec2 px)
+      {
+        vec3 p2x1 = getTexRGBA(uv + vec2( 1.0,  0.0) * px).rgb;
+        vec3 p1x2 = getTexRGBA(uv + vec2( 0.0,  1.0) * px).rgb;
+        vec3 p2x2 = getTexRGBA(uv + vec2( 1.0,  1.0) * px).rgb;
+
+        float right     = getLumaRGB(p2x1);
+        float down      = getLumaRGB(p1x2);
+        float diagonal  = getLumaRGB(p2x2);
+
+        float dx = abs(right - center);
+        float dy = abs(down - center);
+        float dd = abs(diagonal - center);
+
+        return ((dx + dy + dd * 0.7) / (1.0 + 1.0 + 0.7)) * 2.0;
+      }""",
+    """      // PortMaster low-cost AA: avoid three dependent neighbor texture reads
+      // on every character pixel. The fixed transition keeps the rim edge soft.
+      float lwidth_manual(float center, vec2 uv, vec2 px)
+      {
+        return 0.035;
+      }""",
+    "reduce per-pixel DropShadowShader texture fetches on Mali-G31"
+)
+
+# independent rain layers dominate avoidable fragment work on Mali-G31; keep
+# the three main layers and drop only the finest far-detail layer on PortMaster.
+portmaster_patch_file(
+    "assets/preload/shaders/rain.frag",
+    """\tconst int numLayers = 4;
+\tfloat scales[4];
+\tscales[0] = 1.0;
+\tscales[1] = 1.8;
+\tscales[2] = 2.6;
+\tscales[3] = 4.8;""",
+    """\tconst int numLayers = 3;
+\tfloat scales[3];
+\tscales[0] = 1.0;
+\tscales[1] = 1.8;
+\tscales[2] = 2.6;""",
+    "reduce full-screen rain shader cost on Mali-G31"
+)
+
+
+# The square layout puts the Story week list directly over the stage preview.
+# Keep the list in the left content column; the preview props remain centered.
+portmaster_patch_file(
+    "source/funkin/ui/story/StoryMenuState.hx",
+    """      levelTitleItem.screenCenter(X);
+      levelTitles.add(levelTitleItem);""",
+    """      levelTitleItem.screenCenter(X);
+      #if PORTMASTER_SQUARE_VIEW
+      levelTitleItem.x = Math.max(12, (FlxG.width * 0.22) - (levelTitleItem.width * 0.5));
+      #end
+      levelTitles.add(levelTitleItem);""",
+    "separate Story week selection from center preview props"
+)
+
+# FlxBar creates its filled graphic after the PortMaster scale is applied.
+# Recompute its hitbox and re-anchor the fill against the scaled background.
+portmaster_patch_file(
+    "source/funkin/play/PlayState.hx",
+    """    healthBar.createFilledBar(Constants.COLOR_HEALTH_BAR_RED, Constants.COLOR_HEALTH_BAR_GREEN);""",
+    """    healthBar.createFilledBar(Constants.COLOR_HEALTH_BAR_RED, Constants.COLOR_HEALTH_BAR_GREEN);
+    #if PORTMASTER_SQUARE_VIEW
+    healthBar.updateHitbox();
+    healthBar.x = healthBarBG.x + (4 * portmasterHudScale);
+    healthBar.y = healthBarBG.y + (4 * portmasterHudScale);
+    #end""",
+    "align health fill hitbox with scaled health bar frame"
+)
+
+
+# Mods and Pico Mixes can register their song audio in a library that is not
+# loaded yet, or use a namespaced library different from the default "songs".
+# Search the owning library first, load it if necessary, then fall back through
+# the standard game libraries before allowing the transition to continue.
+portmaster_patch_file(
+    "source/funkin/ui/transition/LoadingState.hx",
+    """        var songAssetLibrary = Assets.getLibrary(libraryName);
+        if (songAssetLibrary == null || !songAssetLibrary.exists(symbolPath, cast lime.utils.AssetType.SOUND))
+        {
+          Sys.println('[PortMaster][Loading][ERROR] audio asset missing in library ' + libraryName + ': ' + symbolPath);
+          finishSongAssetLoad();
+          return;
+        }
+
+        Sys.println('[PortMaster][Loading] retrying audio asset via library ' + libraryName + ':' + symbolPath);
+        var libraryLoadFuture = songAssetLibrary.loadAudioBuffer(symbolPath);
+        libraryLoadFuture.onComplete(function(buffer)
+        {
+          if (buffer != null)
+          {
+            var sound = openfl.media.Sound.fromAudioBuffer(buffer);
+            Assets.cache.setSound(path, sound);
+            Sys.println('[PortMaster][Loading] library audio retry succeeded: ' + path);
+          }
+          else
+          {
+            Sys.println('[PortMaster][Loading][ERROR] library audio retry returned an empty buffer: ' + path);
+          }
+          finishSongAssetLoad();
+        });
+        libraryLoadFuture.onError(function(retryError)
+        {
+          Sys.println('[PortMaster][Loading][ERROR] library audio retry failed for ' + path + ': ' + Std.string(retryError));
+          finishSongAssetLoad();
+        });""",
+    """        var libraryCandidates:Array<String> = [libraryName];
+        for (fallbackLibrary in ['songs', 'default', 'shared'])
+        {
+          if (!libraryCandidates.contains(fallbackLibrary)) libraryCandidates.push(fallbackLibrary);
+        }
+
+        var loadCandidate:Dynamic = null;
+        var tryLibraryAt:Dynamic = null;
+
+        loadCandidate = function(index:Int, candidateLibrary:openfl.utils.AssetLibrary):Void
+        {
+          if (candidateLibrary == null || !candidateLibrary.exists(symbolPath, cast lime.utils.AssetType.SOUND))
+          {
+            tryLibraryAt(index + 1);
+            return;
+          }
+
+          var candidateName:String = libraryCandidates[index];
+          Sys.println('[PortMaster][Loading] retrying audio asset via library ' + candidateName + ':' + symbolPath);
+          var libraryLoadFuture = candidateLibrary.loadAudioBuffer(symbolPath);
+          libraryLoadFuture.onComplete(function(buffer)
+          {
+            if (buffer != null)
+            {
+              var sound = openfl.media.Sound.fromAudioBuffer(buffer);
+              Assets.cache.setSound(path, sound);
+              Sys.println('[PortMaster][Loading] library audio retry succeeded: ' + path + ' via ' + candidateName);
+              finishSongAssetLoad();
+            }
+            else
+            {
+              Sys.println('[PortMaster][Loading][WARN] empty audio buffer in ' + candidateName + ':' + symbolPath);
+              tryLibraryAt(index + 1);
+            }
+          });
+          libraryLoadFuture.onError(function(retryError)
+          {
+            Sys.println('[PortMaster][Loading][WARN] audio retry failed in ' + candidateName + ':' + symbolPath + ': ' + Std.string(retryError));
+            tryLibraryAt(index + 1);
+          });
+        };
+
+        tryLibraryAt = function(index:Int):Void
+        {
+          if (index >= libraryCandidates.length)
+          {
+            Sys.println('[PortMaster][Loading][ERROR] audio asset not found in any candidate library: ' + path);
+            finishSongAssetLoad();
+            return;
+          }
+
+          var candidateName:String = libraryCandidates[index];
+          var candidateLibrary = Assets.getLibrary(candidateName);
+          if (candidateLibrary != null)
+          {
+            loadCandidate(index, candidateLibrary);
+            return;
+          }
+
+          if (candidateName != null && candidateName != '')
+          {
+            Sys.println('[PortMaster][Loading] loading audio library on demand: ' + candidateName);
+            Assets.loadLibrary(candidateName).onComplete(function(loadedLibrary)
+            {
+              loadCandidate(index, loadedLibrary);
+            }).onError(function(libraryError)
+            {
+              Sys.println('[PortMaster][Loading][WARN] could not load audio library ' + candidateName + ': ' + Std.string(libraryError));
+              tryLibraryAt(index + 1);
+            });
+          }
+          else
+          {
+            tryLibraryAt(index + 1);
+          }
+        };
+
+        tryLibraryAt(0);""",
+    "load mod and Pico Mix audio from the owning library or safe fallbacks"
+)
+
+
+# The character selector has two cursor placement paths: normal movement and
+# instant placement when a character is restored. Keep both on the same square
+# content center, and keep the camera follow target on that same vertical band.
+portmaster_patch_file(
+    "source/funkin/ui/charSelect/CharSelectSubState.hx",
+    """    if (autoFollow)
+    {
+      camFollow.screenCenter();
+      camFollow.x += cursorX * 10;
+      camFollow.y += cursorY * 10;
+    }""",
+    """    if (autoFollow)
+    {
+      camFollow.screenCenter();
+      #if PORTMASTER_SQUARE_VIEW
+      camFollow.y -= (FlxG.height - FlxG.initialHeight) * 0.5;
+      #end
+      camFollow.x += cursorX * 10;
+      camFollow.y += cursorY * 10;
+    }""",
+    "align character selector camera follow with square cursor"
+)
+
+portmaster_patch_file(
+    "source/funkin/ui/charSelect/CharSelectSubState.hx",
+    """      cursorLocIntended.y = (cursorFactor * cursorY) + (FlxG.height / 2) - cursors.main.height / 2;""",
+    """      cursorLocIntended.y = (cursorFactor * cursorY) +
+        #if PORTMASTER_SQUARE_VIEW (FlxG.initialHeight * 0.5) #else (FlxG.height * 0.5) #end
+        - cursors.main.height / 2;""",
+    "align immediate character cursor snap with normal movement"
+)
+
+
+# PopUpStuff is a FlxTypedGroup, so its camera assignment is not inherited by
+# each child sprite. Explicitly bind judgement and combo sprites to camHUD;
+# otherwise they can render through the world camera and appear offset/duplicated.
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    """import funkin.play.notes.notestyle.NoteStyle;""",
+    """import funkin.play.notes.notestyle.NoteStyle;
+import funkin.play.PlayState;""",
+    "import the active gameplay HUD camera for popup alignment"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    """    rating.zIndex = 1000;""",
+    """    rating.zIndex = 1000;
+    var popupCamera = PlayState.instance == null ? null : PlayState.instance.camHUD;
+    if (popupCamera != null) rating.cameras = [popupCamera];
+    rating.scrollFactor.set(0, 0);""",
+    "bind judgement rating sprite to the HUD camera"
+)
+
+portmaster_patch_file(
+    "source/funkin/play/components/PopUpStuff.hx",
+    """      if (numScore == null) continue;""",
+    """      if (numScore == null) continue;
+      var popupCamera = PlayState.instance == null ? null : PlayState.instance.camHUD;
+      if (popupCamera != null) numScore.cameras = [popupCamera];
+      numScore.scrollFactor.set(0, 0);""",
+    "bind combo digit sprites to the HUD camera"
+)
+
+
+# A tap on another lane during a sustain should briefly show that lane, then
+# restore the active hold color. This keeps note feedback responsive without
+# losing ownership of the currently held direction.
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    """    if (feedbackMode == 'whiteBeat' || isChord)
+    {
+      pulse('White', pulseDuration);
+      return;
+    }""",
+    """    var resetMode:String = activeHoldDirections.length > 0
+      ? holdColor(activeHoldDirections[activeHoldDirections.length - 1])
+      : 'OFF';
+    if (feedbackMode == 'whiteBeat' || isChord)
+    {
+      pulse('White', pulseDuration, resetMode);
+      return;
+    }""",
+    "restore active hold after white chord feedback"
+)
+
+portmaster_patch_file(
+    "source/funkin/util/PortMasterLed.hx",
+    """      case LEFT: pulse('Purple', pulseDuration);
+      case DOWN: pulse('Cyan', pulseDuration);
+      case UP: pulse('Green', pulseDuration);
+      case RIGHT: pulse('Red', pulseDuration);""",
+    """      case LEFT: pulse('Purple', pulseDuration, resetMode);
+      case DOWN: pulse('Cyan', pulseDuration, resetMode);
+      case UP: pulse('Green', pulseDuration, resetMode);
+      case RIGHT: pulse('Red', pulseDuration, resetMode);""",
+    "restore active hold after tap-note lane feedback"
 )
