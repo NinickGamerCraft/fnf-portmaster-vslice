@@ -95,6 +95,12 @@ jobs:
           set -euo pipefail
           python3 "$GITHUB_WORKSPACE/portmaster/scripts/verify-portmaster-led.py" "$PWD"
 
+      - name: Verify PortMaster performance and startup diagnostics
+        working-directory: upstream
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/portmaster/scripts/verify-portmaster-performance.py" "$PWD"
+
       - name: Install Linux build dependencies
         run: |
           set -euxo pipefail
