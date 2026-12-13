@@ -44,7 +44,11 @@ patches = (
     ),
     (
         '    addAssetLibrary("shared", shouldEmbed, shouldPreload);',
-        '    addAssetLibrary("shared", shouldEmbed, true); // PortMaster: InitState.initialCache requires shared.',
+        '    addAssetLibrary("shared", false, false); // PortMaster: register shared metadata lazily; do not preload the library.',
+        (
+            '    addAssetPath("assets/shared", "assets", "shared", ["*"], exclude, shouldEmbed, "assets");',
+            '    addAssetPath("assets/shared", "assets", "shared", ["*"], exclude, false, "assets"); // PortMaster: load shared assets on demand.',
+        ),
     ),
     (
         "    FEATURE_DEBUG_FUNCTIONS.apply(this, isDebug() || GITHUB_BUILD.isEnabled(this));",
@@ -130,8 +134,8 @@ if "FEATURE_LOG_TRACE.apply(this, true);" in source:
     raise SystemExit("Verbose trace logging remains enabled.")
 if "FEATURE_DEBUG_FILE_LOGGING.apply(this, FEATURE_DEBUG_FUNCTIONS.isEnabled(this));" in source:
     raise SystemExit("Debug file logging policy was not replaced.")
-if '    addAssetLibrary("shared", shouldEmbed, true); // PortMaster: InitState.initialCache requires shared.' not in source:
-    raise SystemExit("The shared asset library must remain preloaded for InitState.initialCache.")
+if '    addAssetLibrary("shared", false, false); // PortMaster: register shared metadata lazily; do not preload the library.' not in source:
+    raise SystemExit("The shared asset library must be registered lazily for PortMaster.")
 if "PRELOAD_ALL.apply(this, !isWeb());" not in source:
     raise SystemExit("Unexpected upstream PRELOAD_ALL policy; refusing async loading patch.")
 if "this.window.fullscreen = false;" in source:
@@ -156,10 +160,28 @@ portmaster_patch_file(
     """  override public function create():Void
   {
     #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] shared library manifest load begin');
+    openfl.utils.Assets.loadLibrary('shared').onComplete(function(_)
+    {
+      Sys.println('[PortMaster][Boot] shared library manifest load complete');
+      initializePortMasterGame();
+    }).onError(function(error:Dynamic)
+    {
+      Sys.println('[PortMaster][Boot][FATAL] shared library manifest load failed: ' + Std.string(error));
+      Sys.exit(1);
+    });
+    #else
+    initializePortMasterGame();
+    #end
+  }
+
+  function initializePortMasterGame():Void
+  {
+    #if PORTMASTER_GLES2
     Sys.println('[PortMaster][Boot] InitState.create begin');
     #end
     // Setup a bunch of important Flixel stuff.""",
-    "log InitState entry"
+    "load shared manifest before core initialization without preloading all shared assets"
 )
 portmaster_patch_file(
     "source/funkin/InitState.hx",
