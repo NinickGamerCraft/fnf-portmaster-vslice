@@ -335,6 +335,137 @@ portmaster_patch_file(
     "avoid blocking error dialogs on PortMaster and preserve fatal exit"
 )
 
+# The #242 startup smoke reached Main.init() and created an OpenGL ES context,
+# but never reached InitState.create(). Add boundaries around Main.setupGame()
+# so the next CI run identifies the exact constructor or setup call that stalls.
+portmaster_patch_file(
+    "source/Main.hx",
+    """    // Load mods to override assets.
+    // TODO: Replace with loadEnabledMods() once the user can configure the mod list.
+    funkin.modding.PolymodHandler.loadAllMods();""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] mod loading begin');
+    #end
+    // Load mods to override assets.
+    // TODO: Replace with loadEnabledMods() once the user can configure the mod list.
+    funkin.modding.PolymodHandler.loadAllMods();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] mod loading complete');
+    #end""",
+    "trace mod loading startup boundary"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    """    setupGame();
+  }
+
+  /**
+   * The debug display""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] Main.init setupGame begin');
+    #end
+    setupGame();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] Main.init setupGame complete');
+    #end
+  }
+
+  /**
+   * The debug display""",
+    "trace Main.init setupGame boundary"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    """  function setupGame():Void
+  {
+    #if FEATURE_HAXEUI""",
+    """  function setupGame():Void
+  {
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] setupGame begin');
+    #end
+    #if FEATURE_HAXEUI""",
+    "trace setupGame entry"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    """    Save.load();
+
+    #if hxvlc""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] Save.load begin');
+    #end
+    Save.load();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] Save.load complete');
+    #end
+
+    #if hxvlc""",
+    "trace save loading boundary"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    """    WindowUtil.setVSyncMode(funkin.Preferences.vsyncMode);
+
+    // Force a `FunkinCamera`""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] VSync setup begin');
+    #end
+    WindowUtil.setVSyncMode(funkin.Preferences.vsyncMode);
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] VSync setup complete');
+    #end
+
+    // Force a `FunkinCamera`""",
+    "trace VSync setup boundary"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    """    untyped FlxG.cameras = new funkin.graphics.FunkinCameraFrontEnd();
+
+    var framerate:Int""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] camera frontend begin');
+    #end
+    untyped FlxG.cameras = new funkin.graphics.FunkinCameraFrontEnd();
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] camera frontend complete');
+    #end
+
+    var framerate:Int""",
+    "trace camera frontend construction"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    """    var game:FlxGame = new FlxGame(gameWidth, gameHeight, initialState, framerate, framerate, skipSplash,
+      (FlxG.stage.window.fullscreen || Preferences.autoFullscreen));""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] FlxGame construction begin');
+    #end
+    var game:FlxGame = new FlxGame(gameWidth, gameHeight, initialState, framerate, framerate, skipSplash,
+      (FlxG.stage.window.fullscreen || Preferences.autoFullscreen));
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] FlxGame construction complete');
+    #end""",
+    "trace FlxGame construction boundary"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    """    addChild(game);
+
+    #if FEATURE_DEBUG_FUNCTIONS""",
+    """    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] adding FlxGame to stage');
+    #end
+    addChild(game);
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] FlxGame attached to stage');
+    #end
+
+    #if FEATURE_DEBUG_FUNCTIONS""",
+    "trace Flixel stage attachment boundary"
+)
+
 # Keep shared assets ready for InitState; load song/stage libraries on demand."
 # Cache the selected note style while the loading screen is visible.
 loading = root / "source/funkin/ui/transition/LoadingState.hx"
