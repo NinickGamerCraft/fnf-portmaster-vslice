@@ -21,7 +21,7 @@ aa = drop[start:end]
 checks.append(("DropShadow AA avoids neighbor texture fetches", "return 0.035;" in aa and "getTexRGBA" not in aa))
 
 rain = read("assets/preload/shaders/rain.frag")
-checks.append(("rain shader uses three layers on Mali", "const int numLayers = 3;" in rain and "float scales[3];" in rain and "scales[3]" not in rain))
+checks.append(("rain shader uses three layers on Mali", "const int numLayers = 3;" in rain and "float scales[3];" in rain and "scales[3] =" not in rain))
 
 main = read("source/Main.hx")
 for marker in (
