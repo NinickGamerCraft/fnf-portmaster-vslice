@@ -21,6 +21,7 @@ on:
       - "scripts/patch-lime-gles2.py"
       - "scripts/patch-openfl-gles2.py"
       - "scripts/patch-funkin-portmaster.py"
+      - "port/fnfslice/**"
   pull_request:
     branches:
       - main
@@ -28,6 +29,7 @@ on:
       - ".github/workflows/arm64-fnf-build.yml"
       - "scripts/patch-lime-gles2.py"
       - "scripts/patch-funkin-portmaster.py"
+      - "port/fnfslice/**"
 
 permissions:
   contents: read
