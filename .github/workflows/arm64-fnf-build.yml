@@ -21,6 +21,8 @@ on:
       - "scripts/patch-lime-gles2.py"
       - "scripts/patch-openfl-gles2.py"
       - "scripts/patch-funkin-portmaster.py"
+      - "scripts/verify-portmaster-led.py"
+      - "scripts/verify-portmaster-performance.py"
       - "port/fnfslice/**"
   pull_request:
     branches:
