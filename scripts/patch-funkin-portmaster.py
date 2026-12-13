@@ -277,6 +277,10 @@ portmaster_patch_file(
     "source/funkin/util/logging/CrashHandler.hx",
     "  public static final LOG_FOLDER = 'logs';",
     """  public static var didCrash(default, null):Bool = false;
+  public static function markCrash():Void
+  {
+    didCrash = true;
+  }
   public static final LOG_FOLDER = 'logs';""",
     "expose fatal crash state to the application exit handler"
 )
@@ -307,6 +311,28 @@ portmaster_patch_file(
     "      Sys.exit(0);",
     "      Sys.exit(CrashHandler.didCrash ? 1 : 0);",
     "preserve nonzero exit status for fatal game errors"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    "    var context = stage.window.context.type;",
+    """    var context = stage.window.context.type;
+    #if PORTMASTER_GLES2
+    Sys.println('[PortMaster][Boot] renderer context=' + Std.string(context));
+    #end""",
+    "log actual graphics context before renderer validation"
+)
+portmaster_patch_file(
+    "source/Main.hx",
+    """      WindowUtil.showError('Failed to initialize $tech', desc);
+      System.exit(1);""",
+    """      #if PORTMASTER_GLES2
+      Sys.println('[PortMaster][Boot][FATAL] ' + desc);
+      CrashHandler.markCrash();
+      #else
+      WindowUtil.showError('Failed to initialize $tech', desc);
+      #end
+      System.exit(1);""",
+    "avoid blocking error dialogs on PortMaster and preserve fatal exit"
 )
 
 # Keep shared assets ready for InitState; load song/stage libraries on demand."
