@@ -3430,7 +3430,7 @@ class PortMasterLed
   public static function menuBeat():Void
   {
     #if PORTMASTER_GLES2
-    pulse(feedbackMode == 'whiteBeat' ? 'White' : 'Orange', beatPulseDuration(140));
+    pulse('Orange', beatPulseDuration(140));
     #end
   }
 
@@ -3452,11 +3452,8 @@ class PortMasterLed
   {
     #if PORTMASTER_GLES2
     if (!isEnabled()) return;
-    if (feedbackMode == 'whiteBeat')
-    {
-      pulse('White', beatPulseDuration(140));
-      return;
-    }
+    // The title screen always cycles the three requested colors, regardless
+    // of the selected in-song feedback mode.
     var colors:Array<String> = ['Purple', 'Blue', 'White'];
     var color:String = colors[titleBeatIndex % colors.length];
     titleBeatIndex++;
@@ -3496,7 +3493,6 @@ class PortMasterLed
   public static function confirm():Void
   {
     #if PORTMASTER_GLES2
-    if (feedbackMode == 'whiteBeat') return;
     pulse('White', 180);
     #end
   }
@@ -5259,7 +5255,7 @@ portmaster_patch_file(
     """  public static function gameOverBeat():Void
   {
     #if PORTMASTER_GLES2
-    pulse(feedbackMode == 'whiteBeat' ? 'White' : 'Cyan', beatPulseDuration(140));
+    pulse('Cyan', beatPulseDuration(140));
     funkin.util.HapticUtil.vibrate(0, 0.06, 0.65);
     #end
   }
@@ -5307,7 +5303,7 @@ portmaster_patch_file(
     "source/funkin/util/PortMasterLed.hx",
     """    if (!isEnabled()) return;
     stopLoadingPulse();""",
-    """    if (!isEnabled() || feedbackMode == 'whiteBeat') return;
+    """    if (!isEnabled()) return;
     stopLoadingPulse();""",
     "suppress non-BPM loading flashes in White Beat mode"
 )
