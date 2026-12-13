@@ -23,6 +23,12 @@ checks.append(("DropShadow AA avoids neighbor texture fetches", "return 0.035;" 
 rain = read("assets/preload/shaders/rain.frag")
 checks.append(("rain shader uses three layers on Mali", "const int numLayers = 3;" in rain and "float scales[3];" in rain and "scales[3] =" not in rain))
 
+project = read("project.hxp")
+init_state = read("source/funkin/InitState.hx")
+checks.append(("shared library is registered without preloading", 'addAssetLibrary("shared", false, false)' in project and 'addAssetPath("assets/shared", "assets", "shared", ["*"], exclude, false, "assets")' in project))
+checks.append(("InitState asynchronously loads the shared manifest", "openfl.utils.Assets.loadLibrary('shared')" in init_state and "shared library manifest load complete" in init_state))
+checks.append(("core setup begins only after shared manifest registration", init_state.find("shared library manifest load complete") < init_state.find("initializePortMasterGame();") and "function initializePortMasterGame():Void" in init_state))
+
 main = read("source/Main.hx")
 for marker in (
     "[PortMaster][Boot] setupGame begin",
