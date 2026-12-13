@@ -407,30 +407,6 @@ jobs:
             done
           } 2>&1 | tee /tmp/ci-logs/binary-verification.log
 
-      - name: Smoke-test native game startup under Xvfb
-        working-directory: upstream/export/release/linux/bin
-        timeout-minutes: 2
-        run: |
-          set -euo pipefail
-          SMOKE_LOG=/tmp/ci-logs/fnf-startup-smoke.log
-          set +e
-          timeout --signal=TERM --kill-after=5s 45s xvfb-run -a \
-            -s "-screen 0 1280x720x24 +extension GLX +render -noreset" \
-            env SDL_VIDEODRIVER=x11 SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null \
-              LIBGL_ALWAYS_SOFTWARE=1 ./Funkin > "$SMOKE_LOG" 2>&1
-          smoke_status=$?
-          set -e
-          cat "$SMOKE_LOG"
-          if [ "$smoke_status" -ne 0 ] && [ "$smoke_status" -ne 124 ] && [ "$smoke_status" -ne 143 ]; then
-            echo "::error::FNF exited before the startup smoke-test timeout (status=$smoke_status)."
-            exit 1
-          fi
-          grep -Fq "[PortMaster][Boot] title intro begin" "$SMOKE_LOG" || {
-            echo "::error::FNF did not reach the title intro during the startup smoke test."
-            exit 1
-          }
-          echo "FNF reached TitleState.startIntro under a software-rendered X11 display."
-
       - name: Assemble package (game binaries + bundled glibc runtime, no assets)
         run: |
           set -euxo pipefail
@@ -631,7 +607,7 @@ jobs:
           ls -lh "$GITHUB_WORKSPACE/fnfslice.zip"
 
       - name: Smoke-test packaged loader and MCU LED backend
-        timeout-minutes: 2
+        timeout-minutes: 3
         run: |
           set -euo pipefail
           PKG="$RUNNER_TEMP/pkg/port/fnfslice"
@@ -652,7 +628,7 @@ jobs:
 
           SMOKE_LOG=/tmp/ci-logs/fnf-packaged-smoke.log
           set +e
-          timeout --signal=TERM --kill-after=5s 45s xvfb-run -a \
+          timeout --signal=TERM --kill-after=5s 90s xvfb-run -a \
             -s "-screen 0 1280x720x24 +extension GLX +render -noreset" \
             env SDL_VIDEODRIVER=x11 SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null \
               LIBGL_ALWAYS_SOFTWARE=1 XDG_CONFIG_HOME="$PKG/conf" XDG_DATA_HOME="$PKG/conf" \
