@@ -69,6 +69,8 @@ fi
 
 LED_LOG="$CONFDIR/fnf-runtime.log"
 : > "$LED_LOG"
+RUN_START_MARKER="$CONFDIR/.fnf-launch-start"
+: > "$RUN_START_MARKER"
 {
   echo "[FNF][LED] detected LED_TYPE=${LED_TYPE:-<empty>}"
   echo "[FNF][LED] mcu_led binary=${MCU_LED_BIN:-<not-found>}"
@@ -141,6 +143,16 @@ pm_platform_helper "$GAME_DIR/Funkin" >> "$LED_LOG" 2>&1
 ./run_fnf.sh >> "$LED_LOG" 2>&1
 GAME_EXIT_CODE=$?
 echo "[FNF] runtime exited with code $GAME_EXIT_CODE" >> "$LED_LOG"
+if [ -d "$GAME_DIR/logs" ]; then
+  for crashlog in "$GAME_DIR"/logs/crash*.log; do
+    [ -f "$crashlog" ] || continue
+    [ "$crashlog" -nt "$RUN_START_MARKER" ] || continue
+    echo "[FNF][CrashReport] $crashlog" >> "$LED_LOG"
+    cat "$crashlog" >> "$LED_LOG"
+    echo >> "$LED_LOG"
+  done
+fi
+rm -f "$RUN_START_MARKER"
 if [ "$GAME_EXIT_CODE" -ne 0 ]; then
   echo "[FNF][Crash] collecting recent kernel OOM/segfault evidence." >> "$LED_LOG"
   if command -v dmesg >/dev/null 2>&1; then
